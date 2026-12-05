@@ -131,7 +131,7 @@ export default function HomePage() {
   const masjidName = settings?.name ?? masjid?.name ?? 'your masjid';
   const dateLine = [
     now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
-    today?.hijriDate,
+    today?.hijriDay ?? today?.hijriDate, // hijriDate is only the day number; hijriDay is the full date
   ].filter(Boolean).join(' · ');
 
   const steps: SetupStep[] = (() => {

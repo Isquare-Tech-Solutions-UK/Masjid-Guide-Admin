@@ -10,6 +10,7 @@ function getActiveNav(pathname: string): string {
   if (pathname.startsWith('/events')) return 'events';
   if (pathname.startsWith('/campaigns')) return 'campaigns';
   if (pathname.startsWith('/settings')) return 'settings';
+  if (pathname.startsWith('/tv')) return 'tv';
   return 'dashboard';
 }
 

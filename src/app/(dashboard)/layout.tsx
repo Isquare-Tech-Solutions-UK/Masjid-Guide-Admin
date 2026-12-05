@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 
 function getActiveNav(pathname: string, tab: string | null): NavKey {
   if (pathname.startsWith('/prayer-management')) return 'prayer';
+  if (pathname.startsWith('/announcements')) return 'announcements';
   if (pathname.startsWith('/events')) return tab === 'announcements' ? 'announcements' : 'events';
   if (pathname.startsWith('/campaigns')) return 'donations';
   // My Masjid covers the masjid's details, its app and website, and its TV screens.

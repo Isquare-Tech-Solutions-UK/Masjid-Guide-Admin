@@ -17,7 +17,6 @@ import EventFormModal from '@/components/events/EventFormModal';
 import EventDetailsModal from '@/components/events/EventDetailsModal';
 import CancelEventModal from '@/components/events/CancelEventModal';
 import DeleteDraftModal from '@/components/events/DeleteDraftModal';
-import LegacyEventsPage from '@/components/legacy/LegacyEventsPage';
 import { getEventCounts, getEvents, type EventCounts, type PaginatedResponse } from '@/lib/api/events';
 import { messageOf } from '@/lib/api/errors';
 import { dayIso, effectiveStatus } from '@/lib/event-format';
@@ -51,10 +50,15 @@ export default function EventsRoute() {
   );
 }
 
-/** The top nav still opens announcements through ?tab=announcements on the old page. */
+/** Old links to ?tab=announcements now go to the announcements page. */
 function EventsRouter() {
   const params = useSearchParams();
-  return params.get('tab') === 'announcements' ? <LegacyEventsPage /> : <EventsPage />;
+  const router = useRouter();
+  const toAnnouncements = params.get('tab') === 'announcements';
+  useEffect(() => {
+    if (toAnnouncements) router.replace('/announcements');
+  }, [toAnnouncements, router]);
+  return toAnnouncements ? null : <EventsPage />;
 }
 
 function useDebounced<T>(value: T, ms: number): T {

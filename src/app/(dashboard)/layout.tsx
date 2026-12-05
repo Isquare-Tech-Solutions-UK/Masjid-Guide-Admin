@@ -4,6 +4,7 @@ import { Suspense, useEffect } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Header, { type NavKey } from '@/components/layout/Header';
 import { useAuth } from '@/contexts/AuthContext';
+import SessionExpiredModal from '@/components/auth/SessionExpiredModal';
 
 function getActiveNav(pathname: string, tab: string | null): NavKey | null {
   if (pathname.startsWith('/account')) return null;
@@ -55,6 +56,7 @@ export default function DashboardLayout({
         <RoutedHeader pathname={pathname} />
       </Suspense>
       <main className="max-w-[1440px] mx-auto px-4 lg:px-8 py-8">{children}</main>
+      <SessionExpiredModal />
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import type { Event } from '@/types';
 import PageHeader from '@/components/ui/PageHeader';
 import WebButton from '@/components/ui/WebButton';
+import EmptyState from '@/components/ui/EmptyState';
 import MaskIcon from '@/components/ui/MaskIcon';
 import Toast from '@/components/ui/Toast';
 import Skeleton from '@/components/ui/Skeleton';
@@ -91,25 +92,21 @@ function ViewSwitch({ view, onChange }: { view: View; onChange: (v: View) => voi
   );
 }
 
-function EmptyState({ searching, onNew }: { searching: string | null; onNew: () => void }) {
+function EventsEmpty({ searching, filtered, onNew, onClear }: { searching: string | null; filtered: boolean; onNew: () => void; onClear: () => void }) {
+  if (searching) {
+    return (
+      <EmptyState icon="/icons/events/search.svg" title={`No events match “${searching}”`} secondary={{ label: 'Clear search', onClick: onClear }}>
+        Check the spelling, or try one word like “Eid”. Search looks at event names, speakers and places.
+      </EmptyState>
+    );
+  }
+  if (filtered) {
+    return <EmptyState icon="/icons/ui/calendar.svg" title="Nothing here">No events with this status. Choose All to see every event.</EmptyState>;
+  }
   return (
-    <div className="flex flex-col items-center gap-[12px] px-[24px] py-[56px] text-center">
-      <span className="size-[48px] rounded-full bg-[var(--color-bg-brand-subtle)] text-[var(--color-text-brand)] flex items-center justify-center">
-        <MaskIcon src={searching ? '/icons/events/search.svg' : '/icons/ui/calendar.svg'} size={24} />
-      </span>
-      <div className="flex flex-col gap-[4px]">
-        <p className="font-urbanist font-semibold text-[16px] leading-[24px] text-[var(--color-text-primary)]">
-          {searching ? `No events match “${searching}”` : 'No events here yet'}
-        </p>
-        <p className="font-inter text-[14px] leading-[20px] text-[var(--color-text-secondary)]">
-          {searching ? 'Try another word, or clear the search.' : 'Add your first event and it shows in the app, on your website and on the TV.'}
-        </p>
-      </div>
-      <WebButton onClick={onNew}>
-        <MaskIcon src="/icons/ui/plus.svg" size={16} />
-        New event
-      </WebButton>
-    </div>
+    <EmptyState icon="/icons/ui/calendar.svg" title="No events yet" action={{ label: 'New event', onClick: onNew, icon: '/icons/ui/plus.svg' }} watchHow>
+      Add your first event — a talk, class or gathering. People are reminded 12 hours before it starts.
+    </EmptyState>
   );
 }
 
@@ -264,7 +261,7 @@ function EventsPage() {
             {Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-[52px] w-full" />)}
           </div>
         ) : empty ? (
-          <EmptyState searching={query || null} onNew={newEvent} />
+          <EventsEmpty searching={query || null} filtered={filter !== 'all'} onNew={newEvent} onClear={() => setSearch('')} />
         ) : view === 'list' && list ? (
           <>
             <EventsTable

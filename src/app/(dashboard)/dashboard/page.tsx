@@ -6,6 +6,7 @@ import PageHeader from '@/components/ui/PageHeader';
 import Card from '@/components/ui/Card';
 import WebButton, { WebLinkButton } from '@/components/ui/WebButton';
 import Skeleton from '@/components/ui/Skeleton';
+import SlowLoadingNote from '@/components/ui/SlowLoadingNote';
 import PrayerDayCard from '@/components/home/PrayerDayCard';
 import StatCard from '@/components/home/StatCard';
 import QuickAction from '@/components/home/QuickAction';
@@ -197,6 +198,7 @@ export default function HomePage() {
         title={firstName ? `Assalamu alaikum, ${firstName}` : 'Assalamu alaikum'}
         subtitle={`${dateLine} · Here’s what’s happening at ${masjidName} today.`}
       />
+      <SlowLoadingNote loading={loading} />
 
       <Card
         title="Today’s prayer times"

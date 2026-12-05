@@ -11,7 +11,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { loginApi, logoutApi, getCurrentUserApi, refreshTokenApi } from '@/lib/api/auth';
 import { rememberSignIn, shouldEndSessionOnStart } from '@/lib/session-preference';
-import { setAccessToken } from '@/lib/api/client';
+import { onSessionExpired, setAccessToken } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/client';
 import type { AdminUserResponse, MasjidRef } from '@/types/api';
 
@@ -25,6 +25,8 @@ interface AuthState {
     masjid: MasjidRef | null;
     isAuthenticated: boolean;
     isLoading: boolean;
+    /** The session ran out while a page was open; the page stays and asks to sign in again. */
+    sessionExpired: boolean;
 }
 
 interface AuthContextType extends AuthState {
@@ -36,6 +38,8 @@ interface AuthContextType extends AuthState {
     logout: () => Promise<void>;
     /** Shows changed details (e.g. a new name from My account) without signing in again. */
     updateUser: (changes: Partial<AdminUserResponse>) => void;
+    /** Signs in again from the session-expired dialog, staying on the same page. */
+    resumeSession: (email: string, password: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -51,6 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         masjid: null,
         isAuthenticated: false,
         isLoading: true, // true while checking existing session
+        sessionExpired: false,
     });
 
     /**
@@ -75,6 +80,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 masjid: refreshResponse.data.masjid ?? null,
                 isAuthenticated: true,
                 isLoading: false,
+                sessionExpired: false,
             });
         } catch {
             // No valid session — clear state
@@ -84,6 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 masjid: null,
                 isAuthenticated: false,
                 isLoading: false,
+                sessionExpired: false,
             });
         }
     }, []);
@@ -107,6 +114,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 masjid: masjid ?? null,
                 isAuthenticated: true,
                 isLoading: false,
+                sessionExpired: false,
             });
 
             router.push('/dashboard');
@@ -132,17 +140,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 masjid: null,
                 isAuthenticated: false,
                 isLoading: false,
+                sessionExpired: false,
             });
             router.push('/login');
         }
     }, [router]);
+
+    useEffect(() => {
+        onSessionExpired(() => setState((s) => (s.isAuthenticated ? { ...s, sessionExpired: true } : s)));
+        return () => onSessionExpired(null);
+    }, []);
+
+    const resumeSession = useCallback(async (email: string, password: string) => {
+        const response = await loginApi(email, password, state.masjid?.id);
+        setAccessToken(response.data.accessToken);
+        rememberSignIn();
+        setState((s) => ({ ...s, user: response.data.user, masjid: response.data.masjid ?? s.masjid, sessionExpired: false }));
+    }, [state.masjid?.id]);
 
     const updateUser = useCallback((changes: Partial<AdminUserResponse>) => {
         setState((s) => (s.user ? { ...s, user: { ...s.user, ...changes } } : s));
     }, []);
 
     return (
-        <AuthContext.Provider value={{ ...state, login, logout, updateUser }}>
+        <AuthContext.Provider value={{ ...state, login, logout, updateUser, resumeSession }}>
             {children}
         </AuthContext.Provider>
     );

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import type { Announcement } from '@/types';
 import PageHeader from '@/components/ui/PageHeader';
 import WebButton from '@/components/ui/WebButton';
+import EmptyState from '@/components/ui/EmptyState';
 import MaskIcon from '@/components/ui/MaskIcon';
 import Toast from '@/components/ui/Toast';
 import Skeleton from '@/components/ui/Skeleton';
@@ -65,25 +66,21 @@ function useDebounced<T>(value: T, ms: number): T {
   return v;
 }
 
-function EmptyState({ searching, onNew }: { searching: string | null; onNew: () => void }) {
+function AnnouncementsEmpty({ searching, filtered, onNew, onClear }: { searching: string | null; filtered: boolean; onNew: () => void; onClear: () => void }) {
+  if (searching) {
+    return (
+      <EmptyState icon="/icons/events/search.svg" title={`No announcements match “${searching}”`} secondary={{ label: 'Clear search', onClick: onClear }}>
+        Check the spelling, or try a single word. Search looks at titles and messages.
+      </EmptyState>
+    );
+  }
+  if (filtered) {
+    return <EmptyState icon="/icons/nav/announcements.svg" title="Nothing here">No announcements with this status. Choose All to see every one.</EmptyState>;
+  }
   return (
-    <div className="flex flex-col items-center gap-[12px] px-[24px] py-[56px] text-center">
-      <span className="size-[48px] rounded-full bg-[var(--color-bg-brand-subtle)] text-[var(--color-text-brand)] flex items-center justify-center">
-        <MaskIcon src={searching ? '/icons/events/search.svg' : '/icons/nav/announcements.svg'} size={24} />
-      </span>
-      <div className="flex flex-col gap-[4px]">
-        <p className="font-urbanist font-semibold text-[16px] leading-[24px] text-[var(--color-text-primary)]">
-          {searching ? `No announcements match “${searching}”` : 'No announcements yet'}
-        </p>
-        <p className="font-inter text-[14px] leading-[20px] text-[var(--color-text-secondary)]">
-          {searching ? 'Try another word, or clear the search.' : 'Send your first one and it reaches the app, your website and the TV.'}
-        </p>
-      </div>
-      <WebButton onClick={onNew}>
-        <MaskIcon src="/icons/ui/plus.svg" size={16} />
-        New announcement
-      </WebButton>
-    </div>
+    <EmptyState icon="/icons/nav/announcements.svg" title="No announcements yet" action={{ label: 'New announcement', onClick: onNew, icon: '/icons/ui/plus.svg' }} watchHow>
+      Send your first message to everyone who has the app. It arrives on their phone as a notification.
+    </EmptyState>
   );
 }
 
@@ -245,7 +242,7 @@ function AnnouncementsPage() {
             {Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-[52px] w-full" />)}
           </div>
         ) : empty ? (
-          <EmptyState searching={query || null} onNew={newAnnouncement} />
+          <AnnouncementsEmpty searching={query || null} filtered={filter !== 'all'} onNew={newAnnouncement} onClear={() => setSearch('')} />
         ) : (
           <>
             <AnnouncementsTable

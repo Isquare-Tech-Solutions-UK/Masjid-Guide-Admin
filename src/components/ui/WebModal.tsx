@@ -18,6 +18,8 @@ interface WebModalProps {
   headerAction?: ReactNode;
   /** Widest the panel grows: 480, 560 (default), 760, 880 or 1000. */
   size?: 'sm' | 'md' | 'lg' | 'wide' | 'xl';
+  /** For a dialog that must be answered (e.g. signed out): no close button. */
+  hideClose?: boolean;
 }
 
 /**
@@ -26,7 +28,7 @@ interface WebModalProps {
  */
 const WIDTHS = { sm: 'max-w-[480px]', md: 'max-w-[560px]', lg: 'max-w-[760px]', wide: 'max-w-[880px]', xl: 'max-w-[1000px]' } as const;
 
-export default function WebModal({ isOpen, onClose, title, subtitle, footerNote, actions, headerAction, children, size = 'md' }: WebModalProps) {
+export default function WebModal({ isOpen, onClose, title, subtitle, footerNote, actions, headerAction, children, size = 'md', hideClose }: WebModalProps) {
   return (
     <Modal isOpen={isOpen} onClose={onClose} className={`${WIDTHS[size]} overflow-hidden !rounded-[20px] shadow-[0px_-4px_24px_0px_rgba(13,13,18,0.1)]`}>
       <div className={`flex ${headerAction ? 'items-center gap-[16px]' : 'items-start gap-[12px]'} px-[24px] py-[20px] border-b border-[var(--color-border-default)]`}>
@@ -35,14 +37,14 @@ export default function WebModal({ isOpen, onClose, title, subtitle, footerNote,
           {subtitle && <p className="font-inter text-[13px] leading-[18px] text-[var(--color-text-secondary)]">{subtitle}</p>}
         </div>
         {headerAction}
-        <button
+        {!hideClose && <button
           type="button"
           onClick={onClose}
           aria-label="Close"
           className="shrink-0 size-[36px] flex items-center justify-center rounded-full text-[var(--color-icon-secondary)] hover:bg-[var(--color-bg-hover)] transition-colors"
         >
           <MaskIcon src="/icons/ui/close.svg" size={20} />
-        </button>
+        </button>}
       </div>
       <div className="flex flex-col gap-[16px] p-[24px] max-h-[calc(100vh-240px)] overflow-y-auto">{children}</div>
       {(footerNote || actions) && (

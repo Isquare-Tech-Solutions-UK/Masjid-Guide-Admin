@@ -1,6 +1,7 @@
 import IconButton from '@/components/ui/IconButton';
 import Badge from '@/components/ui/Badge';
 import MaskIcon from '@/components/ui/MaskIcon';
+import EmptyState from '@/components/ui/EmptyState';
 import { PRAYERS, fromIso, isFriday, savedHijri, computedHijri } from '@/lib/prayer-day';
 import type { PrayerTimeResponse } from '@/types/prayer-times';
 
@@ -15,13 +16,20 @@ interface MonthTableProps {
   onNext: () => void;
   onExport: () => void;
   onEdit: (iso: string, saved: PrayerTimeResponse | null) => void;
+  /** For a month with no times at all (Figma 12.04). */
+  onUpload: () => void;
+  onTypeIn: () => void;
 }
 
 const header = 'font-inter font-semibold text-[12px] leading-[16px] tracking-[0.4px] uppercase text-[var(--color-text-tertiary)]';
 
 /** The month table on Prayer Times (Figma 03.01 "Monthly timetable"). */
-export default function MonthTable({ title, hijriRange, days, todayIso, loading, onPrev, onNext, onExport, onEdit }: MonthTableProps) {
+export default function MonthTable({ title, hijriRange, days, todayIso, loading, onPrev, onNext, onExport, onEdit, onUpload, onTypeIn }: MonthTableProps) {
   const anySaved = days.some((d) => d.saved);
+  const empty = !loading && !anySaved && days.length > 0;
+  const firstIso = days[0]?.iso ?? todayIso;
+  const notYet = firstIso > todayIso;
+  const monthName = days.length ? fromIso(firstIso).toLocaleDateString('en-GB', { month: 'long' }) : '';
   return (
     <section className="flex flex-col rounded-[20px] border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] overflow-hidden">
       <div className="flex items-center gap-[12px] px-[24px] py-[16px]">
@@ -41,6 +49,23 @@ export default function MonthTable({ title, hijriRange, days, todayIso, loading,
         </button>
       </div>
 
+      {empty ? (
+        <>
+          {notYet && (
+            <p className="mx-[24px] px-[12px] py-[10px] rounded-[8px] bg-[var(--color-bg-gold-subtle)] font-inter text-[13px] leading-[18px] text-[var(--color-text-gold)]">
+              From 1 {monthName}, people will see “Times not available” until these are added.
+            </p>
+          )}
+          <EmptyState
+            icon="/icons/nav/salah.svg"
+            title={`No prayer times for ${monthName} yet`}
+            action={{ label: 'Upload a file', onClick: onUpload }}
+            secondary={{ label: 'Type them in instead', onClick: onTypeIn }}
+          >
+            Upload your timetable file, or type the times in. It takes about 5 minutes for the whole month.
+          </EmptyState>
+        </>
+      ) : (
       <div className="overflow-x-auto">
         <div className="min-w-[960px]">
           <div className="flex items-center gap-[8px] px-[24px] py-[12px] bg-[var(--color-bg-surface-subtle)]">
@@ -66,6 +91,7 @@ export default function MonthTable({ title, hijriRange, days, todayIso, loading,
               ))}
         </div>
       </div>
+      )}
     </section>
   );
 }

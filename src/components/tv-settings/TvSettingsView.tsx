@@ -187,7 +187,7 @@ export default function TvSettingsView({ onTab }: { onTab: (tab: MyMasjidTab) =>
         <EmergencyModal screenCount={tv.screens.length} onClose={() => setModal(null)} onShown={(next) => { setTv(next); setModal(null); }} />
       )}
 
-      <Toast message={toast?.message ?? null} onDone={clearToast} duration={toast?.undo ? 6000 : 4000}
+      <Toast message={toast?.message ?? null} onDone={clearToast} duration={toast?.undo ? 6000 : 5000}
         action={toast?.undo ? { label: 'Undo', onClick: toast.undo } : undefined} />
     </div>
   );

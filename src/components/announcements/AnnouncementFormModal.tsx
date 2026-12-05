@@ -81,7 +81,7 @@ export default function AnnouncementFormModal({ draft, followUpOf, onClose, onSa
   const [maghrib, setMaghrib] = useState<string | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [saving, setSaving] = useState<null | 'draft' | 'send'>(null);
-  const [failure, setFailure] = useState<string | null>(null);
+  const [failure, setFailure] = useState<{ detail: string; asDraft: boolean } | null>(null);
 
   // Best-time tip: just after Maghrib Jama'ah on the chosen day.
   useEffect(() => {
@@ -175,7 +175,7 @@ export default function AnnouncementFormModal({ draft, followUpOf, onClose, onSa
         onSaved(`“${body.title}” saved as a draft.`);
       }
     } catch (e) {
-      setFailure(messageOf(e, 'Could not save the announcement. Check your connection and try again.'));
+      setFailure({ detail: messageOf(e, 'Check your connection and try again.'), asDraft });
       setSaving(null);
     }
   };
@@ -248,9 +248,17 @@ export default function AnnouncementFormModal({ draft, followUpOf, onClose, onSa
           )}
 
           {failure && (
-            <p role="alert" className="px-[12px] py-[10px] rounded-[8px] bg-[var(--color-bg-danger-subtle)] font-inter text-[13px] leading-[18px] text-[var(--color-text-danger)]">
-              {failure}
-            </p>
+            <div role="alert" className="flex flex-wrap items-center gap-[12px] px-[16px] py-[12px] rounded-[12px] bg-[var(--color-bg-danger-subtle)] border border-[var(--color-border-danger)]">
+              <div className="flex-1 min-w-[200px] flex flex-col gap-[2px]">
+                <p className="font-inter font-semibold text-[13px] leading-[18px] text-[var(--color-text-danger)]">
+                  {failure.asDraft ? 'We couldn’t save this' : when === 'schedule' ? 'We couldn’t schedule this' : 'We couldn’t send this'}
+                </p>
+                <p className="font-inter text-[13px] leading-[18px] text-[var(--color-text-danger)]">
+                  Nothing was sent, and your writing is still here. {failure.detail}
+                </p>
+              </div>
+              <WebButton variant="secondary" size="sm" onClick={() => save(failure.asDraft)} isLoading={saving !== null}>Try again</WebButton>
+            </div>
           )}
         </div>
 

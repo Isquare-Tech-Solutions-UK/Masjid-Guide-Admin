@@ -14,24 +14,27 @@ interface WebModalProps {
   /** Buttons on the right of the footer. */
   actions?: ReactNode;
   children: ReactNode;
-  /** Widest the panel grows: 560 (default) or 760. */
-  size?: 'sm' | 'md' | 'lg' | 'xl';
+  /** A button in the header, left of the close button (e.g. Edit). */
+  headerAction?: ReactNode;
+  /** Widest the panel grows: 480, 560 (default), 760, 880 or 1000. */
+  size?: 'sm' | 'md' | 'lg' | 'wide' | 'xl';
 }
 
 /**
  * Admin 2.0 modal (Figma "Modal"): title and subtitle with a close button,
  * a body, and a footer with a note on the left and the actions on the right.
  */
-const WIDTHS = { sm: 'max-w-[480px]', md: 'max-w-[560px]', lg: 'max-w-[760px]', xl: 'max-w-[1000px]' } as const;
+const WIDTHS = { sm: 'max-w-[480px]', md: 'max-w-[560px]', lg: 'max-w-[760px]', wide: 'max-w-[880px]', xl: 'max-w-[1000px]' } as const;
 
-export default function WebModal({ isOpen, onClose, title, subtitle, footerNote, actions, children, size = 'md' }: WebModalProps) {
+export default function WebModal({ isOpen, onClose, title, subtitle, footerNote, actions, headerAction, children, size = 'md' }: WebModalProps) {
   return (
     <Modal isOpen={isOpen} onClose={onClose} className={`${WIDTHS[size]} overflow-hidden !rounded-[20px] shadow-[0px_-4px_24px_0px_rgba(13,13,18,0.1)]`}>
-      <div className="flex items-start gap-[12px] px-[24px] py-[20px] border-b border-[var(--color-border-default)]">
+      <div className={`flex ${headerAction ? 'items-center gap-[16px]' : 'items-start gap-[12px]'} px-[24px] py-[20px] border-b border-[var(--color-border-default)]`}>
         <div className="flex-1 min-w-0 flex flex-col gap-[4px]">
           <h2 className="font-urbanist font-semibold text-[20px] leading-[28px] text-[var(--color-text-primary)]">{title}</h2>
           {subtitle && <p className="font-inter text-[13px] leading-[18px] text-[var(--color-text-secondary)]">{subtitle}</p>}
         </div>
+        {headerAction}
         <button
           type="button"
           onClick={onClose}

@@ -1,0 +1,50 @@
+/** GET /admin/channels: the App, website & TV hub, from real data. */
+export type AppStatus = 'not_started' | 'in_review' | 'live';
+
+export interface ChannelsApp {
+  name: string;
+  /** One of BRAND_COLOURS, lower case. */
+  brandColour: string;
+  status: AppStatus;
+  /** Phones with the app that registered for notifications. */
+  installs: number;
+  appStoreUrl: string | null;
+  playStoreUrl: string | null;
+  shareMessage: string;
+  /** One link that opens the right store for the phone: the QR code and the message use it. */
+  shareLink: string;
+}
+
+export interface ChannelsWebsite {
+  enabled: boolean;
+  /** e.g. abubakar.masjidguide.com */
+  address: string;
+  look: string;
+  publishedAt: string | null;
+  publishedBy: string | null;
+}
+
+export interface TvScreen {
+  id: string;
+  name: string;
+  pairedAt: string;
+  lastSeenAt: string | null;
+  online: boolean;
+}
+
+export interface ChannelsOverview {
+  app: ChannelsApp;
+  website: ChannelsWebsite;
+  tv: { theme: string; screens: TvScreen[] };
+}
+
+export interface AppSettingsRequest {
+  appName: string;
+  brandColour: string;
+}
+
+export interface ShareSettingsRequest {
+  appStoreUrl: string | null;
+  playStoreUrl: string | null;
+  shareMessage: string | null;
+}

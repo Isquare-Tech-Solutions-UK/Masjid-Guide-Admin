@@ -3,11 +3,12 @@
 import { useRouter } from 'next/navigation';
 import Tabs from '@/components/ui/Tabs';
 
-export type MyMasjidTab = 'masjid' | 'bank' | 'quick';
+export type MyMasjidTab = 'masjid' | 'bank' | 'channels' | 'quick';
 
 const TABS: { key: MyMasjidTab; label: string }[] = [
   { key: 'masjid', label: 'Masjid details' },
   { key: 'bank', label: 'Donations & bank' },
+  { key: 'channels', label: 'App, website & TV' },
   { key: 'quick', label: 'Quick settings' },
 ];
 
@@ -27,5 +28,5 @@ export default function MyMasjidTabs({ active, onChange }: { active: MyMasjidTab
 }
 
 export function tabOf(value: string | null): MyMasjidTab {
-  return value === 'bank' || value === 'quick' ? value : 'masjid';
+  return value === 'bank' || value === 'channels' || value === 'quick' ? value : 'masjid';
 }

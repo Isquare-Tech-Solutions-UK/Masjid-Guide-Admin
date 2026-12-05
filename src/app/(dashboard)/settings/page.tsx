@@ -6,6 +6,7 @@ import PageHeader from '@/components/ui/PageHeader';
 import MyMasjidTabs, { tabOf, type MyMasjidTab } from '@/components/my-masjid/MyMasjidTabs';
 import MasjidDetailsTab from '@/components/my-masjid/MasjidDetailsTab';
 import DonationsBankTab from '@/components/bank/DonationsBankTab';
+import ChannelsTab from '@/components/channels/ChannelsTab';
 import { PlusIcon, EditIcon } from '@/components/ui/Icons';
 import { getDonationCauses, createDonationCause, updateDonationCause, deleteDonationCause } from '@/lib/api/settings';
 
@@ -153,6 +154,7 @@ function SettingsPageContent() {
 
   if (activeTab === 'masjid') return <MasjidDetailsTab onTab={setActiveTab} />;
   if (activeTab === 'bank') return <DonationsBankTab onTab={setActiveTab} />;
+  if (activeTab === 'channels') return <ChannelsTab onTab={setActiveTab} />;
 
   return (
     <div className="flex flex-col gap-[24px]">

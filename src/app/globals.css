@@ -61,6 +61,10 @@
   --color-text-on-brand-muted: rgba(255, 255, 255, 0.72);
   --color-bg-on-brand-subtle: rgba(255, 255, 255, 0.12);
   --color-border-on-brand: rgba(255, 255, 255, 0.2);
+  --color-bg-brand-muted: #d5eedd;
+  --color-chart-1: #077734;
+  --color-chart-4: #abdcbb;
+  --color-chart-grid: #eceff3;
 }
 
 @theme inline {

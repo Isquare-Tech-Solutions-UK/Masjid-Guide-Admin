@@ -87,9 +87,9 @@ export default function Header({ activeNav = 'dashboard' }: HeaderProps) {
           {/* The masjid this session manages, from the login */}
           <Link href="/dashboard" className="shrink-0 max-w-[240px] flex flex-col">
             <span className="font-inter font-bold text-[18px] leading-tight text-[var(--grey-800)] truncate">
-              {masjid?.name ?? 'MasjidGuide'}
+              {masjid?.name ?? 'Masjid Guide'}
             </span>
-            <span className="font-inter text-[12px] text-[var(--neutral-600)]">MasjidGuide Console</span>
+            <span className="font-inter text-[12px] text-[var(--neutral-600)]">Masjid Guide Admin</span>
           </Link>
 
           <nav className="flex items-center gap-[28px] overflow-x-auto scrollbar-hide flex-1 lg:flex-none justify-center">

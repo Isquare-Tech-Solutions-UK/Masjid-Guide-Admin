@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import ForgotPasswordModal from '@/components/auth/ForgotPasswordModal';
+import MasjidGuideLogo from '@/components/brand/MasjidGuideLogo';
 import { useAuth } from '@/contexts/AuthContext';
 import { ApiError } from '@/lib/api/client';
 import { fieldError, masjidChoicesOf, withRequestRef } from '@/lib/api/errors';
@@ -95,6 +96,11 @@ export default function LoginPage() {
         <div className="w-full max-w-[448px]">
           {/* Login Form Container */}
           <div className="p-6">
+            {/* Platform brand: sign-in is where Masjid Guide itself speaks */}
+            <div className="mb-8">
+              <MasjidGuideLogo height={36} priority />
+            </div>
+
             {/* Greeting */}
             <div className="mb-8">
               <p className="font-inter text-[16px] text-[var(--brand)] mb-1">
@@ -185,7 +191,7 @@ export default function LoginPage() {
       {/* Footer */}
       <footer className="px-[136px] py-[42px] flex justify-between items-center">
         <span className="font-inter font-medium text-[12px] text-[var(--neutral-600)]">
-          © {new Date().getFullYear()} MasjidGuide. ALL RIGHTS RESERVED
+          © {new Date().getFullYear()} Masjid Guide. ALL RIGHTS RESERVED
         </span>
         <span className="font-inter font-medium text-[12px] text-[var(--neutral-600)]">
           Terms Of Use. Privacy Policy

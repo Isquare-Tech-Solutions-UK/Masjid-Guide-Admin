@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
+import MasjidGuideLogo from '@/components/brand/MasjidGuideLogo';
 import { resetPasswordApi } from '@/lib/api/auth';
 import { fieldError, messageOf, withRequestRef } from '@/lib/api/errors';
 
@@ -58,6 +59,7 @@ function ResetPasswordForm() {
   return (
     <div className="min-h-screen bg-white flex items-center justify-center px-4">
       <div className="w-full max-w-[448px] p-6 flex flex-col gap-6">
+        <MasjidGuideLogo height={36} priority />
         <h1 className="font-inter font-semibold text-[32px] text-[var(--grey-800)]">Choose a password</h1>
 
         {!token ? (

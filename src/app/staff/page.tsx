@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Button from '@/components/ui/Button';
+import MasjidGuideLogo from '@/components/brand/MasjidGuideLogo';
 import { ApiError } from '@/lib/api/client';
 import { messageOf, withRequestRef } from '@/lib/api/errors';
 import {
@@ -100,8 +101,8 @@ export default function StaffPage() {
       <header className="bg-white border-b border-[var(--border-01)]">
         <div className="max-w-[1200px] mx-auto px-6 py-4 flex items-center justify-between">
           <div>
-            <p className="font-inter font-bold text-[18px] text-[var(--grey-800)]">MasjidGuide</p>
-            <p className="font-inter text-[12px] text-[var(--neutral-600)]">Staff console</p>
+            <MasjidGuideLogo height={28} priority />
+            <p className="font-inter text-[12px] text-[var(--neutral-600)] mt-1">Staff console</p>
           </div>
           <Button
             type="button"

@@ -6,8 +6,9 @@ import Button from '@/components/ui/Button';
 import ForgotPasswordModal from '@/components/auth/ForgotPasswordModal';
 import { useAuth } from '@/contexts/AuthContext';
 import { ApiError } from '@/lib/api/client';
-import { withRequestRef } from '@/lib/api/errors';
+import { fieldError, masjidChoicesOf, withRequestRef } from '@/lib/api/errors';
 import type { LoginFormData, LoginFormErrors } from '@/types';
+import type { MasjidRef } from '@/types/api';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -18,6 +19,8 @@ export default function LoginPage() {
     password: '',
   });
   const [errors, setErrors] = useState<LoginFormErrors>({});
+  // Set when the admin belongs to several masjids: they pick one to manage.
+  const [masjidChoices, setMasjidChoices] = useState<MasjidRef[] | null>(null);
 
   const validateForm = (): boolean => {
     const newErrors: LoginFormErrors = {};
@@ -38,24 +41,23 @@ export default function LoginPage() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!validateForm()) return;
-
+  const signIn = async (masjidId?: string) => {
     setIsLoading(true);
     setErrors({});
 
     try {
-      await login(formData.email, formData.password);
+      await login(formData.email, formData.password, masjidId);
       // Redirect is handled by AuthContext
     } catch (error) {
-      if (error instanceof ApiError) {
+      const choices = masjidChoicesOf(error);
+      if (choices && choices.length > 0) {
+        setMasjidChoices(choices);
+      } else if (error instanceof ApiError) {
         if (error.code === 'VALIDATION_ERROR' && error.details) {
           // Map field-level errors from backend
           setErrors({
-            email: error.details.email,
-            password: error.details.password,
+            email: fieldError(error, 'email'),
+            password: fieldError(error, 'password'),
           });
         } else {
           // General errors (invalid credentials, account locked, etc.)
@@ -69,8 +71,17 @@ export default function LoginPage() {
     }
   };
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!validateForm()) return;
+
+    await signIn();
+  };
+
   const handleInputChange = (field: keyof LoginFormData) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData((prev) => ({ ...prev, [field]: e.target.value }));
+    setMasjidChoices(null);
     // Clear error when user starts typing
     if (errors[field] || errors.general) {
       setErrors((prev) => ({ ...prev, [field]: undefined, general: undefined }));
@@ -103,7 +114,14 @@ export default function LoginPage() {
               </div>
             )}
 
-            {/* Form */}
+            {masjidChoices ? (
+              <MasjidChoice
+                masjids={masjidChoices}
+                isLoading={isLoading}
+                onChoose={(id) => signIn(id)}
+                onBack={() => setMasjidChoices(null)}
+              />
+            ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-5">
               {/* Email Field */}
               <Input
@@ -149,25 +167,73 @@ export default function LoginPage() {
                 Forget Password?
               </button>
             </form>
+            )}
           </div>
         </div>
       </main>
 
       {/* Forgot Password Modal */}
-      <ForgotPasswordModal
-        isOpen={isForgotPasswordOpen}
-        onClose={() => setIsForgotPasswordOpen(false)}
-      />
+      {/* Mounted only while open, so it starts from the email typed above */}
+      {isForgotPasswordOpen && (
+        <ForgotPasswordModal
+          isOpen
+          initialEmail={formData.email}
+          onClose={() => setIsForgotPasswordOpen(false)}
+        />
+      )}
 
       {/* Footer */}
       <footer className="px-[136px] py-[42px] flex justify-between items-center">
         <span className="font-inter font-medium text-[12px] text-[var(--neutral-600)]">
-          © 2025 ALL RIGHTS RESERVED
+          © {new Date().getFullYear()} MasjidGuide. ALL RIGHTS RESERVED
         </span>
         <span className="font-inter font-medium text-[12px] text-[var(--neutral-600)]">
           Terms Of Use. Privacy Policy
         </span>
       </footer>
+    </div>
+  );
+}
+
+interface MasjidChoiceProps {
+  masjids: MasjidRef[];
+  isLoading: boolean;
+  onChoose: (masjidId: string) => void;
+  onBack: () => void;
+}
+
+function MasjidChoice({ masjids, isLoading, onChoose, onBack }: MasjidChoiceProps) {
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="font-inter text-[16px] text-[var(--grey-800)]">
+        Your account manages more than one masjid. Which one do you want to open?
+      </p>
+      <ul className="flex flex-col gap-3">
+        {masjids.map((masjid) => (
+          <li key={masjid.id}>
+            <button
+              type="button"
+              disabled={isLoading}
+              onClick={() => onChoose(masjid.id)}
+              className="w-full text-left px-5 py-4 rounded-[12px] border border-[var(--border-01)] hover:border-[var(--brand)] transition-colors disabled:opacity-60"
+            >
+              <span className="block font-inter font-semibold text-[16px] text-[var(--grey-800)]">
+                {masjid.name}
+              </span>
+              <span className="block font-inter text-[14px] text-[var(--neutral-600)]">
+                {masjid.slug}.masjidguide.com
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        onClick={onBack}
+        className="font-inter font-medium text-[16px] text-[var(--grey-800)] text-center hover:underline"
+      >
+        Use a different account
+      </button>
     </div>
   );
 }

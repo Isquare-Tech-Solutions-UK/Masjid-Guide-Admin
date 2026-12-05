@@ -12,7 +12,7 @@ import { useRouter } from 'next/navigation';
 import { loginApi, logoutApi, getCurrentUserApi, refreshTokenApi } from '@/lib/api/auth';
 import { setAccessToken } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/client';
-import type { AdminUserResponse } from '@/types/api';
+import type { AdminUserResponse, MasjidRef } from '@/types/api';
 
 // ============================================
 // Auth Context Types
@@ -20,12 +20,18 @@ import type { AdminUserResponse } from '@/types/api';
 
 interface AuthState {
     user: AdminUserResponse | null;
+    /** The masjid this session manages; it comes from the login. */
+    masjid: MasjidRef | null;
     isAuthenticated: boolean;
     isLoading: boolean;
 }
 
 interface AuthContextType extends AuthState {
-    login: (email: string, password: string) => Promise<void>;
+    /**
+     * Throws ApiError MASJID_CHOICE_REQUIRED when the admin belongs to several
+     * masjids and no masjidId was given; call again with the chosen one.
+     */
+    login: (email: string, password: string, masjidId?: string) => Promise<void>;
     logout: () => Promise<void>;
 }
 
@@ -39,6 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const router = useRouter();
     const [state, setState] = useState<AuthState>({
         user: null,
+        masjid: null,
         isAuthenticated: false,
         isLoading: true, // true while checking existing session
     });
@@ -56,6 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             const userResponse = await getCurrentUserApi();
             setState({
                 user: userResponse.data,
+                masjid: refreshResponse.data.masjid ?? null,
                 isAuthenticated: true,
                 isLoading: false,
             });
@@ -64,6 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setAccessToken(null);
             setState({
                 user: null,
+                masjid: null,
                 isAuthenticated: false,
                 isLoading: false,
             });
@@ -78,13 +87,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
      * Login with email and password
      */
     const login = useCallback(
-        async (email: string, password: string) => {
-            const response = await loginApi(email, password);
-            const { accessToken, user } = response.data;
+        async (email: string, password: string, masjidId?: string) => {
+            const response = await loginApi(email, password, masjidId);
+            const { accessToken, user, masjid } = response.data;
 
             setAccessToken(accessToken);
             setState({
                 user,
+                masjid: masjid ?? null,
                 isAuthenticated: true,
                 isLoading: false,
             });
@@ -109,6 +119,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setAccessToken(null);
             setState({
                 user: null,
+                masjid: null,
                 isAuthenticated: false,
                 isLoading: false,
             });

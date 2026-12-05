@@ -1,10 +1,11 @@
-export type BadgeTone = 'gold' | 'solid' | 'brand' | 'neutral';
+export type BadgeTone = 'gold' | 'solid' | 'brand' | 'neutral' | 'danger';
 
 const tones: Record<BadgeTone, string> = {
   gold: 'bg-[var(--color-bg-gold-subtle)] text-[var(--color-text-gold)]',
   solid: 'bg-[var(--color-bg-brand)] text-[var(--color-text-on-brand)]',
   brand: 'bg-[var(--color-bg-brand-subtle)] text-[var(--color-text-brand)]',
   neutral: 'bg-[var(--color-bg-surface-subtle)] text-[var(--color-text-secondary)]',
+  danger: 'bg-[var(--color-bg-danger-subtle)] text-[var(--color-text-danger)]',
 };
 
 /** Small pill label (Figma "Badge"), e.g. "Today" or "Jumu'ah". */

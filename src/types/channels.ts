@@ -20,8 +20,24 @@ export interface ChannelsWebsite {
   /** e.g. abubakar.masjidguide.com */
   address: string;
   look: string;
+  sections: WebsiteSections;
+  /** When it was last switched on (kept after it is switched off). */
   publishedAt: string | null;
   publishedBy: string | null;
+}
+
+/** The parts of the website that show. */
+export interface WebsiteSections {
+  prayerTimes: boolean;
+  events: boolean;
+  announcements: boolean;
+  donate: boolean;
+  about: boolean;
+}
+
+export interface WebsiteSettingsRequest {
+  look?: string;
+  sections?: WebsiteSections;
 }
 
 export interface TvScreen {

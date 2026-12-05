@@ -16,19 +16,22 @@ import WebsiteCard from './WebsiteCard';
 import TvCard from './TvCard';
 import ShareAppModal from './ShareAppModal';
 import TvSettingsView from '@/components/tv-settings/TvSettingsView';
+import WebsiteView from '@/components/website/WebsiteView';
 
 /** My Masjid → App, website & TV (Figma 09.01–09.05, 09.24): the app, website and Masjid TV in one place. */
 export default function ChannelsTab({ onTab }: { onTab: (tab: MyMasjidTab) => void }) {
   const router = useRouter();
   const view = useSearchParams().get('view');
-  const open = (next: 'tv' | null, connect = false) => {
+  const open = (next: 'tv' | 'website' | null, connect = false) => {
     router.push(next ? `/settings?tab=channels&view=${next}${connect ? '&connect=1' : ''}` : '/settings?tab=channels', { scroll: true });
   };
-  if (view === 'tv') return <TvSettingsView onTab={(tab) => { if (tab !== 'channels') onTab(tab); }} />;
+  const backToTabs = (tab: MyMasjidTab) => { if (tab === 'channels') open(null); else onTab(tab); };
+  if (view === 'tv') return <TvSettingsView onTab={backToTabs} />;
+  if (view === 'website') return <WebsiteView onTab={backToTabs} />;
   return <ChannelsHub onTab={onTab} onOpen={open} />;
 }
 
-function ChannelsHub({ onTab, onOpen }: { onTab: (tab: MyMasjidTab) => void; onOpen: (view: 'tv', connect?: boolean) => void }) {
+function ChannelsHub({ onTab, onOpen }: { onTab: (tab: MyMasjidTab) => void; onOpen: (view: 'tv' | 'website', connect?: boolean) => void }) {
   const [data, setData] = useState<ChannelsOverview | null>(null);
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string>();
@@ -150,7 +153,7 @@ function ChannelsHub({ onTab, onOpen }: { onTab: (tab: MyMasjidTab) => void; onO
             linksCopied={linksCopied}
           />
           <div className="flex flex-wrap items-stretch gap-[16px]">
-            <WebsiteCard website={data.website} />
+            <WebsiteCard website={data.website} onManage={() => onOpen('website')} />
             <TvCard theme={data.tv.theme} screens={data.tv.screens} onManage={() => onOpen('tv')} onConnect={() => onOpen('tv', true)} />
           </div>
         </>

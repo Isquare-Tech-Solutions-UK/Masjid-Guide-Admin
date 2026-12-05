@@ -1,10 +1,11 @@
-import { WebLinkButton } from '@/components/ui/WebButton';
+import WebButton, { WebLinkButton } from '@/components/ui/WebButton';
 import type { ChannelsWebsite } from '@/types/channels';
 import { websitePublished, websiteSummary } from '@/lib/channels';
+import { sectionsSummary } from '@/lib/website';
 import ChannelCard from './ChannelCard';
 
 /** The Website card: off with what switching on gives (09.01), or live with its address and last publish (09.02). */
-export default function WebsiteCard({ website }: { website: ChannelsWebsite }) {
+export default function WebsiteCard({ website, onManage }: { website: ChannelsWebsite; onManage: () => void }) {
   if (!website.enabled) {
     return (
       <ChannelCard
@@ -17,7 +18,7 @@ export default function WebsiteCard({ website }: { website: ChannelsWebsite }) {
           { text: 'Pick a look from 10 themes and choose what shows' },
           { text: 'Switch it on when you’re happy — you can change anything later' },
         ]}
-        actions={null}
+        actions={<WebButton size="sm" onClick={onManage}>Set up website</WebButton>}
       />
     );
   }
@@ -29,12 +30,15 @@ export default function WebsiteCard({ website }: { website: ChannelsWebsite }) {
       badge={{ label: 'Live', tone: 'brand' }}
       summary={websiteSummary(website)}
       lines={[
-        { text: 'Shows prayer times, events, announcements, donations and contact' },
+        { text: `${sectionsSummary(website.sections)} showing · change them any time` },
         { text: 'Updates by itself from everything you publish here' },
         ...(published ? [{ text: published }] : []),
       ]}
       actions={
-        <WebLinkButton href={`https://${website.address}`} external variant="ghost" size="sm">Open website ↗</WebLinkButton>
+        <>
+          <WebButton variant="secondary" size="sm" onClick={onManage}>Manage website</WebButton>
+          <WebLinkButton href={`https://${website.address}`} external variant="ghost" size="sm">Open website ↗</WebLinkButton>
+        </>
       }
     />
   );

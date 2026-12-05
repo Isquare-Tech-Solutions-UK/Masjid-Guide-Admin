@@ -70,7 +70,7 @@ export default function EventDetailsModal({ isOpen, onClose, event, onEdit, onCa
                             Venue
                         </div>
                         <div className="text-[16px] font-medium font-inter text-[var(--grey-800)]">
-                            {event.venue || event.location || 'Masjid Abu Bakar'}
+                            {event.venue || event.location || '—'}
                         </div>
                     </div>
 

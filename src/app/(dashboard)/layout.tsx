@@ -52,7 +52,7 @@ export default function DashboardLayout({
       <Suspense fallback={<Header activeNav={getActiveNav(pathname, null)} />}>
         <RoutedHeader pathname={pathname} />
       </Suspense>
-      <main className="max-w-[1440px] mx-auto px-4 lg:px-[60px] py-8">{children}</main>
+      <main className="max-w-[1440px] mx-auto px-4 lg:px-8 py-8">{children}</main>
     </div>
   );
 }

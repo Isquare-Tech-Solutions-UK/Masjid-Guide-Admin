@@ -65,3 +65,22 @@ export async function deleteDonationCause(cause: string): Promise<string[]> {
     const response = await del<ApiResponse<DonationCauseListResponseData>>(`/admin/donation-cause?cause=${encodeURIComponent(cause)}`);
     return response.data.cause || [];
 }
+
+/** GET /admin/home/summary: the numbers on the Home page. */
+export interface HomeSummary {
+    today: string;
+    donations: {
+        thisMonth: number;
+        lastMonth: number;
+        last30Days: { date: string; total: number }[];
+        giftsLast30Days: number;
+        coveredFeeShare: number | null;
+    };
+    events: { upcoming: number; nextSevenDays: number };
+    announcementReach: { last30Days: number | null; previous30Days: number | null; devices: number };
+}
+
+export async function getHomeSummary(): Promise<HomeSummary> {
+    const response = await get<ApiResponse<HomeSummary>>('/admin/home/summary');
+    return response.data;
+}

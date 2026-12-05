@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { Suspense, useState, useEffect, useCallback, useRef } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
     PlusIcon,
     GridViewIcon,
@@ -77,8 +78,24 @@ type EventStatusFilter = (typeof EVENT_STATUS_FILTERS)[number];
  */
 type EventRow = EventType & { timeStatus?: string };
 
-export default function EventsPage() {
-    const [activeTab, setActiveTab] = useState<'events' | 'announcements'>('events');
+export default function EventsPageRoute() {
+    return (
+        <Suspense fallback={null}>
+            <EventsPage />
+        </Suspense>
+    );
+}
+
+type EventsTab = 'events' | 'announcements';
+
+function EventsPage() {
+    // The tab is in the URL (?tab=announcements) so the top nav can open either one.
+    const searchParams = useSearchParams();
+    const router = useRouter();
+    const activeTab: EventsTab = searchParams.get('tab') === 'announcements' ? 'announcements' : 'events';
+    const setActiveTab = useCallback((tab: EventsTab) => {
+        router.replace(tab === 'announcements' ? '/events?tab=announcements' : '/events', { scroll: false });
+    }, [router]);
     const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
 
     // --- Events State ---
@@ -421,7 +438,7 @@ export default function EventsPage() {
             <div className="flex justify-between items-center">
                 <div>
                     <h1 className="text-[24px] font-inter font-semibold text-[var(--grey-800)] leading-normal">
-                        Event & Announcements
+                        {activeTab === 'announcements' ? 'Announcements' : 'Events'}
                     </h1>
                 </div>
                 <button
@@ -442,7 +459,7 @@ export default function EventsPage() {
                     { id: 'announcements', label: 'Announcements' }
                 ]}
                 activeTab={activeTab}
-                onChange={(tabId) => setActiveTab(tabId as 'events' | 'announcements')}
+                onChange={(tabId) => setActiveTab(tabId as EventsTab)}
             />
 
 

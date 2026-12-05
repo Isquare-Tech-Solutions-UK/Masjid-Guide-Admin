@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
+import { Tv } from 'lucide-react';
 import {
   DashboardIcon,
   PrayerIcon,
@@ -70,6 +71,7 @@ export default function Header({ activeNav = 'dashboard' }: HeaderProps) {
     { label: 'Prayer Management', href: '/prayer-management', icon: <PrayerIcon size={20} />, isActive: activeNav === 'prayer' },
     { label: 'Event & Announcements', href: '/events', icon: <MegaphoneIcon size={20} />, isActive: activeNav === 'events' },
     { label: 'Campaign', href: '/campaigns', icon: <CampaignIcon size={20} />, isActive: activeNav === 'campaigns' },
+    { label: 'TV Screens', href: '/tv', icon: <Tv size={20} />, isActive: activeNav === 'tv' },
     { label: 'App Settings', href: '/settings', icon: <SettingsIcon size={20} />, isActive: activeNav === 'settings' },
   ];
 

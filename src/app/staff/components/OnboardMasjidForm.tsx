@@ -63,7 +63,7 @@ export default function OnboardMasjidForm({ onCreated, onSubmitStart }: OnboardM
         <Input label="Masjid name" value={form.name} onChange={update('name')} error={errors.name} required />
         <Input
           label={`Address: ${form.slug || 'subdomain'}.masjidguide.com`}
-          placeholder="abubakar"
+          placeholder="alnoor"
           value={form.slug}
           onChange={update('slug')}
           error={errors.slug}

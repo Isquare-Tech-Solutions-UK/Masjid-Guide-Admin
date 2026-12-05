@@ -75,7 +75,7 @@ export default function AddEventModal({ isOpen, onClose, event, onDeleteRequest 
             if (event) {
                 setTitle(event.title || '');
                 setSpeaker(event.speaker || '');
-                setVenue(event.venue || event.location || 'Masjid Abu Bakar');
+                setVenue(event.venue || event.location || '');
                 setDescription(event.description || '');
                 // Parse date → "YYYY-MM-DD" without UTC conversion (see lib/date.ts)
                 setEventDate(toDateInputValue(event.isoDate || event.date || event.createdAt));

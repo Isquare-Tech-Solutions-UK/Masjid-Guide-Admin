@@ -10,6 +10,10 @@ interface PhoneFrameProps {
   masjidName: string;
   /** Null when nothing is pushed (Mobile app is off). */
   push: PreviewPush | null;
+  /** Shown when there is no push. */
+  noPushNote?: string;
+  /** The bottom tab that's open. */
+  tab?: 'updates' | 'donate';
   children: ReactNode;
 }
 
@@ -17,12 +21,12 @@ const TABS = [
   { label: 'Home', icon: '/icons/nav/home.svg' },
   { label: 'Calendar', icon: '/icons/ui/calendar.svg' },
   { label: 'Donate', icon: '/icons/nav/mosque.svg', main: true },
-  { label: 'Updates', icon: '/icons/nav/notification.svg', on: true },
+  { label: 'Updates', icon: '/icons/nav/notification.svg' },
   { label: 'Settings', icon: '/icons/events/setting.svg' },
 ];
 
 /** An iPhone showing the member app's Updates tab, with the push banner on top (the live previews in 04.03 and 05.02). */
-export default function PhoneFrame({ masjidName, push, children }: PhoneFrameProps) {
+export default function PhoneFrame({ masjidName, push, noPushNote = 'No notification: Mobile app is off', tab = 'updates', children }: PhoneFrameProps) {
   return (
     <div className="mx-auto w-full max-w-[290px] rounded-[44px] bg-[#0d0d12] p-[8px] shadow-[0px_8px_24px_rgba(13,13,18,0.18)]" aria-label="Phone preview">
       <div className="relative flex flex-col rounded-[36px] bg-[var(--color-bg-canvas)] overflow-hidden aspect-[9/19]">
@@ -48,7 +52,7 @@ export default function PhoneFrame({ masjidName, push, children }: PhoneFramePro
           </div>
         ) : (
           <p className="mx-[8px] mt-[4px] px-[8px] py-[6px] rounded-[10px] bg-[var(--color-bg-surface-subtle)] font-inter text-[10px] leading-[13px] text-[var(--color-text-tertiary)] text-center">
-            No notification: Mobile app is off
+            {noPushNote}
           </p>
         )}
 
@@ -56,7 +60,7 @@ export default function PhoneFrame({ masjidName, push, children }: PhoneFramePro
 
         <div className="flex items-end justify-around px-[6px] pt-[6px] pb-[14px] bg-[var(--color-bg-surface)] border-t border-[var(--color-border-default)]">
           {TABS.map((t) => (
-            <span key={t.label} className={`flex flex-col items-center gap-[2px] ${t.on ? 'text-[var(--color-text-brand)]' : 'text-[var(--color-text-tertiary)]'}`}>
+            <span key={t.label} className={`flex flex-col items-center gap-[2px] ${t.label.toLowerCase() === tab ? 'text-[var(--color-text-brand)]' : 'text-[var(--color-text-tertiary)]'}`}>
               {t.main ? (
                 <span className="-mt-[18px] size-[34px] rounded-full bg-[var(--color-bg-brand)] text-[var(--color-text-on-brand)] flex items-center justify-center border-[3px] border-[var(--color-bg-surface)]">
                   <MaskIcon src={t.icon} size={16} />

@@ -103,6 +103,18 @@ export interface Campaign {
   updatedAt?: string;
   publishedAt?: string;
   endedAt?: string;
+  showOnApp?: boolean;
+  showOnWebsite?: boolean;
+  showOnTv?: boolean;
+  /** Stop taking gifts once the goal is reached. */
+  closeOnGoal?: boolean;
+  /** Amount buttons in the app, whole pounds. */
+  suggestedAmounts?: number[];
+  showRecentDonors?: boolean;
+  /** Shown on the campaign in the app after it ends. */
+  thankYouMessage?: string | null;
+  /** Share of gifts whose donor covered the fee, 0-100. */
+  feeCoveredPercent?: number | null;
 }
 
 // Donation Types

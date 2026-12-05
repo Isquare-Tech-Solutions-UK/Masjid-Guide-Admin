@@ -5,6 +5,7 @@ import Link from 'next/link';
 import MaskIcon from '@/components/ui/MaskIcon';
 import { useAuth } from '@/contexts/AuthContext';
 import NotificationsPanel from '@/components/notifications/NotificationsPanel';
+import HelpPanel from '@/components/help/HelpPanel';
 
 /** The six places of Admin 2.0, in the order of the design's top nav. */
 export type NavKey = 'home' | 'prayer' | 'events' | 'announcements' | 'donations' | 'masjid';
@@ -53,6 +54,8 @@ export default function Header({ activeNav = 'home' }: HeaderProps) {
   const { user, masjid, logout } = useAuth();
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
+  const closeHelp = useCallback(() => setShowHelp(false), []);
   const [unreadCount, setUnreadCount] = useState<number | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -105,14 +108,15 @@ export default function Header({ activeNav = 'home' }: HeaderProps) {
 
           <div className="flex-1 min-w-[8px]" />
 
-          <Link
-            href="/help"
+          <button
+            type="button"
+            onClick={() => setShowHelp(true)}
             className="h-[32px] px-[12px] flex items-center justify-center gap-[8px] shrink-0 rounded-[8px] border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)] transition-colors"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/icons/nav/info-circle.svg" alt="" width={16} height={16} />
             <span className="font-inter font-medium text-[13px] leading-[18px]">Help</span>
-          </Link>
+          </button>
 
           <button
             onClick={() => setShowNotifications(true)}
@@ -173,6 +177,8 @@ export default function Header({ activeNav = 'home' }: HeaderProps) {
           </div>
         </div>
       </header>
+
+      <HelpPanel isOpen={showHelp} onClose={closeHelp} />
 
       <NotificationsPanel
         isOpen={showNotifications}

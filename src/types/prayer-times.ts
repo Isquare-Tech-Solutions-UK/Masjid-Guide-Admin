@@ -46,6 +46,8 @@ export interface PrayerTimeResponse {
     jumuahTimes: JumuahTimeEntry[] | null;
     createdAt: string;
     updatedAt: string;
+    /** Who last saved this day; null for days saved before it was recorded. */
+    updatedByName?: string | null;
 }
 
 /**
@@ -80,6 +82,8 @@ export interface UpdatePrayerTimeRequest {
     hijriDate?: string;
     prayers?: PrayersData;
     jumuahTimes?: JumuahTimeEntry[];
+    /** True: tell everyone with the app what changed. Otherwise the app refreshes quietly. */
+    notifyMembers?: boolean;
 }
 
 /**

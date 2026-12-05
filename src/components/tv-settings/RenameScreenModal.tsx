@@ -4,16 +4,19 @@ import { useState } from 'react';
 import WebModal from '@/components/ui/WebModal';
 import WebButton from '@/components/ui/WebButton';
 import WebField from '@/components/ui/WebField';
-import { removeScreen, renameScreen } from '@/lib/api/tv';
+import { removeScreen, updateScreen } from '@/lib/api/tv';
 import { fieldError, messageOf, withRequestRef } from '@/lib/api/errors';
-import { screenStatus } from '@/lib/channels';
-import type { TvOverview, TvScreen } from '@/types/channels';
+import { screenStatus, TV_LAYOUTS } from '@/lib/channels';
+import type { TvLayout, TvOverview, TvScreen } from '@/types/channels';
 
-/** Rename screen (Figma 09.21), with Remove screen; removing asks once more. */
+/** Edit screen (Figma 09.21): its name and layout, with Remove screen; removing asks once more. */
 export default function RenameScreenModal({ screen, onClose, onSaved }: {
   screen: TvScreen; onClose: () => void; onSaved: (next: TvOverview, toast: string) => void;
 }) {
   const [name, setName] = useState(screen.name);
+  const currentLayout: TvLayout = screen.layout ?? 'classic';
+  const [layout, setLayout] = useState<TvLayout>(currentLayout);
+  const changed = name.trim() !== screen.name || layout !== currentLayout;
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
@@ -24,9 +27,14 @@ export default function RenameScreenModal({ screen, onClose, onSaved }: {
     setBusy(true);
     setError(undefined);
     try {
-      onSaved(await renameScreen(screen.id, name.trim()), `Screen renamed to ${name.trim()}`);
+      const renamed = name.trim() !== screen.name;
+      const next = await updateScreen(screen.id, {
+        ...(renamed ? { name: name.trim() } : {}),
+        ...(layout !== currentLayout ? { layout } : {}),
+      });
+      onSaved(next, renamed ? `Screen renamed to ${name.trim()}` : `${screen.name} updated`);
     } catch (err) {
-      setError(fieldError(err, 'name') ?? withRequestRef(messageOf(err, 'The name couldn’t be saved. Try again.'), err));
+      setError(fieldError(err, 'name') ?? withRequestRef(messageOf(err, 'The changes couldn’t be saved. Try again.'), err));
       setBusy(false);
     }
   };
@@ -67,13 +75,13 @@ export default function RenameScreenModal({ screen, onClose, onSaved }: {
       isOpen
       onClose={onClose}
       size="sm"
-      title="Rename screen"
-      subtitle="The name shows in your list and in the corner of the screen."
+      title="Edit screen"
+      subtitle="The TV picks up changes within 10 seconds."
       footerNote={<WebButton variant="danger" onClick={() => setConfirmRemove(true)}>Remove screen</WebButton>}
       actions={
         <>
           <WebButton variant="ghost" onClick={onClose}>Cancel</WebButton>
-          <WebButton onClick={save} isLoading={busy} disabled={name.trim() === screen.name}>Save</WebButton>
+          <WebButton onClick={save} isLoading={busy} disabled={!changed}>Save</WebButton>
         </>
       }
     >
@@ -84,6 +92,22 @@ export default function RenameScreenModal({ screen, onClose, onSaved }: {
       <WebField label="Screen name" value={name} maxLength={40} onChange={(e) => { setName(e.target.value); setError(undefined); }}
         helper="For example: Main hall, Sisters’ hall, Entrance." error={error} autoFocus
         onKeyDown={(e) => { if (e.key === 'Enter') void save(); }} />
+      <fieldset className="flex flex-col gap-[8px]">
+        <legend className="mb-[8px] font-inter font-medium text-[14px] leading-[20px] text-[var(--color-text-primary)]">Layout</legend>
+        {TV_LAYOUTS.map((option) => {
+          const selected = layout === option.id;
+          return (
+            <label key={option.id} className={`flex items-start gap-[12px] p-[12px] rounded-[12px] border cursor-pointer ${selected ? 'border-[var(--color-border-brand)] bg-[var(--color-bg-brand-subtle)]' : 'border-[var(--color-border-default)]'}`}>
+              <input type="radio" name="layout" value={option.id} checked={selected} onChange={() => setLayout(option.id)}
+                className="mt-[2px] accent-[var(--color-text-brand)]" />
+              <span className="flex flex-col gap-[2px]">
+                <span className="font-inter font-medium text-[14px] leading-[20px] text-[var(--color-text-primary)]">{option.label}</span>
+                <span className="font-inter text-[12px] leading-[16px] text-[var(--color-text-tertiary)]">{option.description}</span>
+              </span>
+            </label>
+          );
+        })}
+      </fieldset>
     </WebModal>
   );
 }

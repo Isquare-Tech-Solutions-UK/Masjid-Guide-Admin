@@ -52,6 +52,15 @@
   --color-border-default: #eceff3;
   --color-border-strong: #dfe1e7;
   --color-status-unread: #ef4444;
+  --color-text-danger: #d21f22;
+  --color-text-disabled: #a4abb8;
+  --color-bg-canvas: #f6f7f9;
+  --color-bg-disabled: #eceff3;
+  --color-border-brand: #077734;
+  --color-border-danger: #ec2d30;
+  --color-text-on-brand-muted: rgba(255, 255, 255, 0.72);
+  --color-bg-on-brand-subtle: rgba(255, 255, 255, 0.12);
+  --color-border-on-brand: rgba(255, 255, 255, 0.2);
 }
 
 @theme inline {

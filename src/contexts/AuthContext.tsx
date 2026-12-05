@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { useRouter } from 'next/navigation';
 import { loginApi, logoutApi, getCurrentUserApi, refreshTokenApi } from '@/lib/api/auth';
+import { shouldEndSessionOnStart } from '@/lib/session-preference';
 import { setAccessToken } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/client';
 import type { AdminUserResponse, MasjidRef } from '@/types/api';
@@ -55,6 +56,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
      */
     const initializeAuth = useCallback(async () => {
         try {
+            // "Keep me signed in" was unticked and the browser was closed since.
+            if (shouldEndSessionOnStart()) {
+                await logoutApi().catch(() => undefined);
+                throw new Error('Session ended with the browser');
+            }
+
             // Try refreshing the token (uses HttpOnly cookie)
             const refreshResponse = await refreshTokenApi();
             setAccessToken(refreshResponse.data.accessToken);

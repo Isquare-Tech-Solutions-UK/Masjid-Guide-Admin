@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Campaign } from '@/types';
 import WebModal from '@/components/ui/WebModal';
 import WebButton from '@/components/ui/WebButton';
@@ -12,6 +12,7 @@ import Checkbox from '@/components/ui/Checkbox';
 import CampaignPreview from './CampaignPreview';
 import { useAuth } from '@/contexts/AuthContext';
 import { createCampaign, updateCampaign } from '@/lib/api/campaigns';
+import { getDonationCauses } from '@/lib/api/settings';
 import { messageOf } from '@/lib/api/errors';
 import {
   AMOUNT_CHOICES, CATEGORIES, DEFAULT_AMOUNTS, MAX_NAME, count, dateNote, dayLabel, money, viewOf,
@@ -74,6 +75,11 @@ export default function CampaignFormModal({ campaign, others = [], raisedSoFar =
 
   const [title, setTitle] = useState(campaign?.title ?? '');
   const [category, setCategory] = useState(campaign?.category && campaign.category !== 'General' ? campaign.category : CATEGORIES[0]);
+  // The masjid's categories (My Masjid → Quick settings); the built-in list until they load.
+  const [categories, setCategories] = useState<string[]>([...CATEGORIES]);
+  useEffect(() => {
+    getDonationCauses().then((list) => { if (list.length) setCategories(list); }).catch(() => undefined);
+  }, []);
   const [goal, setGoal] = useState(campaign ? String(Number(campaign.goalAmount)) : '');
   const [start, setStart] = useState(campaign?.startDate?.slice(0, 10) ?? today);
   const [end, setEnd] = useState(campaign?.endDate?.slice(0, 10) ?? '');
@@ -200,7 +206,7 @@ export default function CampaignFormModal({ campaign, others = [], raisedSoFar =
               label="Category"
               value={category}
               onChange={setCategory}
-              options={CATEGORIES.map((c) => ({ value: c, label: c }))}
+              options={[...new Set([...categories, category])].map((c) => ({ value: c, label: c }))}
               helper="Matches the filters in the app’s Donate tab"
             />
           </div>

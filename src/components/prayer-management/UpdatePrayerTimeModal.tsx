@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { createPrayerTime, updatePrayerTime, bulkCreatePrayerTimes } from '@/lib/api/prayer-times';
+import { bulkCreatePrayerTimes, setStandingJumuah } from '@/lib/api/prayer-times';
 import { withRequestRef } from '@/lib/api/errors';
 import DateRangePicker from './DateRangePicker';
 import TimePicker from '@/components/ui/TimePicker';
@@ -25,7 +25,31 @@ const EMPTY_PRAYERS: PrayersData = {
     isha: { athan: '', jamah: '' },
 };
 
-const EMPTY_JUMUAH: JumuahTimeEntry = { begins: '', jamah: '' };
+const EMPTY_JUMUAH: JumuahTimeEntry = { khutbah: '', jamah: '', label: '' };
+
+/** The backend allows up to five Jumu'ah slots on a Friday. */
+const MAX_JUMUAH = 5;
+
+/** Older entries carry the khutbah time as "begins". */
+function toForm(entries: JumuahTimeEntry[] | null | undefined): JumuahTimeEntry[] {
+    if (!entries || entries.length === 0) return [{ ...EMPTY_JUMUAH }];
+    return entries.map(e => ({ khutbah: e.khutbah || e.begins || '', jamah: e.jamah || '', label: e.label || '' }));
+}
+
+/** Filled-in slots, ready to send. */
+function toRequest(entries: JumuahTimeEntry[]): JumuahTimeEntry[] {
+    return entries
+        .filter(e => e.jamah || e.khutbah)
+        .map(e => ({
+            ...(e.khutbah ? { khutbah: e.khutbah } : {}),
+            jamah: e.jamah,
+            ...(e.label?.trim() ? { label: e.label.trim() } : {}),
+        }));
+}
+
+function isFriday(isoDate: string): boolean {
+    return new Date(isoDate + 'T00:00:00').getDay() === 5;
+}
 
 const PRAYER_COLS: { key: keyof PrayersData; label: string; hasJamah: boolean }[] = [
     { key: 'fajr', label: 'FAJR', hasJamah: true },
@@ -74,9 +98,8 @@ export default function UpdatePrayerTimeModal({ prayerTime, onClose, onSuccess }
 
     // Form State
     const [prayers, setPrayers] = useState<PrayersData>(prayerTime?.prayers || { ...EMPTY_PRAYERS });
-    const [jumuahTimes, setJumuahTimes] = useState<JumuahTimeEntry[]>(
-        prayerTime?.jumuahTimes || [{ ...EMPTY_JUMUAH }]
-    );
+    const [jumuahTimes, setJumuahTimes] = useState<JumuahTimeEntry[]>(toForm(prayerTime?.jumuahTimes));
+    const [saveAsUsual, setSaveAsUsual] = useState(false);
 
     // UI State
     const [saving, setSaving] = useState(false);
@@ -102,30 +125,16 @@ export default function UpdatePrayerTimeModal({ prayerTime, onClose, onSuccess }
         setPrayers(prev => ({ ...prev, [prayer]: { ...prev[prayer], [field]: value } }));
     };
 
-    const handleJumuahChange = (index: number, field: keyof JumuahTimeEntry, value: string) => {
-        setJumuahTimes(prev => {
-            const updated = [...prev];
-            updated[index] = { ...updated[index], [field]: value };
-
-            // Jumuah Logic: If updating first Jumuah 'begins' time, sync to second Jumuah 'begins' (if exists)
-            if (index === 0 && field === 'begins' && updated.length > 1) {
-                updated[1] = { ...updated[1], begins: value };
-            }
-
-            return updated;
-        });
+    const handleJumuahChange = (index: number, field: 'khutbah' | 'jamah' | 'label', value: string) => {
+        setJumuahTimes(prev => prev.map((e, i) => (i === index ? { ...e, [field]: value } : e)));
     };
 
-    const addSecondJumuah = () => {
-        if (jumuahTimes.length < 2) {
-            // Auto-fill 'begins' from first Jumuah
-            const firstBegins = jumuahTimes[0]?.begins || '';
-            setJumuahTimes(prev => [...prev, { ...EMPTY_JUMUAH, begins: firstBegins }]);
-        }
+    const addJumuah = () => {
+        setJumuahTimes(prev => (prev.length < MAX_JUMUAH ? [...prev, { ...EMPTY_JUMUAH }] : prev));
     };
 
-    const removeSecondJumuah = () => {
-        if (jumuahTimes.length > 1) setJumuahTimes(prev => [prev[0]]);
+    const removeJumuah = (index: number) => {
+        setJumuahTimes(prev => (prev.length > 1 ? prev.filter((_, i) => i !== index) : prev));
     };
 
     const handleDateRangeApply = async (from: string, to: string) => {
@@ -146,7 +155,7 @@ export default function UpdatePrayerTimeModal({ prayerTime, onClose, onSuccess }
             if (data.content && data.content.length > 0) {
                 const template = data.content[0];
                 setPrayers(template.prayers);
-                setJumuahTimes(template.jumuahTimes || [{ ...EMPTY_JUMUAH }]);
+                setJumuahTimes(toForm(template.jumuahTimes));
                 setHasExistingData(true);
             } else {
                 // Reset to empty if no data found for this range
@@ -184,18 +193,30 @@ export default function UpdatePrayerTimeModal({ prayerTime, onClose, onSuccess }
         setError(null);
 
         try {
-            const filteredJumuah = jumuahTimes.filter(j => j.jamah || j.begins);
+            const slots = toRequest(jumuahTimes);
+            if (slots.some(e => !e.jamah)) {
+                setError("Each Jumu'ah needs a Jama'ah time.");
+                return;
+            }
             const dates = getDateRange(fromDate, toDate);
 
-            // Always use bulkCreate which supports upsert (create or update)
-            await bulkCreatePrayerTimes({
+            // Always use bulkCreate which supports upsert (create or update).
+            // Only Fridays carry Jumu'ah times; the API refuses them on other days.
+            const result = await bulkCreatePrayerTimes({
                 prayerTimes: dates.map(d => ({
                     date: d,
                     hijriDate: getHijriDate(d),
                     prayers,
-                    jumuahTimes: filteredJumuah.length > 0 ? filteredJumuah : undefined,
+                    jumuahTimes: isFriday(d) && slots.length > 0 ? slots : undefined,
                 })),
             });
+            if (saveAsUsual && slots.length > 0) {
+                await setStandingJumuah(slots);
+            }
+            if (result.failed > 0) {
+                setError(`${result.failed} of ${dates.length} days could not be saved. Check the times and try again.`);
+                return;
+            }
 
             onSuccess();
         } catch (err) {
@@ -333,43 +354,68 @@ export default function UpdatePrayerTimeModal({ prayerTime, onClose, onSuccess }
                    Jumuah Tab
                    ═══════════════════════════════════════ */}
                 {activeTab === 'jumuah' && (
-                    <div>
-                        <div className="flex items-end gap-[24px]">
-                            {/* JUMU'AH 1 (or JUMUAH if only one) */}
-                            <div className="w-[150px] shrink-0 flex flex-col gap-[16px]">
-                                <p className="font-inter font-medium text-[20px] text-[var(--grey-800)] uppercase leading-normal">
-                                    {jumuahTimes.length > 1 ? "JUMU'AH 1" : 'JUMUAH'}
-                                </p>
+                    <div className="flex flex-col gap-[16px]">
+                        <p className="font-inter text-[14px] text-[#666d80]">
+                            Saved on the Fridays in the selected range. Leave empty to use the masjid&apos;s usual Jumu&apos;ah times.
+                        </p>
+                        <div className="flex items-start gap-[24px] overflow-x-auto pb-2">
+                            {jumuahTimes.map((entry, index) => (
+                                <div key={index} className="w-[170px] shrink-0 flex flex-col gap-[12px]">
+                                    <div className="flex items-center gap-2 h-[30px]">
+                                        <p className="font-inter font-medium text-[20px] text-[var(--grey-800)] uppercase leading-normal">
+                                            {jumuahTimes.length > 1 ? `JUMU'AH ${index + 1}` : "JUMU'AH"}
+                                        </p>
+                                        {jumuahTimes.length > 1 && (
+                                            <button
+                                                onClick={() => removeJumuah(index)}
+                                                className="p-1 hover:bg-red-50 rounded-[6px] transition-colors cursor-pointer"
+                                                title={`Remove Jumu'ah ${index + 1}`}
+                                            >
+                                                <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                                                    <path d="M3 5h14M6 5V3.5A1.5 1.5 0 0 1 7.5 2h5A1.5 1.5 0 0 1 14 3.5V5m2 0v11.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 4 16.5V5h12Z"
+                                                        stroke="#EF4444" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                                                </svg>
+                                            </button>
+                                        )}
+                                    </div>
 
-                                <div className="flex flex-col gap-[6px]">
-                                    <label className="font-inter font-medium text-[16px] text-[#666d80] leading-normal">
-                                        Begins
-                                    </label>
-                                    <TimePicker
-                                        value={jumuahTimes[0]?.begins || ''}
-                                        onChange={(val) => handleJumuahChange(0, 'begins', val)}
-                                        placeholder="00:00"
-                                    />
+                                    <div className="flex flex-col gap-[6px]">
+                                        <label className="font-inter font-medium text-[16px] text-[#666d80] leading-normal">Khutbah</label>
+                                        <TimePicker
+                                            value={entry.khutbah || ''}
+                                            onChange={(val) => handleJumuahChange(index, 'khutbah', val)}
+                                            placeholder="00:00"
+                                        />
+                                    </div>
+
+                                    <div className="flex flex-col gap-[6px]">
+                                        <label className="font-inter font-medium text-[16px] text-[#666d80] leading-normal">Jama&apos;ah</label>
+                                        <TimePicker
+                                            value={entry.jamah || ''}
+                                            onChange={(val) => handleJumuahChange(index, 'jamah', val)}
+                                            placeholder="00:00"
+                                        />
+                                    </div>
+
+                                    <div className="flex flex-col gap-[6px]">
+                                        <label className="font-inter font-medium text-[16px] text-[#666d80] leading-normal">
+                                            Label <span className="font-normal text-[13px]">(optional)</span>
+                                        </label>
+                                        <input
+                                            value={entry.label || ''}
+                                            maxLength={40}
+                                            onChange={(e) => handleJumuahChange(index, 'label', e.target.value)}
+                                            placeholder="e.g. English"
+                                            className="h-[48px] px-[12px] border border-[var(--border-01)] rounded-[12px] font-inter text-[15px] text-[var(--grey-800)] focus:outline-none focus:border-[var(--brand)]"
+                                        />
+                                    </div>
                                 </div>
+                            ))}
 
-                                <div className="flex flex-col gap-[6px]">
-                                    <label className="font-inter font-medium text-[16px] text-[#666d80] leading-normal">
-                                        Jama&apos;h
-                                    </label>
-                                    <TimePicker
-                                        value={jumuahTimes[0]?.jamah || ''}
-                                        onChange={(val) => handleJumuahChange(0, 'jamah', val)}
-                                        placeholder="00:00"
-                                    />
-                                </div>
-                            </div>
-
-                            {/* JUMU'AH 2 — or Add Button */}
-                            {jumuahTimes.length < 2 ? (
-                                /* Dashed "Add 2nd Jumuah" box — Figma: rounded-[24px] h-[161px] p-[24px] gap-[16px] */
+                            {jumuahTimes.length < MAX_JUMUAH && (
                                 <button
-                                    onClick={addSecondJumuah}
-                                    className="flex flex-col items-center justify-center gap-[16px]
+                                    onClick={addJumuah}
+                                    className="mt-[42px] flex flex-col items-center justify-center gap-[12px] shrink-0
                                         h-[161px] px-[24px]
                                         border border-dashed border-[var(--brand)] rounded-[24px]
                                         text-[var(--brand)] hover:bg-[var(--brand-05)] transition-colors cursor-pointer"
@@ -377,55 +423,20 @@ export default function UpdatePrayerTimeModal({ prayerTime, onClose, onSuccess }
                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
                                         <path d="M12 5v14M5 12h14" stroke="var(--brand)" strokeWidth="2" strokeLinecap="round" />
                                     </svg>
-                                    <span className="font-inter font-normal text-[18px]">
-                                        2<sup className="text-[11.6px]">nd</sup> Jumuah
-                                    </span>
+                                    <span className="font-inter font-normal text-[18px]">Add Jumu&apos;ah</span>
                                 </button>
-                            ) : (
-                                /* Second Jumuah inputs */
-                                <div className="w-[150px] shrink-0 flex flex-col gap-[16px]">
-                                    <div className="flex items-center gap-2">
-                                        <p className="font-inter font-medium text-[20px] text-[var(--grey-800)] uppercase leading-normal">
-                                            JUMU&apos;AH 2
-                                        </p>
-                                        {/* Delete icon */}
-                                        <button
-                                            onClick={removeSecondJumuah}
-                                            className="p-1 hover:bg-red-50 rounded-[6px] transition-colors cursor-pointer"
-                                            title="Remove 2nd Jumuah"
-                                        >
-                                            <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
-                                                <path d="M3 5h14M6 5V3.5A1.5 1.5 0 0 1 7.5 2h5A1.5 1.5 0 0 1 14 3.5V5m2 0v11.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 4 16.5V5h12Z"
-                                                    stroke="#EF4444" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-                                            </svg>
-                                        </button>
-                                    </div>
-
-                                    <div className="flex flex-col gap-[6px]">
-                                        <label className="font-inter font-medium text-[16px] text-[#666d80] leading-normal">
-                                            Begins
-                                        </label>
-                                        <TimePicker
-                                            value={jumuahTimes[1]?.begins || ''}
-                                            onChange={() => { }} // Read-only, changes sync from first
-                                            disabled={true}
-                                            placeholder="00:00"
-                                        />
-                                    </div>
-
-                                    <div className="flex flex-col gap-[6px]">
-                                        <label className="font-inter font-medium text-[16px] text-[#666d80] leading-normal">
-                                            Jama&apos;h
-                                        </label>
-                                        <TimePicker
-                                            value={jumuahTimes[1]?.jamah || ''}
-                                            onChange={(val) => handleJumuahChange(1, 'jamah', val)}
-                                            placeholder="00:00"
-                                        />
-                                    </div>
-                                </div>
                             )}
                         </div>
+
+                        <label className="flex items-center gap-2 font-inter text-[14px] text-[#4b4b4b] cursor-pointer w-fit">
+                            <input
+                                type="checkbox"
+                                checked={saveAsUsual}
+                                onChange={(e) => setSaveAsUsual(e.target.checked)}
+                                className="w-4 h-4 accent-[var(--brand)]"
+                            />
+                            Also make these the usual Jumu&apos;ah times (used on Fridays without their own)
+                        </label>
                     </div>
                 )}
 

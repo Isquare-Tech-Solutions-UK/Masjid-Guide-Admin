@@ -27,8 +27,11 @@ export interface PrayersData {
  */
 export interface JumuahTimeEntry {
     khutbah?: string;
+    /** Older name for the khutbah time; read only, never sent. */
     begins?: string;
     jamah: string;
+    /** Optional, e.g. "English" or "Overflow hall" (at most 40 characters). */
+    label?: string;
 }
 
 /**

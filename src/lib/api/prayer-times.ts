@@ -7,6 +7,7 @@ import type {
     UpdatePrayerTimeRequest,
     BulkPrayerTimeRequest,
     BulkPrayerTimeResult,
+    JumuahTimeEntry,
     TimetableImportResult,
 } from '@/types/prayer-times';
 
@@ -75,6 +76,26 @@ export async function updatePrayerTime(id: string, data: UpdatePrayerTimeRequest
  */
 export async function deletePrayerTime(id: string): Promise<void> {
     await del(`${BASE}/${id}`);
+}
+
+// ============================================
+// Usual Jumu'ah times
+// ============================================
+
+/**
+ * The masjid's usual Jumu'ah times, used for Fridays without their own.
+ */
+export async function getStandingJumuah(): Promise<JumuahTimeEntry[]> {
+    const response = await get<ApiResponse<{ slots: JumuahTimeEntry[] | null }>>('/admin/settings/jumuah');
+    return response.data.slots ?? [];
+}
+
+/**
+ * Replace the usual Jumu'ah times; an empty list clears them.
+ */
+export async function setStandingJumuah(slots: JumuahTimeEntry[]): Promise<JumuahTimeEntry[]> {
+    const response = await put<ApiResponse<{ slots: JumuahTimeEntry[] | null }>>('/admin/settings/jumuah', { slots });
+    return response.data.slots ?? [];
 }
 
 // ============================================

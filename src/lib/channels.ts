@@ -1,6 +1,7 @@
 import type { AppStatus, ChannelsApp, ChannelsWebsite, TvScreen } from '@/types/channels';
 import type { BadgeTone } from '@/components/ui/Badge';
 import { tvTheme } from '@/lib/tv-themes';
+import { siteTheme } from '@/lib/site-themes';
 
 /** The brand colours the app can use (the server accepts only these). */
 export const BRAND_COLOURS = [
@@ -52,10 +53,8 @@ export function storeLinksText(app: ChannelsApp): string {
   ].filter(Boolean).join('\n');
 }
 
-const LOOKS: Record<string, string> = { classic: 'Classic', modern: 'Modern', simple: 'Simple' };
-
 export function lookName(look: string): string {
-  return LOOKS[look] ?? look.charAt(0).toUpperCase() + look.slice(1);
+  return siteTheme(look).name;
 }
 
 export function themeName(theme: string): string {

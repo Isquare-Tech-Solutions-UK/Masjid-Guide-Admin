@@ -66,7 +66,20 @@ export interface Announcement {
   createdBy?: string;
   createdAt?: string;
   updatedAt?: string;
-  
+  showOnApp?: boolean | null;
+  showOnWebsite?: boolean | null;
+  showOnTv?: boolean | null;
+  important?: boolean;
+  link?: string | null;
+  sentAt?: string | null;
+  notificationSent?: boolean;
+  /** Admin only: phones with the app when the push went out. */
+  recipientCount?: number | null;
+  createdByName?: string | null;
+  sentByName?: string | null;
+  /** App installs that opened it. */
+  readCount?: number | null;
+
   // UI Specific helper fields
   description?: string; // Legacy UI mapping
   date?: string;

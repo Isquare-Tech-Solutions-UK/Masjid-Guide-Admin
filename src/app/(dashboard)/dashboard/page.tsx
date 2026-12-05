@@ -14,7 +14,7 @@ import ComingUpItem from '@/components/home/ComingUpItem';
 import CampaignTile from '@/components/home/CampaignTile';
 import SetupChecklist, { type SetupStep } from '@/components/home/SetupChecklist';
 import EventFormModal from '@/components/events/EventFormModal';
-import AddAnnouncementModal from '@/components/dashboard/AddAnnouncementModal';
+import AnnouncementFormModal from '@/components/announcements/AnnouncementFormModal';
 import AddCampaignModal from '@/app/(dashboard)/campaigns/components/AddCampaignModal';
 import UpdateTimesModal from '@/components/prayer-management/UpdateTimesModal';
 import { PRAYERS, currentAndNext, isoDay } from '@/lib/prayer-day';
@@ -133,7 +133,13 @@ export default function HomePage() {
       {modal === 'event' && (
         <EventFormModal isOpen onClose={() => setModal(null)} onSaved={() => { setModal(null); load(); }} />
       )}
-      <AddAnnouncementModal isOpen={modal === 'announcement'} onClose={() => { setModal(null); router.push('/events?tab=announcements'); }} />
+      {modal === 'announcement' && (
+        <AnnouncementFormModal
+          devices={summary?.announcementReach.devices ?? null}
+          onClose={() => setModal(null)}
+          onSaved={() => { setModal(null); load(); }}
+        />
+      )}
       <AddCampaignModal isOpen={modal === 'campaign'} onClose={() => { setModal(null); load(); }} />
       {modal === 'prayer' && (
         <UpdateTimesModal isOpen onClose={() => setModal(null)} onSaved={() => { setModal(null); load(); }} />

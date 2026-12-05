@@ -22,7 +22,7 @@ const NAV: NavEntry[] = [
   { key: 'home', label: 'Home', href: '/dashboard', icon: '/icons/nav/home.svg' },
   { key: 'prayer', label: 'Prayer Times', href: '/prayer-management', icon: '/icons/nav/salah.svg' },
   { key: 'events', label: 'Events', href: '/events', icon: '/icons/nav/calendar.svg' },
-  { key: 'announcements', label: 'Announcements', href: '/events?tab=announcements', icon: '/icons/nav/announcements.svg' },
+  { key: 'announcements', label: 'Announcements', href: '/announcements', icon: '/icons/nav/announcements.svg' },
   { key: 'donations', label: 'Donations', href: '/campaigns', icon: '/icons/nav/charity.svg' },
   { key: 'masjid', label: 'My Masjid', href: '/settings', icon: '/icons/nav/my-masjid.svg' },
 ];

@@ -10,7 +10,7 @@ import { getSettings, updateSettings, uploadLogo } from '@/lib/api/settings';
 import { messageOf, withRequestRef } from '@/lib/api/errors';
 import type { MasjidSettingsResponse } from '@/types/settings';
 import {
-  FACILITIES, SERVICES, addOwn, checkLogo, formOf, locatePostcode, requestOf, sameForm, validate,
+  FACILITIES, SERVICES, addOwn, changesOf, checkLogo, formOf, locatePostcode, requestOf, sameForm, validate,
   type FormErrors, type MasjidDetailsForm,
 } from '@/lib/masjid-details';
 import MyMasjidTabs, { type MyMasjidTab } from './MyMasjidTabs';
@@ -21,6 +21,8 @@ import ServicesCard from './ServicesCard';
 import WhereThisAppears from './WhereThisAppears';
 import InfoBanner from './InfoBanner';
 import MasjidInfoPreview from './MasjidInfoPreview';
+import UnsavedChangesModal from '@/components/ui/UnsavedChangesModal';
+import { useLeaveGuard } from '@/lib/use-leave-guard';
 
 /** My Masjid → Masjid details (Figma 07.01): what people see under "Masjid information" in the app. */
 export default function MasjidDetailsTab({ onTab }: { onTab: (tab: MyMasjidTab) => void }) {
@@ -46,13 +48,9 @@ export default function MasjidDetailsTab({ onTab }: { onTab: (tab: MyMasjidTab) 
 
   const dirty = useMemo(() => !!saved && !!form && !sameForm(form, formOf(saved)), [saved, form]);
 
-  // Leaving with unsaved changes asks first.
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
+  // Leaving with unsaved changes asks first (Figma 12.09).
+  const leaveGuard = useLeaveGuard(dirty);
+  const changes = useMemo(() => (saved && form && dirty ? changesOf(formOf(saved), form) : []), [saved, form, dirty]);
 
   const clearToast = useCallback(() => setToast(null), []);
 
@@ -63,13 +61,14 @@ export default function MasjidDetailsTab({ onTab }: { onTab: (tab: MyMasjidTab) 
     if (keys.some((k) => errors[k])) setErrors((e) => { const next = { ...e }; keys.forEach((k) => delete next[k]); return next; });
   };
 
-  const save = async () => {
-    if (!form || !saved) return;
+  /** Saves; true when it worked. */
+  const save = async (): Promise<boolean> => {
+    if (!form || !saved) return false;
     const problems = validate(form);
     setErrors(problems);
     if (Object.keys(problems).length > 0) {
       setSaveError('Check the highlighted fields, then save again.');
-      return;
+      return false;
     }
     setSaving(true);
     setSaveError(undefined);
@@ -81,8 +80,10 @@ export default function MasjidDetailsTab({ onTab }: { onTab: (tab: MyMasjidTab) 
       setSaved(merged);
       setForm(formOf(merged));
       setToast('Saved. The app shows the changes within a minute.');
+      return true;
     } catch (err) {
       setSaveError(withRequestRef(messageOf(err, 'Your changes couldn’t be saved. Try again.'), err));
+      return false;
     } finally {
       setSaving(false);
     }
@@ -129,14 +130,14 @@ export default function MasjidDetailsTab({ onTab }: { onTab: (tab: MyMasjidTab) 
         actions={
           <>
             <WebButton variant="secondary" disabled={!form} onClick={() => setPreviewing(true)}>Preview in app</WebButton>
-            <WebButton disabled={!form || !dirty} isLoading={saving} onClick={save}>
+            <WebButton disabled={!form || !dirty} isLoading={saving} onClick={() => { void save(); }}>
               {!saving && <MaskIcon src="/icons/ui/plus.svg" size={16} />}
               Save changes
             </WebButton>
           </>
         }
       />
-      <MyMasjidTabs active="masjid" onChange={onTab} />
+      <MyMasjidTabs active="masjid" onChange={(tab) => leaveGuard.guard(() => onTab(tab))} />
 
       {saveError && (
         <p role="alert" className="px-[16px] py-[12px] rounded-[12px] bg-[var(--color-bg-danger-subtle)] font-inter font-medium text-[13px] leading-[18px] text-[var(--color-text-danger)]">
@@ -201,6 +202,14 @@ export default function MasjidDetailsTab({ onTab }: { onTab: (tab: MyMasjidTab) 
       </WebModal>
 
       <Toast message={toast} onDone={clearToast} />
+      <UnsavedChangesModal
+        isOpen={leaveGuard.pending}
+        changes={changes}
+        saving={saving}
+        onKeepEditing={leaveGuard.keep}
+        onLeave={leaveGuard.leave}
+        onSaveAndLeave={async () => { if (await save()) leaveGuard.leave(); else leaveGuard.keep(); }}
+      />
     </div>
   );
 }

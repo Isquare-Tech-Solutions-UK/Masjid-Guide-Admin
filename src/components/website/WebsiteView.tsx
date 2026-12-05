@@ -218,7 +218,7 @@ export default function WebsiteView({ onTab }: { onTab: (tab: MyMasjidTab) => vo
         <SwitchOffModal summary={liveSince(website)} onClose={() => setModal(null)} onConfirm={switchOff} />
       )}
 
-      <Toast message={toast?.message ?? null} onDone={clearToast} duration={toast?.undo ? 6000 : 4000}
+      <Toast message={toast?.message ?? null} onDone={clearToast} duration={toast?.undo ? 6000 : 5000}
         action={toast?.undo ? { label: 'Undo', onClick: toast.undo } : undefined} />
     </div>
   );

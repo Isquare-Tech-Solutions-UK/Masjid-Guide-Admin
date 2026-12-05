@@ -179,3 +179,31 @@ export function checkLogo(file: File): Promise<string | null> {
     img.src = url;
   });
 }
+
+const LABELS: Record<keyof MasjidDetailsForm, string> = {
+  name: 'Masjid name', organisation: 'Organisation', phone: 'Phone', email: 'Email', website: 'Website',
+  address: 'Address', town: 'Town', postcode: 'Postcode', about: 'About', services: 'Services',
+  ownServices: 'Services', facilities: 'Facilities', ownFacilities: 'Facilities', mainHall: 'Main hall',
+  sistersHall: 'Sisters’ hall',
+};
+
+export interface FormChange {
+  label: string;
+  /** Old and new text, for a text field; absent for lists and ticks. */
+  from?: string;
+  to?: string;
+}
+
+/** What changed since the last save, for "Leave without saving?" (Figma 12.09). */
+export function changesOf(saved: MasjidDetailsForm, now: MasjidDetailsForm): FormChange[] {
+  const out: FormChange[] = [];
+  const seen = new Set<string>();
+  (Object.keys(LABELS) as (keyof MasjidDetailsForm)[]).forEach((key) => {
+    const a = saved[key];
+    const b = now[key];
+    if (JSON.stringify(a) === JSON.stringify(b) || seen.has(LABELS[key])) return;
+    seen.add(LABELS[key]);
+    out.push(typeof a === 'string' && typeof b === 'string' ? { label: LABELS[key], from: a, to: b } : { label: LABELS[key] });
+  });
+  return out;
+}

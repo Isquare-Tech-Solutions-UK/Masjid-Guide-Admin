@@ -166,7 +166,7 @@ function ChannelsHub({ onTab, onOpen }: { onTab: (tab: MyMasjidTab) => void; onO
       <Toast
         message={toast?.message ?? null}
         onDone={clearToast}
-        duration={toast?.undo ? 6000 : 4000}
+        duration={toast?.undo ? 6000 : 5000}
         action={toast?.undo ? { label: 'Undo', onClick: toast.undo } : undefined}
       />
     </div>

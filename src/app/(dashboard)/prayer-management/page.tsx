@@ -178,6 +178,8 @@ export default function PrayerTimesPage() {
         onNext={() => setMonth((m) => shiftMonth(m, 1))}
         onExport={() => download(`prayer-times-${monthStart(month).slice(0, 7)}.csv`, monthCsv(monthDays))}
         onEdit={(iso, savedDay) => (savedDay ? setEditing(savedDay) : setUpdate({ from: iso, to: iso }))}
+        onUpload={() => setImporting(true)}
+        onTypeIn={() => setUpdate({ from: monthStart(month), to: monthEnd(month) })}
       />
 
       {update && (
@@ -186,11 +188,11 @@ export default function PrayerTimesPage() {
           from={update.from}
           to={update.to}
           onClose={() => setUpdate(null)}
-          onSaved={() => saved('Prayer times saved. People see them in the app within a minute.')}
+          onSaved={() => saved('Prayer times saved · People will see them within a minute')}
         />
       )}
       {editing && (
-        <EditDayModal day={editing} onClose={() => setEditing(null)} onSaved={() => saved('Day saved. People see the new times within a minute.')} />
+        <EditDayModal day={editing} onClose={() => setEditing(null)} onSaved={() => saved('Day saved · People will see the new times within a minute')} />
       )}
       {importing && (
         <ImportTimetableModal

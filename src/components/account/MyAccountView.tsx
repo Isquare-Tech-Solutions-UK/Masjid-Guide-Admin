@@ -19,6 +19,7 @@ import { HandoverCard, SignOutCard } from './SideCards';
 interface ToastState {
   message: string;
   action?: { label: string; onClick: () => void };
+  tone?: 'success' | 'error';
 }
 
 /** My account (Figma 11.03 to 11.11): your details, password, the admins of this masjid, and sign out. */
@@ -39,7 +40,7 @@ export default function MyAccountView() {
   useEffect(load, [load]);
   useEffect(() => setSince(signedInAt()), []);
   const clearToast = useCallback(() => setToast(null), []);
-  const fail = (err: unknown, fallback: string) => setToast({ message: fieldError(err, 'id') ?? withRequestRef(messageOf(err, fallback), err) });
+  const fail = (err: unknown, fallback: string) => setToast({ message: fieldError(err, 'id') ?? withRequestRef(messageOf(err, fallback), err), tone: 'error' });
 
   const onSaveDetails = async (d: AccountDetails): Promise<DetailErrors | void> => {
     try {
@@ -149,7 +150,7 @@ export default function MyAccountView() {
 
       <InviteAdminModal isOpen={inviting} masjidName={masjidName} onClose={() => setInviting(false)} onInvite={onInvite} />
       <RemoveAdminModal admin={removing} masjidName={masjidName} onClose={() => setRemoving(null)} onConfirm={remove} />
-      <Toast message={toast?.message ?? null} action={toast?.action} duration={toast?.action ? 8000 : 4000} onDone={clearToast} />
+      <Toast message={toast?.message ?? null} action={toast?.action} tone={toast?.tone} duration={toast?.action ? 8000 : 5000} onDone={clearToast} />
     </div>
   );
 }

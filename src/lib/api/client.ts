@@ -76,6 +76,13 @@ export function getAccessToken(): string | null {
 let isRefreshing = false;
 let refreshPromise: Promise<string | null> | null = null;
 
+/** Told when a signed-in session runs out, so the page can ask to sign in again over itself (Figma 12.10). */
+let sessionExpiredListener: (() => void) | null = null;
+
+export function onSessionExpired(listener: (() => void) | null) {
+    sessionExpiredListener = listener;
+}
+
 /**
  * Attempt to refresh the access token using the HttpOnly refresh cookie
  */
@@ -158,8 +165,9 @@ async function request<T>(
             // Retry the original request with the new token
             return request<T>(endpoint, options, false);
         }
-        // Refresh failed — clear state, redirect will be handled by AuthContext
+        // Refresh failed: the session is over. The page stays as it is and asks to sign in again.
         setAccessToken(null);
+        if (token !== null && !endpoint.startsWith('/admin/auth/')) sessionExpiredListener?.();
     }
 
     // Parse response body

@@ -70,6 +70,9 @@
   --color-text-gold: #8f6806;
   --color-bg-warning-subtle: #fff7ed;
   --color-text-warning: #b45309;
+  --color-bg-danger-subtle: #fef1f1;
+  --color-bg-info-subtle: #eff5ff;
+  --color-text-info: #1d4ed8;
 }
 
 @theme inline {

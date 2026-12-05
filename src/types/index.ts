@@ -7,6 +7,18 @@ export interface PrayerTime {
 }
 
 // Event Types
+export interface EventRepeat {
+  seriesId: string;
+  frequency: 'daily' | 'weekly' | 'monthly';
+  interval: number;
+  /** Weekly: MON, TUE, … */
+  days?: string[] | null;
+  /** Monthly: 'date' (the 15th) or 'weekday' (the 2nd Friday). */
+  monthlyBy?: 'date' | 'weekday' | null;
+  until?: string | null;
+  count?: number | null;
+}
+
 export interface Event {
   id: string;
   title: string;
@@ -24,7 +36,18 @@ export interface Event {
   publishedAt?: string;
   createdAt?: string;
   updatedAt?: string;
-  
+  showOnApp?: boolean | null;
+  showOnWebsite?: boolean | null;
+  showOnTv?: boolean | null;
+  cancelledAt?: string | null;
+  cancelReason?: string | null;
+  repeat?: EventRepeat | null;
+  /** Event type, e.g. "Talk". */
+  type?: string | null;
+  /** Admin responses only. */
+  createdByName?: string | null;
+  cancelledByName?: string | null;
+
   // UI Specific helper fields (not always from backend)
   category?: string; 
   isoDate?: string; // Raw backend date, kept when `date` is overwritten with a display string

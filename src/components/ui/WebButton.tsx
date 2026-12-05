@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
-type Variant = 'primary' | 'secondary' | 'ghost';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 type Size = 'md' | 'sm';
 
 const base =
@@ -13,6 +13,7 @@ const variants: Record<Variant, string> = {
   secondary:
     'bg-[var(--color-bg-surface)] border border-[var(--color-border-strong)] text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)]',
   ghost: 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-hover)]',
+  danger: 'bg-[var(--color-bg-danger-subtle)] text-[var(--color-text-danger)] hover:bg-[#fde3e3] disabled:opacity-60',
 };
 
 const sizes: Record<Size, string> = {

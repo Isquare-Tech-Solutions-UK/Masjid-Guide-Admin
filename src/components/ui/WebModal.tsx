@@ -15,16 +15,18 @@ interface WebModalProps {
   actions?: ReactNode;
   children: ReactNode;
   /** Widest the panel grows: 560 (default) or 760. */
-  size?: 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
 }
 
 /**
  * Admin 2.0 modal (Figma "Modal"): title and subtitle with a close button,
  * a body, and a footer with a note on the left and the actions on the right.
  */
+const WIDTHS = { sm: 'max-w-[480px]', md: 'max-w-[560px]', lg: 'max-w-[760px]', xl: 'max-w-[1000px]' } as const;
+
 export default function WebModal({ isOpen, onClose, title, subtitle, footerNote, actions, children, size = 'md' }: WebModalProps) {
   return (
-    <Modal isOpen={isOpen} onClose={onClose} className={`${size === 'lg' ? 'max-w-[760px]' : 'max-w-[560px]'} overflow-hidden !rounded-[20px] shadow-[0px_-4px_24px_0px_rgba(13,13,18,0.1)]`}>
+    <Modal isOpen={isOpen} onClose={onClose} className={`${WIDTHS[size]} overflow-hidden !rounded-[20px] shadow-[0px_-4px_24px_0px_rgba(13,13,18,0.1)]`}>
       <div className="flex items-start gap-[12px] px-[24px] py-[20px] border-b border-[var(--color-border-default)]">
         <div className="flex-1 min-w-0 flex flex-col gap-[4px]">
           <h2 className="font-urbanist font-semibold text-[20px] leading-[28px] text-[var(--color-text-primary)]">{title}</h2>

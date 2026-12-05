@@ -13,7 +13,7 @@ import DonationsChart from '@/components/home/DonationsChart';
 import ComingUpItem from '@/components/home/ComingUpItem';
 import CampaignTile from '@/components/home/CampaignTile';
 import SetupChecklist, { type SetupStep } from '@/components/home/SetupChecklist';
-import AddEventModal from '@/components/dashboard/AddEventModal';
+import EventFormModal from '@/components/events/EventFormModal';
 import AddAnnouncementModal from '@/components/dashboard/AddAnnouncementModal';
 import AddCampaignModal from '@/app/(dashboard)/campaigns/components/AddCampaignModal';
 import UpdateTimesModal from '@/components/prayer-management/UpdateTimesModal';
@@ -130,7 +130,9 @@ export default function HomePage() {
 
   const modals = (
     <>
-      <AddEventModal isOpen={modal === 'event'} onClose={() => { setModal(null); load(); }} />
+      {modal === 'event' && (
+        <EventFormModal isOpen onClose={() => setModal(null)} onSaved={() => { setModal(null); load(); }} />
+      )}
       <AddAnnouncementModal isOpen={modal === 'announcement'} onClose={() => { setModal(null); router.push('/events?tab=announcements'); }} />
       <AddCampaignModal isOpen={modal === 'campaign'} onClose={() => { setModal(null); load(); }} />
       {modal === 'prayer' && (

@@ -4,8 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import MaskIcon from '@/components/ui/MaskIcon';
 import { useAuth } from '@/contexts/AuthContext';
-import NotificationDrawer from './NotificationDrawer';
-import type { Notification } from '@/lib/api/notifications';
+import NotificationsPanel from '@/components/notifications/NotificationsPanel';
 
 /** The six places of Admin 2.0, in the order of the design's top nav. */
 export type NavKey = 'home' | 'prayer' | 'events' | 'announcements' | 'donations' | 'masjid';
@@ -57,9 +56,8 @@ export default function Header({ activeNav = 'home' }: HeaderProps) {
   const [unreadCount, setUnreadCount] = useState<number | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const handleNotificationsLoaded = useCallback((notifications: Notification[]) => {
-    setUnreadCount(notifications.filter((n) => !n.is_read).length);
-  }, []);
+  const closeNotifications = useCallback(() => setShowNotifications(false), []);
+  const handleUnread = useCallback((count: number) => setUnreadCount(count), []);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -176,10 +174,10 @@ export default function Header({ activeNav = 'home' }: HeaderProps) {
         </div>
       </header>
 
-      <NotificationDrawer
+      <NotificationsPanel
         isOpen={showNotifications}
-        onClose={() => setShowNotifications(false)}
-        onLoad={handleNotificationsLoaded}
+        onClose={closeNotifications}
+        onUnread={handleUnread}
       />
     </>
   );

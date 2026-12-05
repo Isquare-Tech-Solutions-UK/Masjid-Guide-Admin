@@ -2,10 +2,10 @@ import Badge from '@/components/ui/Badge';
 import WebButton from '@/components/ui/WebButton';
 import MaskIcon from '@/components/ui/MaskIcon';
 import type { TvScreen } from '@/types/channels';
-import { screenStatus, screensBadge } from '@/lib/channels';
+import { layoutLabel, screenStatus, screensBadge } from '@/lib/channels';
 import SettingsCard from './SettingsCard';
 
-/** Connected screens (Figma 09.16): each screen, online or offline, with Rename; and Connect a screen. */
+/** Connected screens (Figma 09.16): each screen, online or offline, with its layout and Edit; and Connect a screen. */
 export default function ScreensCard({ screens, onRename, onConnect }: { screens: TvScreen[]; onRename: (s: TvScreen) => void; onConnect: () => void }) {
   return (
     <SettingsCard title="Connected screens" subtitle={screens.length ? screensBadge(screens.length) : 'No screens yet'}>
@@ -18,10 +18,10 @@ export default function ScreensCard({ screens, onRename, onConnect }: { screens:
               </span>
               <div className="flex-1 min-w-0">
                 <p className="font-inter font-medium text-[14px] leading-[20px] text-[var(--color-text-primary)] truncate">{s.name}</p>
-                <p className={`font-inter text-[12px] leading-[16px] ${s.online ? 'text-[var(--color-text-tertiary)]' : 'text-[var(--color-text-danger)]'}`}>{screenStatus(s)}</p>
+                <p className={`font-inter text-[12px] leading-[16px] ${s.online ? 'text-[var(--color-text-tertiary)]' : 'text-[var(--color-text-danger)]'}`}>{layoutLabel(s.layout)} · {screenStatus(s)}</p>
               </div>
               {s.online ? <Badge label="Online" tone="brand" /> : <Badge label="Offline" tone="danger" />}
-              <WebButton variant="ghost" size="sm" onClick={() => onRename(s)} aria-label={`Rename ${s.name}`}>Rename</WebButton>
+              <WebButton variant="ghost" size="sm" onClick={() => onRename(s)} aria-label={`Edit ${s.name}`}>Edit</WebButton>
             </li>
           ))}
         </ul>

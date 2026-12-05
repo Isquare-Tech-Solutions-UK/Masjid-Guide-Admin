@@ -1,6 +1,6 @@
 import { del, get, patch, post, put } from './client';
 import type { ApiResponse, MasjidRef } from '@/types/api';
-import type { TvDisplay, TvOverview } from '@/types/channels';
+import type { TvDisplay, TvLayout, TvOverview } from '@/types/channels';
 
 /**
  * Links the TV showing this code to the signed-in admin's masjid. The TV shows
@@ -23,8 +23,9 @@ export async function updateTvTheme(theme: string): Promise<TvOverview> {
     return (await put<ApiResponse<TvOverview>>('/admin/tv/theme', { theme })).data;
 }
 
-export async function renameScreen(id: string, name: string): Promise<TvOverview> {
-    return (await patch<ApiResponse<TvOverview>>(`/admin/tv/screens/${id}`, { name })).data;
+/** Changes a screen's name, its layout, or both; the TV picks it up within 10 seconds. */
+export async function updateScreen(id: string, changes: { name?: string; layout?: TvLayout }): Promise<TvOverview> {
+    return (await patch<ApiResponse<TvOverview>>(`/admin/tv/screens/${id}`, changes)).data;
 }
 
 /** The TV shows a pairing code again at its next check-in. */

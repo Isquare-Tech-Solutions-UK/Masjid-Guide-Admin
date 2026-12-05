@@ -1,4 +1,4 @@
-import type { AppStatus, ChannelsApp, ChannelsWebsite, TvScreen } from '@/types/channels';
+import type { AppStatus, ChannelsApp, ChannelsWebsite, TvLayout, TvScreen } from '@/types/channels';
 import type { BadgeTone } from '@/components/ui/Badge';
 import { tvTheme } from '@/lib/tv-themes';
 import { siteTheme } from '@/lib/site-themes';
@@ -99,6 +99,15 @@ export function screensBadge(count: number): string {
 }
 
 /** Under a screen's name: "Online · checked just now" or why it's offline. */
+export const TV_LAYOUTS: { id: TvLayout; label: string; description: string }[] = [
+  { id: 'classic', label: 'Classic', description: 'Prayer times with announcements, events and appeals beside them.' },
+  { id: 'big', label: 'Big times', description: 'Large prayer times only, easy to read from the back of the hall.' },
+];
+
+export function layoutLabel(layout: TvLayout | undefined): string {
+  return TV_LAYOUTS.find((l) => l.id === layout)?.label ?? 'Classic';
+}
+
 export function screenStatus(s: TvScreen, now = new Date()): string {
   if (s.online) {
     const mins = s.lastSeenAt ? Math.max(0, Math.round((now.getTime() - new Date(s.lastSeenAt).getTime()) / 60000)) : 0;

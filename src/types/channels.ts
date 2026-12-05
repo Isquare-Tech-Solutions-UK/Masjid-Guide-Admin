@@ -46,7 +46,11 @@ export interface TvScreen {
   pairedAt: string;
   lastSeenAt: string | null;
   online: boolean;
+  /** What the TV shows: 'classic' (times with the info panel) or 'big' (big times only). */
+  layout?: TvLayout;
 }
+
+export type TvLayout = 'classic' | 'big';
 
 export interface ChannelsOverview {
   app: ChannelsApp;

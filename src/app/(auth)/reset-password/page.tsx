@@ -10,7 +10,7 @@ import { fieldError, messageOf, withRequestRef } from '@/lib/api/errors';
 
 /**
  * Where password reset and invitation emails land:
- * https://console.masjidguide.com/reset-password?token=...
+ * https://admin.masjidguide.com/reset-password?token=...
  */
 export default function ResetPasswordPage() {
   return (

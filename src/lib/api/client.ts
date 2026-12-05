@@ -5,7 +5,7 @@ import type { ApiResponse, ApiErrorResponse } from '@/types/api';
 // ============================================
 
 // Always same-origin. In production the console is one shared address
-// (console.masjidguide.com) and nginx routes its /api/* to the platform
+// (admin.masjidguide.com) and nginx routes its /api/* to the platform
 // backend; the masjid comes from the admin's login, not from the hostname.
 // Locally, src/proxy.ts proxies it to BACKEND_API_URL. Never make this a
 // NEXT_PUBLIC_* value: those are inlined at build time.

@@ -1,11 +1,15 @@
+import PageHeader from '@/components/ui/PageHeader';
+import Card from '@/components/ui/Card';
+import HelpContent from '@/components/help/HelpContent';
+
+/** Help as a page, for a shared link; the top bar's Help opens the same content in a drawer. */
 export default function HelpPage() {
   return (
-    <div className="max-w-[720px] space-y-[12px]">
-      <h1 className="font-urbanist font-semibold text-[28px] leading-[36px] text-[var(--color-text-primary)]">Help</h1>
-      <p className="font-inter text-[14px] leading-[20px] text-[var(--color-text-secondary)]">
-        Short guides for each part of Admin are on their way. Until then, your Masjid Guide contact can help with anything
-        you need.
-      </p>
+    <div className="flex flex-col gap-[24px] max-w-[760px]">
+      <PageHeader eyebrow="Home  /  Help" title="Help" subtitle="Quick answers for running your masjid’s app, website and TV." />
+      <Card>
+        <HelpContent />
+      </Card>
     </div>
   );
 }

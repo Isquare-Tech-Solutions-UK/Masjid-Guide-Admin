@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import PageHeader from '@/components/ui/PageHeader';
 import WebButton from '@/components/ui/WebButton';
 import Toast from '@/components/ui/Toast';
@@ -14,9 +15,20 @@ import MobileAppCard from './MobileAppCard';
 import WebsiteCard from './WebsiteCard';
 import TvCard from './TvCard';
 import ShareAppModal from './ShareAppModal';
+import TvSettingsView from '@/components/tv-settings/TvSettingsView';
 
 /** My Masjid → App, website & TV (Figma 09.01–09.05, 09.24): the app, website and Masjid TV in one place. */
 export default function ChannelsTab({ onTab }: { onTab: (tab: MyMasjidTab) => void }) {
+  const router = useRouter();
+  const view = useSearchParams().get('view');
+  const open = (next: 'tv' | null, connect = false) => {
+    router.push(next ? `/settings?tab=channels&view=${next}${connect ? '&connect=1' : ''}` : '/settings?tab=channels', { scroll: true });
+  };
+  if (view === 'tv') return <TvSettingsView onTab={(tab) => { if (tab !== 'channels') onTab(tab); }} />;
+  return <ChannelsHub onTab={onTab} onOpen={open} />;
+}
+
+function ChannelsHub({ onTab, onOpen }: { onTab: (tab: MyMasjidTab) => void; onOpen: (view: 'tv', connect?: boolean) => void }) {
   const [data, setData] = useState<ChannelsOverview | null>(null);
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string>();
@@ -139,7 +151,7 @@ export default function ChannelsTab({ onTab }: { onTab: (tab: MyMasjidTab) => vo
           />
           <div className="flex flex-wrap items-stretch gap-[16px]">
             <WebsiteCard website={data.website} />
-            <TvCard theme={data.tv.theme} screens={data.tv.screens} />
+            <TvCard theme={data.tv.theme} screens={data.tv.screens} onManage={() => onOpen('tv')} onConnect={() => onOpen('tv', true)} />
           </div>
         </>
       )}

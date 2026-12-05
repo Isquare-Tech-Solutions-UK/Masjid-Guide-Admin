@@ -1,5 +1,6 @@
 import type { AppStatus, ChannelsApp, ChannelsWebsite, TvScreen } from '@/types/channels';
 import type { BadgeTone } from '@/components/ui/Badge';
+import { tvTheme } from '@/lib/tv-themes';
 
 /** The brand colours the app can use (the server accepts only these). */
 export const BRAND_COLOURS = [
@@ -57,10 +58,8 @@ export function lookName(look: string): string {
   return LOOKS[look] ?? look.charAt(0).toUpperCase() + look.slice(1);
 }
 
-const THEMES: Record<string, string> = { emerald: 'Emerald', midnight: 'Midnight', maroon: 'Maroon', teal: 'Teal', daylight: 'Daylight' };
-
 export function themeName(theme: string): string {
-  return THEMES[theme] ?? theme;
+  return tvTheme(theme).name;
 }
 
 function sameDay(a: Date, b: Date) {
@@ -98,4 +97,15 @@ export function screenLine(s: TvScreen): string {
 export function screensBadge(count: number): string {
   if (count === 0) return 'No screens yet';
   return count === 1 ? '1 screen' : `${count} screens`;
+}
+
+/** Under a screen's name: "Online · checked just now" or why it's offline. */
+export function screenStatus(s: TvScreen, now = new Date()): string {
+  if (s.online) {
+    const mins = s.lastSeenAt ? Math.max(0, Math.round((now.getTime() - new Date(s.lastSeenAt).getTime()) / 60000)) : 0;
+    return `Online · checked ${mins < 1 ? 'just now' : `${mins} min ago`}`;
+  }
+  if (!s.lastSeenAt) return 'Hasn’t checked in yet — check the TV is on and connected to Wi-Fi';
+  const since = new Date(s.lastSeenAt).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  return `Offline since ${since} — check the TV is on and connected to Wi-Fi`;
 }

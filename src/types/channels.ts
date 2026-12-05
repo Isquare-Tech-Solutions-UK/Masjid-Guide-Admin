@@ -48,3 +48,26 @@ export interface ShareSettingsRequest {
   playStoreUrl: string | null;
   shareMessage: string | null;
 }
+
+/** GET /admin/tv: Masjid TV settings. */
+export interface TvDisplay {
+  showAnnouncements: boolean;
+  showEvents: boolean;
+  showCampaign: boolean;
+  jumuahMode: boolean;
+}
+
+export interface TvEmergency {
+  message: string;
+  startedAt: string;
+  /** null = until an admin stops it */
+  until: string | null;
+  startedBy: string | null;
+}
+
+export interface TvOverview {
+  theme: string;
+  display: TvDisplay;
+  screens: TvScreen[];
+  emergency: TvEmergency | null;
+}

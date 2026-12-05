@@ -6,7 +6,7 @@ import PageHeader from '@/components/ui/PageHeader';
 import Card from '@/components/ui/Card';
 import WebButton, { WebLinkButton } from '@/components/ui/WebButton';
 import Skeleton from '@/components/ui/Skeleton';
-import PrayerDayCard, { type PrayerKey } from '@/components/home/PrayerDayCard';
+import PrayerDayCard from '@/components/home/PrayerDayCard';
 import StatCard from '@/components/home/StatCard';
 import QuickAction from '@/components/home/QuickAction';
 import DonationsChart from '@/components/home/DonationsChart';
@@ -16,7 +16,8 @@ import SetupChecklist, { type SetupStep } from '@/components/home/SetupChecklist
 import AddEventModal from '@/components/dashboard/AddEventModal';
 import AddAnnouncementModal from '@/components/dashboard/AddAnnouncementModal';
 import AddCampaignModal from '@/app/(dashboard)/campaigns/components/AddCampaignModal';
-import UpdatePrayerTimeModal from '@/components/prayer-management/UpdatePrayerTimeModal';
+import UpdateTimesModal from '@/components/prayer-management/UpdateTimesModal';
+import { PRAYERS, currentAndNext, isoDay } from '@/lib/prayer-day';
 import { useAuth } from '@/contexts/AuthContext';
 import { getPrayerTimes } from '@/lib/api/prayer-times';
 import { getEvents } from '@/lib/api/events';
@@ -26,44 +27,9 @@ import type { Campaign, Event } from '@/types';
 import type { PrayerTimeResponse } from '@/types/prayer-times';
 import type { MasjidSettingsResponse } from '@/types/settings';
 
-const PRAYERS: { key: PrayerKey; label: string }[] = [
-  { key: 'fajr', label: 'Fajr' },
-  { key: 'sunrise', label: 'Sunrise' },
-  { key: 'zuhr', label: 'Zuhr' },
-  { key: 'asr', label: 'Asr' },
-  { key: 'maghrib', label: 'Maghrib' },
-  { key: 'isha', label: 'Isha' },
-];
 
 const gbp = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 });
 const money = (n: number) => gbp.format(n);
-
-function isoDay(d: Date) {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-function minutesOf(time?: string): number | null {
-  if (!time) return null;
-  const [h, m] = time.split(':').map(Number);
-  return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : null;
-}
-
-/** Current = the last prayer whose Jama'ah (or start) has passed; next = the one after. Sunrise is never either. */
-function currentAndNext(day: PrayerTimeResponse | null, now: Date): { current?: PrayerKey; next?: PrayerKey } {
-  if (!day) return {};
-  const mins = now.getHours() * 60 + now.getMinutes();
-  const order = PRAYERS.map((p) => p.key).filter((k) => k !== 'sunrise');
-  let current: PrayerKey | undefined;
-  let next: PrayerKey | undefined;
-  for (const key of order) {
-    const p = day.prayers[key];
-    const at = minutesOf(p?.athan);
-    if (at === null) continue;
-    if (at <= mins) current = key;
-    else if (!next) next = key;
-  }
-  return { current, next };
-}
 
 const DISMISS_KEY = 'mg-home-setup-dismissed';
 
@@ -126,7 +92,7 @@ export default function HomePage() {
   const setupDismissed = !loading && readFlag(`${DISMISS_KEY}:${masjid?.id}`);
   const sharedQr = !loading && readFlag(`mg-shared-qr:${masjid?.id}`);
 
-  const { current, next } = useMemo(() => currentAndNext(today, now), [today, now]);
+  const { current, next } = useMemo(() => currentAndNext(today?.prayers, now), [today, now]);
   const firstName = user?.fullName?.split(' ')[0];
   const masjidName = settings?.name ?? masjid?.name ?? 'your masjid';
   const dateLine = [
@@ -168,7 +134,7 @@ export default function HomePage() {
       <AddAnnouncementModal isOpen={modal === 'announcement'} onClose={() => { setModal(null); router.push('/events?tab=announcements'); }} />
       <AddCampaignModal isOpen={modal === 'campaign'} onClose={() => { setModal(null); load(); }} />
       {modal === 'prayer' && (
-        <UpdatePrayerTimeModal prayerTime={null} onClose={() => setModal(null)} onSuccess={() => { setModal(null); load(); }} />
+        <UpdateTimesModal isOpen onClose={() => setModal(null)} onSaved={() => { setModal(null); load(); }} />
       )}
     </>
   );

@@ -1,0 +1,51 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import Modal from './Modal';
+import MaskIcon from './MaskIcon';
+
+interface WebModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  title: string;
+  subtitle?: ReactNode;
+  /** Grey note on the left of the footer. */
+  footerNote?: ReactNode;
+  /** Buttons on the right of the footer. */
+  actions?: ReactNode;
+  children: ReactNode;
+  /** Widest the panel grows: 560 (default) or 760. */
+  size?: 'md' | 'lg';
+}
+
+/**
+ * Admin 2.0 modal (Figma "Modal"): title and subtitle with a close button,
+ * a body, and a footer with a note on the left and the actions on the right.
+ */
+export default function WebModal({ isOpen, onClose, title, subtitle, footerNote, actions, children, size = 'md' }: WebModalProps) {
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} className={`${size === 'lg' ? 'max-w-[760px]' : 'max-w-[560px]'} overflow-hidden !rounded-[20px] shadow-[0px_-4px_24px_0px_rgba(13,13,18,0.1)]`}>
+      <div className="flex items-start gap-[12px] px-[24px] py-[20px] border-b border-[var(--color-border-default)]">
+        <div className="flex-1 min-w-0 flex flex-col gap-[4px]">
+          <h2 className="font-urbanist font-semibold text-[20px] leading-[28px] text-[var(--color-text-primary)]">{title}</h2>
+          {subtitle && <p className="font-inter text-[13px] leading-[18px] text-[var(--color-text-secondary)]">{subtitle}</p>}
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="shrink-0 size-[36px] flex items-center justify-center rounded-full text-[var(--color-icon-secondary)] hover:bg-[var(--color-bg-hover)] transition-colors"
+        >
+          <MaskIcon src="/icons/ui/close.svg" size={20} />
+        </button>
+      </div>
+      <div className="flex flex-col gap-[16px] p-[24px] max-h-[calc(100vh-240px)] overflow-y-auto">{children}</div>
+      {(footerNote || actions) && (
+        <div className="flex flex-wrap items-center gap-[12px] px-[24px] py-[16px] border-t border-[var(--color-border-default)]">
+          <div className="flex-1 min-w-[160px] font-inter text-[12px] leading-[16px] text-[var(--color-text-tertiary)]">{footerNote}</div>
+          <div className="flex items-center gap-[8px]">{actions}</div>
+        </div>
+      )}
+    </Modal>
+  );
+}

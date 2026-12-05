@@ -126,9 +126,11 @@ export async function previewTimetable(file: File): Promise<TimetableImportResul
 /**
  * Save every day in the timetable, overwriting days already saved. If the file
  * has any problem nothing is saved and this throws an ApiError whose
- * details.problems lists them.
+ * details.problems lists them, unless skipInvalid is set: then the rows with
+ * problems are left out and the rest are saved.
  */
-export async function importTimetable(file: File): Promise<TimetableImportResult> {
-    const response = await postFormData<ApiResponse<TimetableImportResult>>(`${BASE}/import`, timetableForm(file));
+export async function importTimetable(file: File, skipInvalid = false): Promise<TimetableImportResult> {
+    const url = skipInvalid ? `${BASE}/import?skipInvalid=true` : `${BASE}/import`;
+    const response = await postFormData<ApiResponse<TimetableImportResult>>(url, timetableForm(file));
     return response.data;
 }

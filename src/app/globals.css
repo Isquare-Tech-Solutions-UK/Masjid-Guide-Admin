@@ -65,6 +65,11 @@
   --color-chart-1: #077734;
   --color-chart-4: #abdcbb;
   --color-chart-grid: #eceff3;
+  --color-bg-surface-subtle: #f0f2f5;
+  --color-bg-gold-subtle: #fdf8ec;
+  --color-text-gold: #8f6806;
+  --color-bg-warning-subtle: #fff7ed;
+  --color-text-warning: #b45309;
 }
 
 @theme inline {

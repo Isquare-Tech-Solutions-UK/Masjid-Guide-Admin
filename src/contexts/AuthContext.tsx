@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { useRouter } from 'next/navigation';
 import { loginApi, logoutApi, getCurrentUserApi, refreshTokenApi } from '@/lib/api/auth';
-import { shouldEndSessionOnStart } from '@/lib/session-preference';
+import { rememberSignIn, shouldEndSessionOnStart } from '@/lib/session-preference';
 import { setAccessToken } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/client';
 import type { AdminUserResponse, MasjidRef } from '@/types/api';
@@ -34,6 +34,8 @@ interface AuthContextType extends AuthState {
      */
     login: (email: string, password: string, masjidId?: string) => Promise<void>;
     logout: () => Promise<void>;
+    /** Shows changed details (e.g. a new name from My account) without signing in again. */
+    updateUser: (changes: Partial<AdminUserResponse>) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -99,6 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             const { accessToken, user, masjid } = response.data;
 
             setAccessToken(accessToken);
+            rememberSignIn();
             setState({
                 user,
                 masjid: masjid ?? null,
@@ -134,8 +137,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
     }, [router]);
 
+    const updateUser = useCallback((changes: Partial<AdminUserResponse>) => {
+        setState((s) => (s.user ? { ...s, user: { ...s.user, ...changes } } : s));
+    }, []);
+
     return (
-        <AuthContext.Provider value={{ ...state, login, logout }}>
+        <AuthContext.Provider value={{ ...state, login, logout, updateUser }}>
             {children}
         </AuthContext.Provider>
     );

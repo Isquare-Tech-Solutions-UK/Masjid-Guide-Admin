@@ -1,9 +1,10 @@
-import { get, post, put, del, postFormData } from './client';
+import { get, post, put, patch, del, postFormData } from './client';
 import type { ApiResponse } from '@/types/api';
 import type {
     MasjidSettingsResponse,
     StripeSettingsResponse,
     StripeKeysUpdateRequest,
+    DonationOptions,
     UpdateMasjidSettingsRequest,
     UpdatePaymentSettingsRequest,
 } from '@/types/settings';
@@ -43,6 +44,17 @@ export async function saveStripeKeys(data: StripeKeysUpdateRequest): Promise<Str
 
 export async function clearStripeKeys(): Promise<void> {
     await del<ApiResponse<unknown>>('/admin/settings/stripe/keys');
+}
+
+export async function getDonationOptions(): Promise<DonationOptions> {
+    const response = await get<ApiResponse<DonationOptions>>('/admin/settings/donations');
+    return response.data;
+}
+
+/** Changes only the options given. */
+export async function updateDonationOptions(change: Partial<DonationOptions>): Promise<DonationOptions> {
+    const response = await patch<ApiResponse<DonationOptions>>('/admin/settings/donations', change);
+    return response.data;
 }
 
 export interface DonationCauseListResponseData {

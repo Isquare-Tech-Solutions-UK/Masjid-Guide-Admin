@@ -1,4 +1,4 @@
-import { get, post, put, del } from './client';
+import { get, post, put, del, postFormData } from './client';
 import type { ApiResponse } from '@/types/api';
 import type {
     MasjidSettingsResponse,
@@ -15,6 +15,14 @@ export async function getSettings(): Promise<MasjidSettingsResponse> {
 
 export async function updateSettings(data: UpdateMasjidSettingsRequest): Promise<MasjidSettingsResponse> {
     const response = await post<ApiResponse<MasjidSettingsResponse>>('/admin/settings', data);
+    return response.data;
+}
+
+/** POST /admin/settings/logo: a square PNG or JPEG of at least 1024 × 1024, up to 5 MB. */
+export async function uploadLogo(file: File): Promise<MasjidSettingsResponse> {
+    const form = new FormData();
+    form.append('file', file);
+    const response = await postFormData<ApiResponse<MasjidSettingsResponse>>('/admin/settings/logo', form);
     return response.data;
 }
 

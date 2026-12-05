@@ -78,3 +78,18 @@ export function changePasswordApi(currentPassword: string, newPassword: string) 
         newPassword,
     } satisfies ChangePasswordRequest);
 }
+
+/** Who a reset or invitation link is for, and whether it still works. */
+export interface ResetLinkInfo {
+    email: string;
+    purpose: 'reset' | 'invite';
+    expired: boolean;
+}
+
+/**
+ * Check a reset or invitation link before the admin types a password.
+ * An unknown token fails with TOKEN_EXPIRED.
+ */
+export function checkResetLinkApi(token: string) {
+    return post<ApiResponse<ResetLinkInfo>>('/admin/auth/reset-password/check', { token });
+}

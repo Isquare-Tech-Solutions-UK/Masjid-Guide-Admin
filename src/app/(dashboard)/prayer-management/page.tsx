@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { getPrayerTimes, deletePrayerTime } from '@/lib/api/prayer-times';
 import { withRequestRef } from '@/lib/api/errors';
 import UpdatePrayerTimeModal from '@/components/prayer-management/UpdatePrayerTimeModal';
+import ImportTimetableModal from '@/components/prayer-management/ImportTimetableModal';
 import Skeleton from '@/components/ui/Skeleton';
 import { ChevronRightIcon } from '@/components/ui/Icons';
 import DateHeader from '@/components/dashboard/DateHeader';
@@ -83,6 +84,7 @@ export default function PrayerManagementPage() {
     const [loadingMonthly, setLoadingMonthly] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [showModal, setShowModal] = useState(false);
+    const [showImport, setShowImport] = useState(false);
     const [editingPrayerTime, setEditingPrayerTime] = useState<PrayerTimeResponse | null>(null);
 
     // Monthly View State
@@ -238,6 +240,19 @@ export default function PrayerManagementPage() {
                 <h1 className="font-inter font-bold text-[28px] text-[#1f1f1f] leading-normal">
                     Prayer Management
                 </h1>
+                <div className="flex flex-wrap items-center gap-3">
+                <button
+                    onClick={() => setShowImport(true)}
+                    className="flex items-center gap-2.5 h-[44px] px-6 border border-[var(--brand)] text-[var(--brand)] rounded-[12px]
+                               font-inter font-medium text-[16px] hover:bg-[rgba(7,119,52,0.05)] transition-colors cursor-pointer"
+                >
+                    {/* Upload icon */}
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <path d="M10 13V3M6 7l4-4 4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                        <path d="M3 13v2a2 2 0 002 2h10a2 2 0 002-2v-2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                    </svg>
+                    Import CSV
+                </button>
                 <button
                     onClick={handleAddNew}
                     className="flex items-center gap-2.5 h-[44px] px-6 bg-[var(--brand)] text-white rounded-[12px]
@@ -252,6 +267,7 @@ export default function PrayerManagementPage() {
                     </svg>
                     Add/Update Prayer Time
                 </button>
+                </div>
             </div>
 
             {/* ── Date Section ── */}
@@ -550,6 +566,12 @@ export default function PrayerManagementPage() {
             </div>
 
             {/* ─────────────── Modal ─────────────── */}
+            {showImport && (
+                <ImportTimetableModal
+                    onClose={() => setShowImport(false)}
+                    onImported={fetchMonthlyPrayerTimes}
+                />
+            )}
             {showModal && (
                 <UpdatePrayerTimeModal
                     prayerTime={editingPrayerTime}

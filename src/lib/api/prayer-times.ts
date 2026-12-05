@@ -1,4 +1,4 @@
-import { get, post, put, del } from '@/lib/api/client';
+import { get, post, put, del, postFormData, downloadFile } from '@/lib/api/client';
 import type { ApiResponse } from '@/types/api';
 import type {
     PrayerTimeResponse,
@@ -7,6 +7,7 @@ import type {
     UpdatePrayerTimeRequest,
     BulkPrayerTimeRequest,
     BulkPrayerTimeResult,
+    TimetableImportResult,
 } from '@/types/prayer-times';
 
 // ============================================
@@ -74,4 +75,39 @@ export async function updatePrayerTime(id: string, data: UpdatePrayerTimeRequest
  */
 export async function deletePrayerTime(id: string): Promise<void> {
     await del(`${BASE}/${id}`);
+}
+
+// ============================================
+// Timetable CSV import
+// ============================================
+
+/**
+ * Download the CSV template: the column names and one example day.
+ */
+export function downloadTimetableTemplate(): Promise<void> {
+    return downloadFile(`${BASE}/import/template`, 'prayer-timetable-template.csv');
+}
+
+function timetableForm(file: File): FormData {
+    const form = new FormData();
+    form.append('file', file);
+    return form;
+}
+
+/**
+ * Check a filled-in timetable without saving: problems by row and what would change.
+ */
+export async function previewTimetable(file: File): Promise<TimetableImportResult> {
+    const response = await postFormData<ApiResponse<TimetableImportResult>>(`${BASE}/import/preview`, timetableForm(file));
+    return response.data;
+}
+
+/**
+ * Save every day in the timetable, overwriting days already saved. If the file
+ * has any problem nothing is saved and this throws an ApiError whose
+ * details.problems lists them.
+ */
+export async function importTimetable(file: File): Promise<TimetableImportResult> {
+    const response = await postFormData<ApiResponse<TimetableImportResult>>(`${BASE}/import`, timetableForm(file));
+    return response.data;
 }

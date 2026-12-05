@@ -284,3 +284,40 @@ export function putFormData<T>(endpoint: string, formData: FormData): Promise<T>
     return requestFormData<T>(endpoint, 'PUT', formData);
 }
 
+/**
+ * Downloads a file (CSV, PDF…) from an authenticated endpoint and hands it to
+ * the browser as a download. Refreshes the token once on 401, like request().
+ */
+export async function downloadFile(endpoint: string, filename: string, retry = true): Promise<void> {
+    const requestId = newRequestId();
+    const headers: Record<string, string> = { [REQUEST_ID_HEADER]: requestId };
+    const token = getAccessToken();
+    if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+    }
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, { headers, credentials: 'include' });
+    if (response.status === 401 && retry) {
+        if (await refreshAccessToken()) {
+            return downloadFile(endpoint, filename, false);
+        }
+        setAccessToken(null);
+    }
+    if (!response.ok) {
+        const errorBody = (await response.json().catch(() => null)) as ApiErrorResponse | null;
+        throw new ApiError(
+            response.status,
+            errorBody?.error?.code || 'UNKNOWN_ERROR',
+            errorBody?.error?.message || 'The download failed',
+            errorBody?.error?.details,
+            response.headers.get(REQUEST_ID_HEADER) ?? requestId
+        );
+    }
+    const url = URL.createObjectURL(await response.blob());
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+}

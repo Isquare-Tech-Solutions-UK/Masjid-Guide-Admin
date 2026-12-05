@@ -1,17 +1,23 @@
 'use client';
 
-import { useEffect } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
-import Header from '@/components/layout/Header';
+import { Suspense, useEffect } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import Header, { type NavKey } from '@/components/layout/Header';
 import { useAuth } from '@/contexts/AuthContext';
 
-function getActiveNav(pathname: string): string {
+function getActiveNav(pathname: string, tab: string | null): NavKey {
   if (pathname.startsWith('/prayer-management')) return 'prayer';
-  if (pathname.startsWith('/events')) return 'events';
-  if (pathname.startsWith('/campaigns')) return 'campaigns';
-  if (pathname.startsWith('/settings')) return 'settings';
-  if (pathname.startsWith('/tv')) return 'tv';
-  return 'dashboard';
+  if (pathname.startsWith('/events')) return tab === 'announcements' ? 'announcements' : 'events';
+  if (pathname.startsWith('/campaigns')) return 'donations';
+  // My Masjid covers the masjid's details, its app and website, and its TV screens.
+  if (pathname.startsWith('/settings') || pathname.startsWith('/tv')) return 'masjid';
+  return 'home';
+}
+
+/** Events and announcements share one page; its tab lives in `?tab=`. */
+function RoutedHeader({ pathname }: { pathname: string }) {
+  const searchParams = useSearchParams();
+  return <Header activeNav={getActiveNav(pathname, searchParams.get('tab'))} />;
 }
 
 export default function DashboardLayout({
@@ -20,7 +26,6 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const activeNav = getActiveNav(pathname);
   const { isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
 
@@ -44,7 +49,9 @@ export default function DashboardLayout({
 
   return (
     <div className="min-h-screen bg-[var(--main-bg)]">
-      <Header activeNav={activeNav} />
+      <Suspense fallback={<Header activeNav={getActiveNav(pathname, null)} />}>
+        <RoutedHeader pathname={pathname} />
+      </Suspense>
       <main className="max-w-[1440px] mx-auto px-4 lg:px-[60px] py-8">{children}</main>
     </div>
   );

@@ -97,3 +97,25 @@ export interface BulkPrayerTimeResult {
     updated: number;
     failed: number;
 }
+
+/**
+ * One problem in an uploaded timetable. Row 1 is the header row.
+ */
+export interface TimetableProblem {
+    row: number;
+    message: string;
+}
+
+/**
+ * What a timetable preview or import found (and, for an import, saved).
+ */
+export interface TimetableImportResult {
+    rows: number;
+    ready: boolean;
+    saved: boolean;
+    firstDate: string | null; // YYYY-MM-DD
+    lastDate: string | null;
+    newDays: number;
+    updatedDays: number;
+    problems: TimetableProblem[];
+}

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
+import MasjidGuideLogo from '@/components/brand/MasjidGuideLogo';
 import { staffLoginApi } from '@/lib/api/staff';
 import { messageOf, withRequestRef } from '@/lib/api/errors';
 
@@ -36,8 +37,9 @@ export default function StaffLoginPage() {
   return (
     <div className="min-h-screen bg-white flex items-center justify-center px-4">
       <div className="w-full max-w-[448px] p-6 flex flex-col gap-6">
+        <MasjidGuideLogo height={36} priority />
         <div>
-          <p className="font-inter text-[16px] text-[var(--brand)] mb-1">MasjidGuide staff</p>
+          <p className="font-inter text-[16px] text-[var(--brand)] mb-1">Masjid Guide staff</p>
           <h1 className="font-inter font-semibold text-[32px] text-[var(--grey-800)]">Sign in</h1>
         </div>
         {error && (

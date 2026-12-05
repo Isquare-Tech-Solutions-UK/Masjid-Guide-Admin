@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import MasjidGuideLogo from '@/components/brand/MasjidGuideLogo';
 
 interface SplashScreenProps {
   onComplete?: () => void;
@@ -37,22 +38,13 @@ export default function SplashScreen({ onComplete, duration = 2500 }: SplashScre
       <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-6">
         {/* Logo + Title */}
         <div className="flex flex-col items-center gap-3">
-          {/* One console serves every masjid, so it carries the product name */}
-          <p
-            className="text-[40px] leading-normal whitespace-nowrap"
-            style={{
-              fontFamily: "'Inter', sans-serif",
-              fontWeight: 800,
-              color: '#36394a',
-            }}
-          >
-            MasjidGuide
-          </p>
+          {/* One console serves every masjid, so it carries the platform logo */}
+          <MasjidGuideLogo height={64} priority />
           <p
             className="text-[16px] leading-normal"
-            style={{ fontFamily: "'Inter', sans-serif", color: '#077734' }}
+            style={{ fontFamily: "'Inter', sans-serif", color: '#0E4F55' }}
           >
-            Admin Console
+            Admin
           </p>
         </div>
 

@@ -5,7 +5,8 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Header, { type NavKey } from '@/components/layout/Header';
 import { useAuth } from '@/contexts/AuthContext';
 
-function getActiveNav(pathname: string, tab: string | null): NavKey {
+function getActiveNav(pathname: string, tab: string | null): NavKey | null {
+  if (pathname.startsWith('/account')) return null;
   if (pathname.startsWith('/prayer-management')) return 'prayer';
   if (pathname.startsWith('/announcements')) return 'announcements';
   if (pathname.startsWith('/events')) return tab === 'announcements' ? 'announcements' : 'events';

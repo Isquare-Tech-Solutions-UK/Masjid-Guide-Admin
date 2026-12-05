@@ -25,3 +25,25 @@ export function shouldEndSessionOnStart(): boolean {
     return false;
   }
 }
+
+const SIGNED_IN_KEY = 'mg-signed-in-at';
+
+/** Remembers when this browser signed in, for "Signed in on this computer since …". */
+export function rememberSignIn() {
+  try {
+    localStorage.setItem(SIGNED_IN_KEY, new Date().toISOString());
+  } catch {
+    // Storage blocked: My account just leaves the date out.
+  }
+}
+
+/** When this browser signed in, if it was remembered. */
+export function signedInAt(): Date | null {
+  try {
+    const value = localStorage.getItem(SIGNED_IN_KEY);
+    const date = value ? new Date(value) : null;
+    return date && !Number.isNaN(date.getTime()) ? date : null;
+  } catch {
+    return null;
+  }
+}

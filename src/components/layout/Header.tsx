@@ -4,7 +4,6 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import MaskIcon from '@/components/ui/MaskIcon';
 import { useAuth } from '@/contexts/AuthContext';
-import ProfileModal from './ProfileModal';
 import NotificationDrawer from './NotificationDrawer';
 import type { Notification } from '@/lib/api/notifications';
 
@@ -47,13 +46,13 @@ const NavItem = ({ entry, isActive }: { entry: NavEntry; isActive: boolean }) =>
 );
 
 interface HeaderProps {
-  activeNav?: NavKey;
+  /** null when the page isn't in the main nav (e.g. My account). */
+  activeNav?: NavKey | null;
 }
 
 export default function Header({ activeNav = 'home' }: HeaderProps) {
   const { user, masjid, logout } = useAuth();
   const [showUserMenu, setShowUserMenu] = useState(false);
-  const [showProfileModal, setShowProfileModal] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [unreadCount, setUnreadCount] = useState<number | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -156,13 +155,14 @@ export default function Header({ activeNav = 'home' }: HeaderProps) {
                     <p className="font-inter text-[12px] text-[var(--color-text-tertiary)] truncate">{user.email}</p>
                   </div>
                 )}
-                <button
+                <Link
+                  href="/account"
                   role="menuitem"
-                  className="w-full text-left px-4 py-2 font-inter text-[14px] text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)]"
-                  onClick={() => { setShowUserMenu(false); setShowProfileModal(true); }}
+                  className="block w-full text-left px-4 py-2 font-inter text-[14px] text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)]"
+                  onClick={() => setShowUserMenu(false)}
                 >
                   My account
-                </button>
+                </Link>
                 <button
                   role="menuitem"
                   className="w-full text-left px-4 py-2 font-inter text-[14px] text-[#f64c4c] hover:bg-[var(--color-bg-hover)]"
@@ -175,13 +175,6 @@ export default function Header({ activeNav = 'home' }: HeaderProps) {
           </div>
         </div>
       </header>
-
-      <ProfileModal
-        isOpen={showProfileModal}
-        onClose={() => setShowProfileModal(false)}
-        onLogout={logout}
-        user={user}
-      />
 
       <NotificationDrawer
         isOpen={showNotifications}

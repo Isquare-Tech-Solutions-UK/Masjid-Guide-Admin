@@ -13,6 +13,7 @@ const PROTECTED_PATHS = [
     '/tv',
     '/profile',
     '/help',
+    '/account',
 ];
 
 /**

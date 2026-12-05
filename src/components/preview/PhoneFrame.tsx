@@ -13,7 +13,7 @@ interface PhoneFrameProps {
   /** Shown when there is no push. */
   noPushNote?: string;
   /** The bottom tab that's open. */
-  tab?: 'updates' | 'donate';
+  tab?: 'updates' | 'donate' | 'settings';
   children: ReactNode;
 }
 
@@ -50,11 +50,11 @@ export default function PhoneFrame({ masjidName, push, noPushNote = 'No notifica
               <span className="font-inter text-[10px] leading-[13px] text-[var(--color-text-secondary)] line-clamp-2">{push.body}</span>
             </div>
           </div>
-        ) : (
+        ) : noPushNote ? (
           <p className="mx-[8px] mt-[4px] px-[8px] py-[6px] rounded-[10px] bg-[var(--color-bg-surface-subtle)] font-inter text-[10px] leading-[13px] text-[var(--color-text-tertiary)] text-center">
             {noPushNote}
           </p>
-        )}
+        ) : null}
 
         <div className="flex-1 min-h-0 flex flex-col overflow-hidden">{children}</div>
 

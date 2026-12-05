@@ -33,6 +33,9 @@ export interface MasjidServices {
     counseling: boolean;
     newMuslimSupport: boolean;
     funeralService: boolean;
+    hifzClasses?: boolean;
+    /** Services the masjid added itself. */
+    other?: string[];
 }
 
 export interface MasjidFacilities {
@@ -41,6 +44,10 @@ export interface MasjidFacilities {
     shoeRacks: boolean;
     wuduFacilities: boolean;
     washroom: boolean;
+    stepFreeAccess?: boolean;
+    library?: boolean;
+    /** Facilities the masjid added itself. */
+    other?: string[];
 }
 
 export interface MasjidPayment {
@@ -73,7 +80,9 @@ export interface StripeKeysUpdateRequest {
 export interface MasjidSettingsResponse {
     id: string;
     name: string;
+    organisation?: string | null;
     about: string | null;
+    logoUrl?: string | null;
     address: MasjidAddress;
     contact: MasjidContact;
     location: MasjidLocation;
@@ -88,6 +97,7 @@ export interface MasjidSettingsResponse {
 
 export interface UpdateMasjidSettingsRequest {
     name: string;
+    organisation?: string | null;
     about?: string | null;
     address?: MasjidAddress;
     contact?: MasjidContact;

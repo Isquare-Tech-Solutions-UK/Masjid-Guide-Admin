@@ -3,8 +3,8 @@ import { AuthProvider } from '@/contexts/AuthContext';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Masjid App - Admin Dashboard',
-  description: 'NWK Muslim Association Admin Dashboard',
+  title: 'MasjidGuide Console',
+  description: 'Manage your masjid on MasjidGuide',
 };
 
 export const viewport: Viewport = {

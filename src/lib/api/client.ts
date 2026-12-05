@@ -4,11 +4,12 @@ import type { ApiResponse, ApiErrorResponse } from '@/types/api';
 // API Client — fetch-based, no extra deps
 // ============================================
 
-// Always same-origin. In production nginx routes /api/* on each masjid's
-// hostname to that masjid's backend; locally, src/proxy.ts proxies it to
-// BACKEND_API_URL. Never make this a NEXT_PUBLIC_* value: those are inlined at
-// build time, and one image has to serve every masjid.
-const API_BASE_URL = '/api/v1';
+// Always same-origin. In production the console is one shared address
+// (console.masjidguide.com) and nginx routes its /api/* to the platform
+// backend; the masjid comes from the admin's login, not from the hostname.
+// Locally, src/proxy.ts proxies it to BACKEND_API_URL. Never make this a
+// NEXT_PUBLIC_* value: those are inlined at build time.
+export const API_BASE_URL = '/api/v1';
 
 /**
  * Correlation id header. The backend reads this into its logging MDC, so every
@@ -22,7 +23,7 @@ const API_BASE_URL = '/api/v1';
  */
 export const REQUEST_ID_HEADER = 'X-Request-Id';
 
-function newRequestId(): string {
+export function newRequestId(): string {
     // randomUUID needs a secure context; fall back for plain-http local setups.
     if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
         return crypto.randomUUID();
@@ -36,7 +37,7 @@ function newRequestId(): string {
 export class ApiError extends Error {
     code: string;
     status: number;
-    details?: Record<string, string>;
+    details?: Record<string, unknown>;
     /** Correlation id of the failed request — quote this when reporting a bug. */
     requestId?: string;
 
@@ -44,7 +45,7 @@ export class ApiError extends Error {
         status: number,
         code: string,
         message: string,
-        details?: Record<string, string>,
+        details?: Record<string, unknown>,
         requestId?: string
     ) {
         super(message);

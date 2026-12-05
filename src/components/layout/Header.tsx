@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import {
   DashboardIcon,
   PrayerIcon,
@@ -45,7 +44,7 @@ interface HeaderProps {
 }
 
 export default function Header({ activeNav = 'dashboard' }: HeaderProps) {
-  const { user, logout } = useAuth();
+  const { user, masjid, logout } = useAuth();
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -85,8 +84,12 @@ export default function Header({ activeNav = 'dashboard' }: HeaderProps) {
     <>
       <header className="w-full bg-white border-b border-[var(--border-01)] sticky top-0 z-40">
         <div className="max-w-[1440px] mx-auto px-[60px] py-[16px] flex items-center justify-between">
-          <Link href="/dashboard" className="relative w-[52px] h-[52px] shrink-0">
-            <Image src="/images/nwk-logo.png" alt="NWK Muslim Association" fill className="object-contain" />
+          {/* The masjid this session manages, from the login */}
+          <Link href="/dashboard" className="shrink-0 max-w-[240px] flex flex-col">
+            <span className="font-inter font-bold text-[18px] leading-tight text-[var(--grey-800)] truncate">
+              {masjid?.name ?? 'MasjidGuide'}
+            </span>
+            <span className="font-inter text-[12px] text-[var(--neutral-600)]">MasjidGuide Console</span>
           </Link>
 
           <nav className="flex items-center gap-[28px] overflow-x-auto scrollbar-hide flex-1 lg:flex-none justify-center">

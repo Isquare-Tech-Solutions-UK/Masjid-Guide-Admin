@@ -37,18 +37,7 @@ export default function SplashScreen({ onComplete, duration = 2500 }: SplashScre
       <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-6">
         {/* Logo + Title */}
         <div className="flex flex-col items-center gap-3">
-          {/* NWK Logo */}
-          <div className="relative w-[100px] h-[100px]">
-            <Image
-              src="/images/nwk-logo.png"
-              alt="NWK Muslim Association"
-              fill
-              className="object-contain"
-              priority
-            />
-          </div>
-
-          {/* Title */}
+          {/* One console serves every masjid, so it carries the product name */}
           <p
             className="text-[40px] leading-normal whitespace-nowrap"
             style={{
@@ -57,7 +46,13 @@ export default function SplashScreen({ onComplete, duration = 2500 }: SplashScre
               color: '#36394a',
             }}
           >
-            NWK Muslim Association
+            MasjidGuide
+          </p>
+          <p
+            className="text-[16px] leading-normal"
+            style={{ fontFamily: "'Inter', sans-serif", color: '#077734' }}
+          >
+            Admin Console
           </p>
         </div>
 

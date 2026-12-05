@@ -7,6 +7,8 @@ import type {
     AdminUserResponse,
     MessageResponse,
     ChangePasswordRequest,
+    ForgotPasswordRequest,
+    ResetPasswordRequest,
 } from '@/types/api';
 
 // ============================================
@@ -14,13 +16,36 @@ import type {
 // ============================================
 
 /**
- * Login admin user
+ * Login admin user. The session belongs to one masjid: the backend picks the
+ * admin's only masjid, or answers 409 MASJID_CHOICE_REQUIRED with the list
+ * (error.details.masjids) when there are several; then call again with one.
  */
-export function loginApi(email: string, password: string) {
+export function loginApi(email: string, password: string, masjidId?: string) {
     return post<ApiResponse<LoginResponse>>('/admin/auth/login', {
         email,
         password,
+        ...(masjidId ? { masjidId } : {}),
     } satisfies LoginRequest);
+}
+
+/**
+ * Email a password reset link. Answers the same whether or not the address
+ * has an account.
+ */
+export function forgotPasswordApi(email: string) {
+    return post<ApiResponse<MessageResponse>>('/admin/auth/forgot-password', {
+        email,
+    } satisfies ForgotPasswordRequest);
+}
+
+/**
+ * Set a new password with the token from a reset or invitation email.
+ */
+export function resetPasswordApi(token: string, newPassword: string) {
+    return post<ApiResponse<MessageResponse>>('/admin/auth/reset-password', {
+        token,
+        newPassword,
+    } satisfies ResetPasswordRequest);
 }
 
 /**

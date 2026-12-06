@@ -27,8 +27,11 @@ export interface PrayersData {
  */
 export interface JumuahTimeEntry {
     khutbah?: string;
+    /** Older name for the khutbah time; read only, never sent. */
     begins?: string;
     jamah: string;
+    /** Optional, e.g. "English" or "Overflow hall" (at most 40 characters). */
+    label?: string;
 }
 
 /**
@@ -43,6 +46,8 @@ export interface PrayerTimeResponse {
     jumuahTimes: JumuahTimeEntry[] | null;
     createdAt: string;
     updatedAt: string;
+    /** Who last saved this day; null for days saved before it was recorded. */
+    updatedByName?: string | null;
 }
 
 /**
@@ -77,6 +82,8 @@ export interface UpdatePrayerTimeRequest {
     hijriDate?: string;
     prayers?: PrayersData;
     jumuahTimes?: JumuahTimeEntry[];
+    /** True: tell everyone with the app what changed. Otherwise the app refreshes quietly. */
+    notifyMembers?: boolean;
 }
 
 /**
@@ -93,4 +100,26 @@ export interface BulkPrayerTimeResult {
     created: number;
     updated: number;
     failed: number;
+}
+
+/**
+ * One problem in an uploaded timetable. Row 1 is the header row.
+ */
+export interface TimetableProblem {
+    row: number;
+    message: string;
+}
+
+/**
+ * What a timetable preview or import found (and, for an import, saved).
+ */
+export interface TimetableImportResult {
+    rows: number;
+    ready: boolean;
+    saved: boolean;
+    firstDate: string | null; // YYYY-MM-DD
+    lastDate: string | null;
+    newDays: number;
+    updatedDays: number;
+    problems: TimetableProblem[];
 }

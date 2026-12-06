@@ -1,0 +1,41 @@
+import type { ChannelsWebsite, WebsiteSections } from '@/types/channels';
+import { siteTheme } from './site-themes';
+
+/** The parts of the website an admin can switch off (Figma 09.06 step 3). */
+export const WEBSITE_SECTIONS: { key: keyof WebsiteSections; label: string }[] = [
+  { key: 'prayerTimes', label: 'Prayer times & Jama’ah' },
+  { key: 'events', label: 'Events' },
+  { key: 'announcements', label: 'Announcements' },
+  { key: 'donate', label: 'Donate button & campaigns' },
+  { key: 'about', label: 'About, services & contact' },
+];
+
+export const ALL_SECTIONS: WebsiteSections = { prayerTimes: true, events: true, announcements: true, donate: true, about: true };
+
+/** "All 5 sections", "3 of 5 sections" or "Nothing shows yet". */
+export function sectionsSummary(s: WebsiteSections): string {
+  const on = WEBSITE_SECTIONS.filter((o) => s[o.key]).length;
+  if (on === WEBSITE_SECTIONS.length) return `All ${on} sections`;
+  if (on === 0) return 'Nothing shows yet';
+  return `${on} of ${WEBSITE_SECTIONS.length} sections`;
+}
+
+export function sameSections(a: WebsiteSections, b: WebsiteSections): boolean {
+  return WEBSITE_SECTIONS.every((o) => a[o.key] === b[o.key]);
+}
+
+function shortDate(iso: string): string {
+  return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+/** "Classic look · Switched on 7 Oct 2026". */
+export function liveLine(w: ChannelsWebsite): string {
+  const look = `${siteTheme(w.look).name} look`;
+  return w.publishedAt ? `${look} · Switched on ${shortDate(w.publishedAt)}` : look;
+}
+
+/** "Live since 7 Oct 2026 · Classic look". */
+export function liveSince(w: ChannelsWebsite): string {
+  const look = `${siteTheme(w.look).name} look`;
+  return w.publishedAt ? `Live since ${shortDate(w.publishedAt)} · ${look}` : look;
+}

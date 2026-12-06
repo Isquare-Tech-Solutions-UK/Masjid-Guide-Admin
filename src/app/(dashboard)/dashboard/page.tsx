@@ -1,394 +1,351 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CalendarDays, Megaphone } from 'lucide-react';
-import DateHeader from '@/components/dashboard/DateHeader';
-import PrayerTimeCard from '@/components/dashboard/PrayerTimeCard';
-import JummahCard from '@/components/dashboard/JummahCard';
-import QuickActionButton from '@/components/dashboard/QuickActionButton';
-import EventCard from '@/components/dashboard/EventCard';
-import CampaignCard from '@/components/dashboard/CampaignCard';
+import PageHeader from '@/components/ui/PageHeader';
+import Card from '@/components/ui/Card';
+import WebButton, { WebLinkButton } from '@/components/ui/WebButton';
 import Skeleton from '@/components/ui/Skeleton';
-import AddEventModal from '@/components/dashboard/AddEventModal';
-import AddAnnouncementModal from '@/components/dashboard/AddAnnouncementModal';
-import AddCampaignModal from '@/app/(dashboard)/campaigns/components/AddCampaignModal';
-import UpdatePrayerTimeModal from '@/components/prayer-management/UpdatePrayerTimeModal';
-import Link from 'next/link';
-import type { PrayerTime, Event, Campaign } from '@/types';
+import SlowLoadingNote from '@/components/ui/SlowLoadingNote';
+import PrayerDayCard from '@/components/home/PrayerDayCard';
+import StatCard from '@/components/home/StatCard';
+import QuickAction from '@/components/home/QuickAction';
+import DonationsChart from '@/components/home/DonationsChart';
+import ComingUpItem from '@/components/home/ComingUpItem';
+import CampaignTile from '@/components/home/CampaignTile';
+import SetupChecklist, { type SetupStep } from '@/components/home/SetupChecklist';
+import EventFormModal from '@/components/events/EventFormModal';
+import AnnouncementFormModal from '@/components/announcements/AnnouncementFormModal';
+import CampaignFormModal from '@/components/donations/CampaignFormModal';
+import UpdateTimesModal from '@/components/prayer-management/UpdateTimesModal';
+import { PRAYERS, currentAndNext, isoDay } from '@/lib/prayer-day';
+import { useAuth } from '@/contexts/AuthContext';
 import { getPrayerTimes } from '@/lib/api/prayer-times';
 import { getEvents } from '@/lib/api/events';
 import { getCampaigns } from '@/lib/api/campaigns';
-import type { PrayerTimeResponse, PrayersData, JumuahTimeEntry } from '@/types/prayer-times';
+import { getHomeSummary, getSettings, type HomeSummary } from '@/lib/api/settings';
+import type { Campaign, Event } from '@/types';
+import type { PrayerTimeResponse } from '@/types/prayer-times';
+import type { MasjidSettingsResponse } from '@/types/settings';
 
-// Helper to format date key YYYY-MM-DD
-const formatDateKey = (date: Date) => {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-};
 
-// Helper to format time for display (12h)
-function formatTime12h(time24: string | undefined): string {
-  if (!time24) return '—';
-  const [hoursStr, minutesStr] = time24.split(':');
-  let hours = parseInt(hoursStr, 10);
-  const minutes = minutesStr;
-  const ampm = hours >= 12 ? 'PM' : 'AM';
-  if (hours > 12) hours -= 12;
-  if (hours === 0) hours = 12;
-  return `${hours}:${minutes} ${ampm}`;
+const gbp = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 });
+const money = (n: number) => gbp.format(n);
+
+const DISMISS_KEY = 'mg-home-setup-dismissed';
+
+function loadHome() {
+  const day = isoDay(new Date());
+  return Promise.allSettled([
+    getPrayerTimes({ startDate: day, endDate: day, size: 1 }),
+    getHomeSummary(),
+    getEvents({ upcoming: true, status: 'published', size: 3 }),
+    getCampaigns({ size: 20 }),
+    getSettings(),
+  ] as const);
 }
 
+function readFlag(key: string): boolean {
+  try { return localStorage.getItem(key) === '1'; } catch { return false; }
+}
 
-const PRAYER_NAMES: (keyof PrayersData)[] = ['fajr', 'sunrise', 'zuhr', 'asr', 'maghrib', 'isha'];
-const PRAYER_LABELS: Record<string, string> = {
-  fajr: 'Fajr',
-  sunrise: 'Sunrise',
-  zuhr: 'Zuhr',
-  asr: 'Asr',
-  maghrib: 'Maghrib',
-  isha: 'Isha',
-};
+function writeFlag(key: string) {
+  try { localStorage.setItem(key, '1'); } catch { /* storage blocked */ }
+}
 
-export default function DashboardPage() {
+export default function HomePage() {
   const router = useRouter();
-  const [selectedDate, setSelectedDate] = useState(new Date());
-  const [prayerData, setPrayerData] = useState<PrayerTimeResponse[]>([]);
+  const { user, masjid } = useAuth();
+  const [now, setNow] = useState(() => new Date());
+  const [today, setToday] = useState<PrayerTimeResponse | null>(null);
+  const [summary, setSummary] = useState<HomeSummary | null>(null);
+  const [events, setEvents] = useState<Event[]>([]);
+  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  const [settings, setSettings] = useState<MasjidSettingsResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [prayerFetchError, setPrayerFetchError] = useState(false);
+  // Bumped whenever this page writes one of its localStorage flags.
+  const [flagsVersion, setFlagsVersion] = useState(0);
+  const [reloadKey, setReloadKey] = useState(0);
+  const load = useCallback(() => setReloadKey((k) => k + 1), []);
+  const [modal, setModal] = useState<'event' | 'announcement' | 'campaign' | 'prayer' | null>(null);
 
-  // Events & Campaigns state
-  const [upcomingEvents, setUpcomingEvents] = useState<Event[]>([]);
-  const [activeCampaigns, setActiveCampaigns] = useState<Campaign[]>([]);
-  const [eventsLoading, setEventsLoading] = useState(true);
-  const [campaignsLoading, setCampaignsLoading] = useState(true);
-
-  // Quick action modal states
-  const [isAddEventOpen, setIsAddEventOpen] = useState(false);
-  const [isAddAnnouncementOpen, setIsAddAnnouncementOpen] = useState(false);
-  const [isAddCampaignOpen, setIsAddCampaignOpen] = useState(false);
-  const [isUpdatePrayerOpen, setIsUpdatePrayerOpen] = useState(false);
-
-  // Track month/year for fetching
-  const [currentMonth, setCurrentMonth] = useState(new Date().getMonth());
-  const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
-
-  // Fetch upcoming events (max 3) — format date/time same as the events tab
   useEffect(() => {
-    setEventsLoading(true);
-    getEvents({ upcoming: true, status: 'published', size: 3 })
-      .then(res => {
-        const processed = res.content.slice(0, 3).map(evt => ({
-          ...evt,
-          date: evt.date
-            ? new Date(evt.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-            : '',
-          startTime: evt.date
-            ? new Date(evt.date).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })
-            : '',
-          endTime: evt.endDate
-            ? new Date(evt.endDate).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })
-            : '',
-        }));
-        setUpcomingEvents(processed);
-      })
-      .catch(() => setUpcomingEvents([]))
-      .finally(() => setEventsLoading(false));
+    const t = setInterval(() => setNow(new Date()), 60_000);
+    return () => clearInterval(t);
   }, []);
 
-  // Fetch active campaigns (max 3)
   useEffect(() => {
-    setCampaignsLoading(true);
-    getCampaigns({ size: 10 })
-      .then(res => setActiveCampaigns(res.content.filter(c => c.status === 'active').slice(0, 3)))
-      .catch(() => setActiveCampaigns([]))
-      .finally(() => setCampaignsLoading(false));
-  }, []);
-
-  // Fetch prayer times when month/year changes
-  const fetchPrayerTimes = useCallback(async () => {
-    setLoading(true);
-    setPrayerFetchError(false);
-    try {
-      const startDate = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-01`;
-      const lastDay = new Date(currentYear, currentMonth + 1, 0).getDate();
-      const endDate = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
-
-      const result = await getPrayerTimes({ startDate, endDate, size: 31 });
-      setPrayerData(result.content);
-    } catch (error) {
-      console.error('Failed to fetch prayer times', error);
-      setPrayerFetchError(true);
-    } finally {
+    let alive = true;
+    loadHome().then(([prayer, sum, evs, camps, sets]) => {
+      if (!alive) return;
+      if (prayer.status === 'fulfilled') setToday(prayer.value.content?.[0] ?? null);
+      if (sum.status === 'fulfilled') setSummary(sum.value);
+      if (evs.status === 'fulfilled') setEvents(evs.value.content ?? []);
+      if (camps.status === 'fulfilled') setCampaigns((camps.value.content ?? []).filter((c) => c.status === 'active'));
+      if (sets.status === 'fulfilled') setSettings(sets.value);
       setLoading(false);
-    }
-  }, [currentMonth, currentYear]);
+    });
+    return () => { alive = false; };
+  }, [reloadKey]);
 
-  useEffect(() => {
-    fetchPrayerTimes();
-  }, [fetchPrayerTimes]);
+  // Only read once loaded (the page renders a skeleton before that), so the server render never needs storage.
+  void flagsVersion;
+  const setupDismissed = !loading && readFlag(`${DISMISS_KEY}:${masjid?.id}`);
+  const sharedQr = !loading && readFlag(`mg-shared-qr:${masjid?.id}`);
 
-  // Handle Date Navigation
-  const handlePrevDay = () => {
-    const newDate = new Date(selectedDate);
-    newDate.setDate(selectedDate.getDate() - 1);
-    setSelectedDate(newDate);
+  const { current, next } = useMemo(() => currentAndNext(today?.prayers, now), [today, now]);
+  const firstName = user?.fullName?.split(' ')[0];
+  const masjidName = settings?.name ?? masjid?.name ?? 'your masjid';
+  const dateLine = [
+    now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+    today?.hijriDay ?? today?.hijriDate, // hijriDate is only the day number; hijriDay is the full date
+  ].filter(Boolean).join(' · ');
 
-    // Sync fetch if month changes
-    if (newDate.getMonth() !== currentMonth || newDate.getFullYear() !== currentYear) {
-      setCurrentMonth(newDate.getMonth());
-      setCurrentYear(newDate.getFullYear());
-    }
+  const steps: SetupStep[] = (() => {
+    const detailsDone = !!(settings?.address?.line1 && (settings?.contact?.phone || settings?.contact?.email));
+    const timetableDone = !!today;
+    const stripeDone = !!settings?.stripe?.connected;
+    const list: SetupStep[] = [
+      { key: 'details', title: 'Add your masjid details', todo: 'Name, address, contact details and services.', done: detailsDone, href: '/settings', action: 'Add details' },
+      { key: 'timetable', title: 'Upload your prayer timetable', todo: 'Upload a file or type the times, and they show in the app straight away.', doneText: 'Today’s times are ready in the app.', done: timetableDone, href: '/prayer-management', action: 'Upload timetable', doneAction: 'View' },
+      { key: 'donations', title: 'Connect donations', todo: 'Add your Stripe keys so people can give in the app. Funds go straight to your bank.', done: stripeDone, href: '/settings', action: 'Add Stripe keys' },
+      { key: 'app', title: 'Set up your own app', todo: 'Connect your Apple and Google developer accounts — we do the rest.', done: false, href: '/settings', action: 'Start set-up' },
+      {
+        key: 'share', title: 'Share your website', todo: 'Get a QR code and link for your notice board and WhatsApp groups.', done: sharedQr, href: '/settings', action: 'Get QR code', doneAction: 'View',
+        onAction: () => { writeFlag(`mg-shared-qr:${masjid?.id}`); setFlagsVersion((v) => v + 1); },
+      },
+    ];
+    const firstTodo = list.find((s) => !s.done);
+    if (firstTodo) firstTodo.primary = true;
+    return list;
+  })();
+
+  // First run until the masjid's details, timetable and donations are in.
+  const coreDone = steps.slice(0, 3).every((s) => s.done);
+  const showFirstRun = !loading && settings !== null && !coreDone && !setupDismissed;
+
+  const dismissSetup = () => {
+    writeFlag(`${DISMISS_KEY}:${masjid?.id}`);
+    setFlagsVersion((v) => v + 1);
   };
 
-  const handleNextDay = () => {
-    const newDate = new Date(selectedDate);
-    newDate.setDate(selectedDate.getDate() + 1);
-    setSelectedDate(newDate);
+  const modals = (
+    <>
+      {modal === 'event' && (
+        <EventFormModal isOpen onClose={() => setModal(null)} onSaved={() => { setModal(null); load(); }} />
+      )}
+      {modal === 'announcement' && (
+        <AnnouncementFormModal
+          devices={summary?.announcementReach.devices ?? null}
+          onClose={() => setModal(null)}
+          onSaved={() => { setModal(null); load(); }}
+        />
+      )}
+      {modal === 'campaign' && (
+        <CampaignFormModal
+          others={campaigns.filter((c) => c.status === 'active').slice(0, 2)}
+          onClose={() => setModal(null)}
+          onSaved={() => { setModal(null); load(); }}
+        />
+      )}
+      {modal === 'prayer' && (
+        <UpdateTimesModal isOpen onClose={() => setModal(null)} onSaved={() => { setModal(null); load(); }} />
+      )}
+    </>
+  );
 
-    // Sync fetch if month changes
-    if (newDate.getMonth() !== currentMonth || newDate.getFullYear() !== currentYear) {
-      setCurrentMonth(newDate.getMonth());
-      setCurrentYear(newDate.getFullYear());
-    }
-  };
+  if (showFirstRun) {
+    return (
+      <div className="flex flex-col gap-[24px]">
+        <PageHeader
+          eyebrow="Home"
+          title="Welcome to Masjid Guide"
+          subtitle={`Let’s get ${masjidName} ready for your community. Most masjids finish in about 10 minutes.`}
+          actions={<WebButton variant="secondary" onClick={dismissSetup}>Skip to Home</WebButton>}
+        />
+        <div className="flex flex-wrap lg:flex-nowrap items-start gap-[16px]">
+          <SetupChecklist steps={steps} />
+          <aside className="w-full lg:w-[380px] shrink-0 flex flex-col gap-[8px] p-[24px] rounded-[20px] border border-[var(--color-border-default)] bg-[var(--color-bg-surface)]">
+            <h2 className="font-urbanist font-semibold text-[16px] leading-[24px] text-[var(--color-text-primary)]">Need a hand?</h2>
+            <p className="font-inter text-[14px] leading-[20px] text-[var(--color-text-secondary)]">
+              Our volunteer team can set things up with you over a short call — free of charge.
+            </p>
+            <WebLinkButton href="https://masjidguide.com" external variant="secondary" size="sm" className="self-start">
+              Book a setup call
+            </WebLinkButton>
+          </aside>
+        </div>
+        {modals}
+      </div>
+    );
+  }
 
-  const handleJumpToToday = () => {
-    const now = new Date();
-    setSelectedDate(now);
-    if (now.getMonth() !== currentMonth || now.getFullYear() !== currentYear) {
-      setCurrentMonth(now.getMonth());
-      setCurrentYear(now.getFullYear());
-    }
-  };
-
-  // Get data for selected date
-  const selectedDateKey = formatDateKey(selectedDate);
-  const daysPrayerData = prayerData.find(p => p.date === selectedDateKey);
-
-  /* ── determine active prayer ── */
-  const getActivePrayer = (): keyof PrayersData | null => {
-    if (!daysPrayerData) return null;
-    const now = new Date();
-    // Only highlight if selected date is today
-    const isToday = selectedDate.toDateString() === now.toDateString();
-    if (!isToday) return null;
-
-    const currentMin = now.getHours() * 60 + now.getMinutes();
-    const order: (keyof PrayersData)[] = ['fajr', 'sunrise', 'zuhr', 'asr', 'maghrib', 'isha'];
-    let active: keyof PrayersData | null = null;
-    for (const p of order) {
-      const t = daysPrayerData.prayers[p]?.jamah || daysPrayerData.prayers[p]?.athan;
-      if (t) {
-        const [h, m] = t.split(':').map(Number);
-        if (currentMin >= h * 60 + m) active = p;
-      }
-    }
-    return active;
-  };
-  const activePrayer = getActivePrayer();
-
-  // Format data for PrayerTimeCard
-  const displayPrayerTimes: PrayerTime[] = PRAYER_NAMES.map(name => {
-    const p = daysPrayerData?.prayers[name];
-    const time = p?.jamah || p?.athan || '—';
-    const athanTime = p?.athan ? formatTime12h(p.athan) : '—';
-
-    // Determine active status
-    const isActive = activePrayer === name;
-
-    return {
-      name: PRAYER_LABELS[name],
-      time: formatTime12h(time),
-      athanTime: name === 'sunrise' ? '' : athanTime, // Sunrise doesn't have athan label usually in UI
-      isActive: isActive
-    };
-  });
+  const d = summary?.donations;
+  const monthName = now.toLocaleDateString('en-GB', { month: 'long' });
+  const lastMonthName = new Date(now.getFullYear(), now.getMonth() - 1, 1).toLocaleDateString('en-GB', { month: 'long' });
+  const donationDelta = d && d.lastMonth > 0 ? Math.round(((d.thisMonth - d.lastMonth) / d.lastMonth) * 100) : null;
+  const reach = summary?.announcementReach;
+  const reachDelta = reach?.last30Days != null && reach.previous30Days != null
+    ? Math.round((reach.last30Days - reach.previous30Days) * 100) : null;
+  const last30 = d ? d.last30Days.reduce((s, x) => s + x.total, 0) : 0;
+  const nextPrayer = next ? today?.prayers[next] : undefined;
+  const totalRaised = campaigns.reduce((s, c) => s + (c.raisedAmount ?? 0), 0);
 
   return (
     <div className="flex flex-col gap-[24px]">
-      {/* ── Date Section ── */}
-      <div className="flex flex-col gap-[16px] items-center bg-[rgba(7,119,52,0.05)] p-[24px] rounded-[16px] w-full">
-        <DateHeader
-          gregorianDate={selectedDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
-          islamicDate={daysPrayerData?.hijriDay || daysPrayerData?.hijriDate || '—'}
-          isToday={selectedDate.toDateString() === new Date().toDateString()}
-          onPrevDay={handlePrevDay}
-          onNextDay={handleNextDay}
-          onJumpToToday={handleJumpToToday}
-        />
+      <PageHeader
+        eyebrow="Home"
+        title={firstName ? `Assalamu alaikum, ${firstName}` : 'Assalamu alaikum'}
+        subtitle={`${dateLine} · Here’s what’s happening at ${masjidName} today.`}
+      />
+      <SlowLoadingNote loading={loading} />
 
-        {/* ─── Prayer Time Cards ─── */}
-        <div className="flex gap-[30px] items-stretch w-full overflow-x-auto scrollbar-hide">
-          {loading ? (
-            /* SKELETON LOADING STATE */
-            Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="flex flex-1 flex-col items-center justify-center gap-[6px] p-[24px] rounded-[12px] bg-white min-w-[160px] h-[127px]">
-                <Skeleton className="h-5 w-16" />
-                <div className="flex items-end gap-[2px]">
-                  <Skeleton className="h-8 w-14" />
-                  <Skeleton className="h-5 w-8" />
-                </div>
-                <Skeleton className="h-4 w-24" />
-              </div>
-            ))
-          ) : daysPrayerData ? (
-            displayPrayerTimes.map((prayer) => {
-              // On Fridays, replace Zuhr with the JummahCard
-              const isFriday = selectedDate.getDay() === 5;
-              const hasJumuah = isFriday && daysPrayerData.jumuahTimes && daysPrayerData.jumuahTimes.length > 0;
-              if (prayer.name === 'Zuhr' && hasJumuah) {
-                return (
-                  <JummahCard
-                    key="jummah"
-                    jumuahTimes={daysPrayerData.jumuahTimes as JumuahTimeEntry[]}
-                    athanTime={daysPrayerData.prayers.zuhr?.athan}
-                  />
-                );
-              }
-              return <PrayerTimeCard key={prayer.name} prayer={prayer} />;
-            })
+      <Card
+        title="Today’s prayer times"
+        subtitle={nextPrayer && next
+          ? `Next: ${PRAYERS.find((p) => p.key === next)?.label} — Adhan ${nextPrayer.athan}${nextPrayer.jamah ? ` · Jama’ah ${nextPrayer.jamah}` : ''}`
+          : today ? 'All of today’s prayers have started.' : undefined}
+        action={<WebLinkButton href="/prayer-management" variant="ghost" size="sm">Edit times</WebLinkButton>}
+      >
+        {loading ? (
+          <Skeleton className="h-[140px] w-full rounded-[16px]" />
+        ) : today ? (
+          <div className="flex flex-wrap gap-[12px]">
+            {PRAYERS.map(({ key, label }) => {
+              const p = today.prayers[key];
+              return (
+                <PrayerDayCard
+                  key={key}
+                  prayer={key}
+                  label={label}
+                  main={key === 'sunrise' ? '—' : p?.jamah || p?.athan || '—'}
+                  begins={p?.athan ?? '—'}
+                  state={key === current ? 'current' : key === next ? 'next' : 'normal'}
+                />
+              );
+            })}
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-[12px] p-[16px] rounded-[16px] bg-[var(--color-bg-canvas)]">
+            <p className="flex-1 font-inter text-[14px] leading-[20px] text-[var(--color-text-secondary)]">
+              There are no prayer times for today yet. Add them and they show in the app straight away.
+            </p>
+            <WebButton size="sm" onClick={() => setModal('prayer')}>Add today’s times</WebButton>
+          </div>
+        )}
+      </Card>
+
+      <div className="flex flex-wrap gap-[16px]">
+        <StatCard
+          icon="/icons/home/wallet.svg"
+          label={`Donations · ${monthName}`}
+          value={d ? money(d.thisMonth) : '—'}
+          delta={donationDelta !== null ? `${donationDelta >= 0 ? '+' : ''}${donationDelta}%` : undefined}
+          note={donationDelta !== null ? `vs ${lastMonthName}` : d ? `${d.giftsLast30Days} gifts in 30 days` : undefined}
+        />
+        <StatCard
+          icon="/icons/home/calendar-line.svg"
+          label="Upcoming events"
+          value={summary ? String(summary.events.upcoming) : '—'}
+          delta={summary ? String(summary.events.nextSevenDays) : undefined}
+          note={summary ? 'in the next 7 days' : undefined}
+        />
+        <StatCard
+          icon="/icons/nav/announcements.svg"
+          label="Announcement reach"
+          value={reach?.last30Days != null ? `${Math.round(reach.last30Days * 100)}%` : '—'}
+          delta={reachDelta !== null ? `${reachDelta >= 0 ? '+' : ''}${reachDelta} pts` : undefined}
+          note={reach?.last30Days != null ? 'opened within 24 h' : reach && reach.devices === 0 ? 'No phones have the app yet' : 'No announcements in 30 days'}
+        />
+      </div>
+
+      <div className="flex flex-wrap gap-[16px]">
+        <QuickAction icon="/icons/nav/salah.svg" title="Update prayer times" hint="Daily, Jumu’ah or CSV" onClick={() => setModal('prayer')} />
+        <QuickAction icon="/icons/nav/announcements.svg" title="Post an announcement" hint="Sends a push instantly" onClick={() => setModal('announcement')} />
+        <QuickAction icon="/icons/home/calendar-line.svg" title="Create an event" hint="Reminds people 12 h before" onClick={() => setModal('event')} />
+        <QuickAction icon="/icons/nav/charity.svg" title="Start a donation campaign" hint="Raise money in the app" onClick={() => setModal('campaign')} />
+      </div>
+
+      <div className="flex flex-wrap xl:flex-nowrap items-start gap-[16px]">
+        <Card
+          className="flex-1 w-full"
+          title="Donations, last 30 days"
+          subtitle={d ? `${money(last30)} from ${d.giftsLast30Days} ${d.giftsLast30Days === 1 ? 'gift' : 'gifts'}${d.coveredFeeShare != null ? ` · ${Math.round(d.coveredFeeShare * 100)}% covered the processing fee` : ''}` : undefined}
+          action={<WebLinkButton href="/campaigns" variant="ghost" size="sm">Export</WebLinkButton>}
+        >
+          {d ? <DonationsChart days={d.last30Days} formatMoney={money} /> : <Skeleton className="h-[230px] w-full rounded-[12px]" />}
+        </Card>
+
+        <Card
+          className="w-full xl:w-[420px] xl:shrink-0"
+          gap="sm"
+          title="Coming up"
+          action={<WebLinkButton href="/events" variant="ghost" size="sm">All events</WebLinkButton>}
+        >
+          {events.length === 0 ? (
+            <p className="font-inter text-[14px] leading-[20px] text-[var(--color-text-secondary)] py-[8px]">
+              {loading ? 'Loading…' : 'Nothing planned yet. Events you add show here and in the app.'}
+            </p>
           ) : (
-            <div className="flex flex-col items-center justify-center gap-[12px] py-[32px] w-full">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#077734" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.5">
-                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-              </svg>
-              <p className="font-inter font-medium text-[14px] text-[#666d80] text-center">
-                {prayerFetchError ? 'Failed to load prayer times. Please refresh.' : 'No prayer times set for this date.'}
-              </p>
-              {!prayerFetchError && (
-                <Link
-                  href="/prayer-management"
-                  className="flex items-center gap-[8px] h-[36px] px-[16px] bg-[var(--brand)] text-white text-[13px] font-medium font-inter rounded-[8px] hover:bg-[#046c4e] transition-colors"
-                >
-                  Add Prayer Times
-                </Link>
-              )}
-            </div>
+            events.map((e) => {
+              const start = new Date(e.isoDate ?? e.date);
+              const end = e.endDate ? new Date(e.endDate) : null;
+              const isToday = isoDay(start) === isoDay(now);
+              const time = (x: Date) => x.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+              return (
+                <ComingUpItem
+                  key={e.id}
+                  day={String(start.getDate())}
+                  month={start.toLocaleDateString('en-GB', { month: 'short' })}
+                  title={e.title}
+                  when={`${isToday ? 'Today' : start.toLocaleDateString('en-GB', { weekday: 'short' })} · ${time(start)}${end ? ` – ${time(end)}` : ''}`}
+                  ongoing={start <= now && (!end || end >= now)}
+                  onClick={() => router.push('/events')}
+                />
+              );
+            })
           )}
-        </div>
+        </Card>
       </div>
 
-      {/* Quick Actions */}
-      <div className="flex gap-[18px]">
-        <QuickActionButton label="Add Event" onClick={() => setIsAddEventOpen(true)} />
-        <QuickActionButton
-          label="Add Announcement"
-          onClick={() => setIsAddAnnouncementOpen(true)}
-        />
-        <QuickActionButton label="Create Campaign" onClick={() => setIsAddCampaignOpen(true)} />
-        <QuickActionButton
-          label="Update Prayer Timings"
-          onClick={() => setIsUpdatePrayerOpen(true)}
-        />
-      </div>
-
-      {/* Upcoming Events Section */}
-      <section>
-        <h2 className="font-inter font-semibold text-[20px] text-[var(--grey-800)] mb-[16px]">
-          Upcoming Events
-        </h2>
-        {eventsLoading ? (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-[24px]">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="rounded-[16px] bg-white border border-[#e2e8f0] p-[16px] h-[160px]">
-                <Skeleton className="h-5 w-2/3 mb-3" />
-                <Skeleton className="h-4 w-full mb-2" />
-                <Skeleton className="h-4 w-4/5" />
-              </div>
-            ))}
-          </div>
-        ) : upcomingEvents.length > 0 ? (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-[24px]">
-            {upcomingEvents.map((event) => (
-              <EventCard key={event.id} event={event} />
-            ))}
+      <Card
+        title="Donation campaigns"
+        subtitle={campaigns.length ? `${campaigns.length} live in the app · ${money(totalRaised)} raised in total` : undefined}
+        action={<WebLinkButton href="/campaigns" variant="ghost" size="sm">Manage</WebLinkButton>}
+      >
+        {campaigns.length === 0 ? (
+          <div className="flex flex-wrap items-center gap-[12px] p-[16px] rounded-[16px] bg-[var(--color-bg-canvas)]">
+            <p className="flex-1 font-inter text-[14px] leading-[20px] text-[var(--color-text-secondary)]">
+              {loading ? 'Loading…' : 'No campaigns are live. Start one and people can give in the app.'}
+            </p>
+            {!loading && <WebButton size="sm" variant="secondary" onClick={() => setModal('campaign')}>Start a campaign</WebButton>}
           </div>
         ) : (
-          <div className="flex flex-col items-center gap-[16px] bg-[#fafbfb] border border-dashed border-[#e2e8f0] rounded-[24px] p-[24px] w-full">
-            <div className="flex items-center justify-center size-[48px] rounded-full bg-white border border-[#e2e8f0]">
-              <CalendarDays className="size-[24px] text-[var(--brand-brand,#077734)]" />
-            </div>
-            <div className="flex flex-col items-center gap-[8px]">
-              <p className="font-bold text-[20px] text-[var(--grey-800,#36394a)]">No Upcoming Events</p>
-              <p className="font-medium text-[16px] text-[var(--grey-100,#666d80)] text-center max-w-[374px]">
-                There are no events scheduled yet. Start by creating your first community event.
-              </p>
-            </div>
-            <button
-              onClick={() => setIsAddEventOpen(true)}
-              className="flex items-center justify-center h-[44px] px-[24px] bg-[var(--brand-brand,#077734)] text-white font-medium text-[16px] rounded-[12px]"
-            >
-              Create Event
-            </button>
+          <div className="flex flex-wrap gap-[16px]">
+            {campaigns.slice(0, 3).map((c) => {
+              const pct = c.goalAmount > 0 ? Math.min(100, Math.round((c.raisedAmount / c.goalAmount) * 100)) : 0;
+              const end = c.endDate ? new Date(c.endDate) : null;
+              const daysLeft = end ? Math.ceil((end.getTime() - now.getTime()) / 86_400_000) : null;
+              return (
+                <CampaignTile
+                  key={c.id}
+                  href={`/campaigns/${c.id}`}
+                  category={c.category}
+                  title={c.title}
+                  raised={money(c.raisedAmount)}
+                  goal={money(c.goalAmount)}
+                  pct={pct}
+                  raisedValue={c.raisedAmount}
+                  goalValue={c.goalAmount}
+                  footnote={daysLeft === null ? 'No end date' : daysLeft > 0 ? `${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left` : 'Ends today'}
+                />
+              );
+            })}
           </div>
         )}
-      </section>
+      </Card>
 
-      {/* Active Campaigns Section */}
-      <section>
-        <h2 className="font-inter font-semibold text-[20px] text-[var(--grey-800)] mb-[16px]">
-          Active Campaigns
-        </h2>
-        {campaignsLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[24px]">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="rounded-[16px] bg-white border border-[#e2e8f0] p-[24px] h-[160px]">
-                <Skeleton className="h-5 w-2/3 mb-3" />
-                <Skeleton className="h-4 w-full mb-2" />
-                <Skeleton className="h-3 w-full mt-4" />
-              </div>
-            ))}
-          </div>
-        ) : activeCampaigns.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[24px]">
-            {activeCampaigns.map((campaign) => (
-              <CampaignCard key={campaign.id} campaign={campaign} />
-            ))}
-          </div>
-        ) : (
-          <div className="flex flex-col items-center gap-[16px] bg-[#fafbfb] border border-dashed border-[#e2e8f0] rounded-[24px] p-[24px] w-full">
-            <div className="flex items-center justify-center size-[48px] rounded-full bg-white border border-[#e2e8f0]">
-              <Megaphone className="size-[24px] text-[var(--brand-brand,#077734)]" />
-            </div>
-            <div className="flex flex-col items-center gap-[8px]">
-              <p className="font-bold text-[20px] text-[var(--grey-800,#36394a)]">No Active Campaigns</p>
-              <p className="font-medium text-[16px] text-[var(--grey-100,#666d80)] text-center max-w-[374px]">
-                There are no active campaigns at the moment. Start by creating a new fundraising campaign.
-              </p>
-            </div>
-            <button
-              onClick={() => setIsAddCampaignOpen(true)}
-              className="flex items-center justify-center h-[44px] px-[24px] bg-[var(--brand-brand,#077734)] text-white font-medium text-[16px] rounded-[12px]"
-            >
-              Create Campaign
-            </button>
-          </div>
-        )}
-      </section>
-
-      {/* Quick Action Modals */}
-      <AddEventModal
-        isOpen={isAddEventOpen}
-        onClose={() => { setIsAddEventOpen(false); router.push('/events'); }}
-      />
-
-      <AddAnnouncementModal
-        isOpen={isAddAnnouncementOpen}
-        onClose={() => { setIsAddAnnouncementOpen(false); router.push('/events'); }}
-      />
-
-      <AddCampaignModal
-        isOpen={isAddCampaignOpen}
-        onClose={() => { setIsAddCampaignOpen(false); router.push('/campaigns'); }}
-      />
-
-      {isUpdatePrayerOpen && (
-        <UpdatePrayerTimeModal
-          prayerTime={null}
-          onClose={() => { setIsUpdatePrayerOpen(false); router.push('/prayer-management'); }}
-          onSuccess={() => { setIsUpdatePrayerOpen(false); router.push('/prayer-management'); }}
-        />
-      )}
+      {modals}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 /* Google Fonts - must be first */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Urbanist:wght@400..800&display=swap');
 
 @import "tailwindcss";
 
@@ -37,6 +37,42 @@
 
   /* Shadows */
   --shadow-card: 0 4px 21px rgba(0, 0, 0, 0.1);
+
+  /* 2.0 design tokens (Figma: Masjid Guide 2.0) */
+  --color-text-primary: #1a1b25;
+  --color-text-secondary: #666d80;
+  --color-text-tertiary: #818898;
+  --color-text-brand: #077734;
+  --color-text-on-brand: #ffffff;
+  --color-icon-secondary: #818898;
+  --color-bg-surface: #ffffff;
+  --color-bg-brand: #077734;
+  --color-bg-brand-subtle: #eef8f1;
+  --color-bg-hover: #f6f8fa;
+  --color-border-default: #eceff3;
+  --color-border-strong: #dfe1e7;
+  --color-status-unread: #ef4444;
+  --color-text-danger: #d21f22;
+  --color-text-disabled: #a4abb8;
+  --color-bg-canvas: #f6f7f9;
+  --color-bg-disabled: #eceff3;
+  --color-border-brand: #077734;
+  --color-border-danger: #ec2d30;
+  --color-text-on-brand-muted: rgba(255, 255, 255, 0.72);
+  --color-bg-on-brand-subtle: rgba(255, 255, 255, 0.12);
+  --color-border-on-brand: rgba(255, 255, 255, 0.2);
+  --color-bg-brand-muted: #d5eedd;
+  --color-chart-1: #077734;
+  --color-chart-4: #abdcbb;
+  --color-chart-grid: #eceff3;
+  --color-bg-surface-subtle: #f0f2f5;
+  --color-bg-gold-subtle: #fdf8ec;
+  --color-text-gold: #8f6806;
+  --color-bg-warning-subtle: #fff7ed;
+  --color-text-warning: #b45309;
+  --color-bg-danger-subtle: #fef1f1;
+  --color-bg-info-subtle: #eff5ff;
+  --color-text-info: #1d4ed8;
 }
 
 @theme inline {
@@ -60,6 +96,7 @@
   --color-table-white: var(--table-white);
 
   --font-inter: 'Inter', sans-serif;
+  --font-urbanist: 'Urbanist', sans-serif;
 
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -90,6 +127,19 @@ body {
 /* Utility classes for fonts */
 .font-inter {
   font-family: 'Inter', sans-serif;
+}
+
+.font-urbanist {
+  font-family: 'Urbanist', sans-serif;
+}
+
+/* Recolourable icon: the SVG file is the mask, currentColor paints it */
+.mask-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
 }
 
 /* Scrollbar Hide Utility */

@@ -2,59 +2,65 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
-import {
-  DashboardIcon,
-  PrayerIcon,
-  MegaphoneIcon,
-  CampaignIcon,
-  SettingsIcon,
-  BellIcon,
-  ChevronDownIcon,
-} from '@/components/ui/Icons';
+import MaskIcon from '@/components/ui/MaskIcon';
 import { useAuth } from '@/contexts/AuthContext';
-import ProfileModal from './ProfileModal';
-import NotificationDrawer from './NotificationDrawer';
-import type { Notification } from '@/lib/api/notifications';
+import NotificationsPanel from '@/components/notifications/NotificationsPanel';
+import HelpPanel from '@/components/help/HelpPanel';
 
-interface NavItemProps {
+/** The six places of Admin 2.0, in the order of the design's top nav. */
+export type NavKey = 'home' | 'prayer' | 'events' | 'announcements' | 'donations' | 'masjid';
+
+interface NavEntry {
+  key: NavKey;
   label: string;
   href: string;
-  icon: React.ReactNode;
-  isActive?: boolean;
+  icon: string;
 }
 
-const NavItem = ({ label, href, icon, isActive = false }: NavItemProps) => (
+const NAV: NavEntry[] = [
+  { key: 'home', label: 'Home', href: '/dashboard', icon: '/icons/nav/home.svg' },
+  { key: 'prayer', label: 'Prayer Times', href: '/prayer-management', icon: '/icons/nav/salah.svg' },
+  { key: 'events', label: 'Events', href: '/events', icon: '/icons/nav/calendar.svg' },
+  { key: 'announcements', label: 'Announcements', href: '/announcements', icon: '/icons/nav/announcements.svg' },
+  { key: 'donations', label: 'Donations', href: '/campaigns', icon: '/icons/nav/charity.svg' },
+  { key: 'masjid', label: 'My Masjid', href: '/settings', icon: '/icons/nav/my-masjid.svg' },
+];
+
+const NavItem = ({ entry, isActive }: { entry: NavEntry; isActive: boolean }) => (
   <Link
-    href={href}
-    className={`flex items-center gap-2 px-[16px] py-[12px] rounded-[12px] transition-colors shrink-0
+    href={entry.href}
+    aria-current={isActive ? 'page' : undefined}
+    className={`flex items-center gap-[8px] px-[14px] py-[10px] rounded-[12px] shrink-0 transition-colors
       ${isActive
-        ? 'bg-[var(--brand-10)] text-[var(--brand)]'
-        : 'text-[var(--grey-800)] hover:bg-[var(--neutral-100)]'
+        ? 'bg-[var(--color-bg-brand-subtle)] text-[var(--color-text-brand)]'
+        : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-hover)]'
       }`}
   >
-    <span className={isActive ? 'text-[var(--brand)]' : 'text-[var(--grey-800)]'}>{icon}</span>
-    <span className={`font-inter text-[14px] leading-normal whitespace-nowrap ${isActive ? 'font-medium' : 'font-normal'}`}>
-      {label}
-    </span>
+    <MaskIcon
+      src={entry.icon}
+      size={20}
+      className={isActive ? 'text-[var(--color-text-brand)]' : 'text-[var(--color-icon-secondary)]'}
+    />
+    <span className="font-inter font-medium text-[14px] leading-[20px] whitespace-nowrap">{entry.label}</span>
   </Link>
 );
 
 interface HeaderProps {
-  activeNav?: string;
+  /** null when the page isn't in the main nav (e.g. My account). */
+  activeNav?: NavKey | null;
 }
 
-export default function Header({ activeNav = 'dashboard' }: HeaderProps) {
-  const { user, logout } = useAuth();
+export default function Header({ activeNav = 'home' }: HeaderProps) {
+  const { user, masjid, logout } = useAuth();
   const [showUserMenu, setShowUserMenu] = useState(false);
-  const [showProfileModal, setShowProfileModal] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
+  const closeHelp = useCallback(() => setShowHelp(false), []);
   const [unreadCount, setUnreadCount] = useState<number | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const handleNotificationsLoaded = useCallback((notifications: Notification[]) => {
-    setUnreadCount(notifications.filter((n) => !n.is_read).length);
-  }, []);
+  const closeNotifications = useCallback(() => setShowNotifications(false), []);
+  const handleUnread = useCallback((count: number) => setUnreadCount(count), []);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -66,114 +72,118 @@ export default function Header({ activeNav = 'dashboard' }: HeaderProps) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const navItems: NavItemProps[] = [
-    { label: 'Dashboard', href: '/dashboard', icon: <DashboardIcon size={20} />, isActive: activeNav === 'dashboard' },
-    { label: 'Prayer Management', href: '/prayer-management', icon: <PrayerIcon size={20} />, isActive: activeNav === 'prayer' },
-    { label: 'Event & Announcements', href: '/events', icon: <MegaphoneIcon size={20} />, isActive: activeNav === 'events' },
-    { label: 'Campaign', href: '/campaigns', icon: <CampaignIcon size={20} />, isActive: activeNav === 'campaigns' },
-    { label: 'App Settings', href: '/settings', icon: <SettingsIcon size={20} />, isActive: activeNav === 'settings' },
-  ];
-
   const initials = user?.fullName
     ?.split(' ')
     .map((n) => n[0])
     .join('')
     .toUpperCase()
     .slice(0, 2) || '?';
+  const firstName = user?.fullName?.split(' ')[0] ?? '';
 
   return (
     <>
-      <header className="w-full bg-white border-b border-[var(--border-01)] sticky top-0 z-40">
-        <div className="max-w-[1440px] mx-auto px-[60px] py-[16px] flex items-center justify-between">
-          <Link href="/dashboard" className="relative w-[52px] h-[52px] shrink-0">
-            <Image src="/images/nwk-logo.png" alt="NWK Muslim Association" fill className="object-contain" />
+      <header className="w-full h-[72px] bg-[var(--color-bg-surface)] border-b border-[var(--color-border-default)] sticky top-0 z-40">
+        <div className="h-full px-[32px] flex items-center gap-[12px]">
+          {/* The masjid this session manages: its own logo tile, not the platform's */}
+          <Link href="/dashboard" className="flex items-center gap-[10px] shrink-0 min-w-0 max-w-[260px]">
+            <span className="size-[40px] shrink-0 rounded-[12.5px] bg-[var(--color-bg-brand)] flex items-center justify-center">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/icons/nav/mosque.svg" alt="" width={23} height={23} />
+            </span>
+            <span className="flex flex-col min-w-0">
+              <span className="font-urbanist font-semibold text-[16px] leading-[24px] text-[var(--color-text-primary)] truncate">
+                {masjid?.name ?? 'Masjid Guide'}
+              </span>
+              <span className="font-inter text-[12px] leading-[16px] text-[var(--color-text-tertiary)]">Admin</span>
+            </span>
           </Link>
 
-          <nav className="flex items-center gap-[28px] overflow-x-auto scrollbar-hide flex-1 lg:flex-none justify-center">
-            {navItems.map((item) => (
-              <NavItem key={item.href} {...item} />
+          <div className="flex-1 min-w-[8px]" />
+
+          <nav aria-label="Main" className="flex items-center overflow-x-auto scrollbar-hide min-w-0">
+            {NAV.map((entry) => (
+              <NavItem key={entry.key} entry={entry} isActive={entry.key === activeNav} />
             ))}
           </nav>
 
-          <div className="flex items-center gap-[24px]">
+          <div className="flex-1 min-w-[8px]" />
+
+          <button
+            type="button"
+            onClick={() => setShowHelp(true)}
+            className="h-[32px] px-[12px] flex items-center justify-center gap-[8px] shrink-0 rounded-[8px] border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)] transition-colors"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icons/nav/info-circle.svg" alt="" width={16} height={16} />
+            <span className="font-inter font-medium text-[13px] leading-[18px]">Help</span>
+          </button>
+
+          <button
+            onClick={() => setShowNotifications(true)}
+            className="relative size-[44px] shrink-0 rounded-full flex items-center justify-center hover:bg-[var(--color-bg-hover)] transition-colors"
+            aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icons/nav/notification.svg" alt="" width={24} height={24} />
+            {unreadCount !== null && unreadCount > 0 && (
+              <span className="absolute left-[25px] top-[10px] size-[8px] rounded-full bg-[var(--color-status-unread)] border border-white" />
+            )}
+          </button>
+
+          <div className="relative shrink-0" ref={dropdownRef}>
             <button
-              onClick={() => setShowNotifications(true)}
-              className="relative p-0 hover:opacity-80 transition-opacity"
-              aria-label="Open notifications"
+              onClick={() => setShowUserMenu(!showUserMenu)}
+              aria-haspopup="menu"
+              aria-expanded={showUserMenu}
+              className="flex items-center gap-[8px] pl-[4px] pr-[10px] py-[4px] rounded-full border border-[var(--color-border-default)] hover:bg-[var(--color-bg-hover)] transition-colors"
             >
-              <BellIcon size={20} className="text-[var(--grey-800)]" />
-              {(unreadCount === null || unreadCount > 0) && (
-                <span className="absolute -top-0.5 -right-0.5 flex items-center justify-center bg-[#ff8156] border-[1.5px] border-[var(--table-white)] rounded-full text-white font-inter font-semibold leading-none"
-                  style={
-                    unreadCount !== null && unreadCount > 0
-                      ? { fontSize: 9, minWidth: 16, height: 16, padding: '0 3px' }
-                      : { width: 9, height: 9 }
-                  }
-                >
-                  {unreadCount !== null && unreadCount > 0
-                    ? unreadCount > 9 ? '9+' : unreadCount
-                    : null}
+              <span className="size-[32px] rounded-full bg-[var(--color-bg-brand)] flex items-center justify-center">
+                <span className="font-urbanist font-semibold text-[12px] leading-[16px] text-[var(--color-text-on-brand)]">{initials}</span>
+              </span>
+              {firstName && (
+                <span className="font-inter font-medium text-[14px] leading-[20px] text-[var(--color-text-primary)] max-w-[120px] truncate">
+                  {firstName}
                 </span>
               )}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/icons/nav/chevron-down.svg" alt="" width={16} height={16} />
             </button>
 
-            <div className="relative" ref={dropdownRef}>
-              <button
-                onClick={() => setShowUserMenu(!showUserMenu)}
-                className="flex items-center gap-[12px] hover:opacity-80 transition-opacity"
-              >
-                <div className="w-[40px] h-[40px] rounded-full bg-[var(--brand)] flex items-center justify-center">
-                  <span className="font-inter font-semibold text-[14px] text-white">{initials}</span>
-                </div>
-                <ChevronDownIcon size={20} className="text-[var(--grey-800)]" />
-              </button>
-
-              {showUserMenu && (
-                <div className="absolute right-0 top-full mt-2 w-[200px] bg-white rounded-[12px] shadow-[0_4px_21px_rgba(0,0,0,0.1)] py-2 z-50">
-                  {user && (
-                    <div className="px-4 py-2 border-b border-[var(--border-01)]">
-                      <p className="font-inter font-semibold text-[14px] text-[var(--grey-800)]">{user.fullName}</p>
-                      <p className="font-inter text-[12px] text-[var(--neutral-500)]">{user.email}</p>
-                    </div>
-                  )}
-                  <button
-                    className="w-full text-left px-4 py-2 font-inter text-[14px] text-[var(--grey-800)] hover:bg-[var(--neutral-100)]"
-                    onClick={() => { setShowUserMenu(false); setShowProfileModal(true); }}
-                  >
-                    My Profile
-                  </button>
-                  <Link
-                    href="/settings"
-                    className="block px-4 py-2 font-inter text-[14px] text-[var(--grey-800)] hover:bg-[var(--neutral-100)]"
-                    onClick={() => setShowUserMenu(false)}
-                  >
-                    Settings
-                  </Link>
-                  <hr className="my-1 border-[var(--border-01)]" />
-                  <button
-                    className="w-full text-left px-4 py-2 font-inter text-[14px] text-[#f64c4c] hover:bg-[var(--neutral-100)]"
-                    onClick={() => { setShowUserMenu(false); logout(); }}
-                  >
-                    Logout
-                  </button>
-                </div>
-              )}
-            </div>
+            {showUserMenu && (
+              <div role="menu" className="absolute right-0 top-full mt-2 w-[220px] bg-white rounded-[12px] border border-[var(--color-border-default)] shadow-[0_4px_21px_rgba(0,0,0,0.1)] py-2 z-50">
+                {user && (
+                  <div className="px-4 py-2 border-b border-[var(--color-border-default)]">
+                    <p className="font-inter font-semibold text-[14px] text-[var(--color-text-primary)] truncate">{user.fullName}</p>
+                    <p className="font-inter text-[12px] text-[var(--color-text-tertiary)] truncate">{user.email}</p>
+                  </div>
+                )}
+                <Link
+                  href="/account"
+                  role="menuitem"
+                  className="block w-full text-left px-4 py-2 font-inter text-[14px] text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)]"
+                  onClick={() => setShowUserMenu(false)}
+                >
+                  My account
+                </Link>
+                <button
+                  role="menuitem"
+                  className="w-full text-left px-4 py-2 font-inter text-[14px] text-[#f64c4c] hover:bg-[var(--color-bg-hover)]"
+                  onClick={() => { setShowUserMenu(false); logout(); }}
+                >
+                  Sign out
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </header>
 
-      <ProfileModal
-        isOpen={showProfileModal}
-        onClose={() => setShowProfileModal(false)}
-        onLogout={logout}
-        user={user}
-      />
+      <HelpPanel isOpen={showHelp} onClose={closeHelp} />
 
-      <NotificationDrawer
+      <NotificationsPanel
         isOpen={showNotifications}
-        onClose={() => setShowNotifications(false)}
-        onLoad={handleNotificationsLoaded}
+        onClose={closeNotifications}
+        onUnread={handleUnread}
       />
     </>
   );

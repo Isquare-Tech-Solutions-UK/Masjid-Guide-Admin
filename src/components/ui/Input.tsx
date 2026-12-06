@@ -1,6 +1,6 @@
 'use client';
 
-import { InputHTMLAttributes, forwardRef, useState } from 'react';
+import { InputHTMLAttributes, forwardRef, useId, useState } from 'react';
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -10,21 +10,24 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ label, error, icon, showPasswordToggle, type = 'text', className = '', ...props }, ref) => {
+  ({ label, error, icon, showPasswordToggle, type = 'text', className = '', id, ...props }, ref) => {
     const [showPassword, setShowPassword] = useState(false);
+    const generatedId = useId();
+    const inputId = id ?? generatedId;
 
     const inputType = showPasswordToggle ? (showPassword ? 'text' : 'password') : type;
 
     return (
       <div className="flex flex-col gap-2 w-full">
         {label && (
-          <label className="font-inter text-[14px] text-[var(--grey-800)] tracking-[0.14px]">
+          <label htmlFor={inputId} className="font-inter text-[14px] text-[var(--grey-800)] tracking-[0.14px]">
             {label}
           </label>
         )}
         <div className="relative">
           <input
             ref={ref}
+            id={inputId}
             type={inputType}
             className={`
               form-field h-[48px]

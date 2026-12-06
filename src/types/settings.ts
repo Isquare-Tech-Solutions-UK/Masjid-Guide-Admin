@@ -33,6 +33,9 @@ export interface MasjidServices {
     counseling: boolean;
     newMuslimSupport: boolean;
     funeralService: boolean;
+    hifzClasses?: boolean;
+    /** Services the masjid added itself. */
+    other?: string[];
 }
 
 export interface MasjidFacilities {
@@ -41,6 +44,10 @@ export interface MasjidFacilities {
     shoeRacks: boolean;
     wuduFacilities: boolean;
     washroom: boolean;
+    stepFreeAccess?: boolean;
+    library?: boolean;
+    /** Facilities the masjid added itself. */
+    other?: string[];
 }
 
 export interface MasjidPayment {
@@ -58,6 +65,21 @@ export interface StripeSettingsResponse {
     keyMode: 'test' | 'live' | null;
     webhookConfigured: boolean;
     keysUpdatedAt: string | null;     // ISO timestamp
+    /** Name of the admin who last saved or removed the keys. */
+    keysUpdatedBy?: string | null;
+    /** Last four characters of the saved secret key and signing secret, to show them masked. */
+    secretKeyLast4?: string | null;
+    webhookSecretLast4?: string | null;
+    /** The address to add in Stripe → Developers → Webhooks, and the events to send to it. */
+    webhookUrl?: string;
+    webhookEvents?: string[];
+}
+
+/** Masjid-wide donation options (Donations & bank). */
+export interface DonationOptions {
+    coverFee: boolean;
+    anonymous: boolean;
+    recentDonors: boolean;
 }
 
 // Backwards-compatible alias so existing imports keep working.
@@ -66,14 +88,17 @@ export type StripeStatus = StripeSettingsResponse;
 // Payload for PUT /admin/settings/stripe/keys
 export interface StripeKeysUpdateRequest {
     publishableKey: string;
-    secretKey: string;
+    /** Empty keeps the saved key. */
+    secretKey?: string;
     webhookSecret?: string;
 }
 
 export interface MasjidSettingsResponse {
     id: string;
     name: string;
+    organisation?: string | null;
     about: string | null;
+    logoUrl?: string | null;
     address: MasjidAddress;
     contact: MasjidContact;
     location: MasjidLocation;
@@ -88,6 +113,7 @@ export interface MasjidSettingsResponse {
 
 export interface UpdateMasjidSettingsRequest {
     name: string;
+    organisation?: string | null;
     about?: string | null;
     address?: MasjidAddress;
     contact?: MasjidContact;

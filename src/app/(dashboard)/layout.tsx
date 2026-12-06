@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Header, { type NavKey } from '@/components/layout/Header';
 import { useAuth } from '@/contexts/AuthContext';
 import SessionExpiredModal from '@/components/auth/SessionExpiredModal';
+import DemoBanner from '@/components/demo/DemoBanner';
 
 function getActiveNav(pathname: string, tab: string | null): NavKey | null {
   if (pathname.startsWith('/account')) return null;
@@ -52,6 +53,7 @@ export default function DashboardLayout({
 
   return (
     <div className="min-h-screen bg-[var(--main-bg)]">
+      <DemoBanner />
       <Suspense fallback={<Header activeNav={getActiveNav(pathname, null)} />}>
         <RoutedHeader pathname={pathname} />
       </Suspense>

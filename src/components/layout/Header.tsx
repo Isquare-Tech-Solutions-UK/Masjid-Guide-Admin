@@ -84,12 +84,10 @@ export default function Header({ activeNav = 'home' }: HeaderProps) {
     <>
       <header className="w-full h-[72px] bg-[var(--color-bg-surface)] border-b border-[var(--color-border-default)] sticky top-0 z-40">
         <div className="h-full px-[32px] flex items-center gap-[12px]">
-          {/* The masjid this session manages: its own logo tile, not the platform's */}
+          {/* The Masjid Guide mark, then the masjid this session manages */}
           <Link href="/dashboard" className="flex items-center gap-[10px] shrink-0 min-w-0 max-w-[260px]">
-            <span className="size-[40px] shrink-0 rounded-[12.5px] bg-[var(--color-bg-brand)] flex items-center justify-center">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/icons/nav/mosque.svg" alt="" width={23} height={23} />
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/masjid-guide-favicon.svg" alt="Masjid Guide" width={40} height={40} className="size-[40px] shrink-0" />
             <span className="flex flex-col min-w-0">
               <span className="font-urbanist font-semibold text-[16px] leading-[24px] text-[var(--color-text-primary)] truncate">
                 {masjid?.name ?? 'Masjid Guide'}

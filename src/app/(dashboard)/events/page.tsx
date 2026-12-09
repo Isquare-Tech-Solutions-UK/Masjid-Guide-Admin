@@ -139,7 +139,7 @@ function EventsPage() {
     getEventCounts(query || undefined)
       .then((c) => live && setCounts(c))
       .catch(() => live && setCounts(null));
-    getEvents({ upcoming: true, status: 'published', size: 5 })
+    getEvents({ upcoming: true, status: 'published', collapseSeries: true, size: 5 })
       .then((r) => live && setUpcoming([...r.content].sort((a, b) => a.date.localeCompare(b.date))))
       .catch(() => undefined);
     return () => {
@@ -150,7 +150,7 @@ function EventsPage() {
   useEffect(() => {
     if (view !== 'list') return;
     let live = true;
-    getEvents({ status, search: query || undefined, page, size: PAGE_SIZE })
+    getEvents({ status, search: query || undefined, collapseSeries: true, page, size: PAGE_SIZE })
       .then((r) => {
         if (!live) return;
         setList(r);

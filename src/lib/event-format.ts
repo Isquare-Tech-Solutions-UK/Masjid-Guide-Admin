@@ -101,6 +101,8 @@ export function repeatLabel(repeat: Pick<EventRepeat, 'frequency' | 'interval' |
   if (repeat.frequency === 'weekly') {
     const days = (repeat.days?.length ? repeat.days : [weekdayOf(first)]) as Weekday[];
     const sorted = WEEKDAYS.filter((d) => days.includes(d));
+    if (n === 1 && sorted.length === 7) return 'Every day';
+    if (n === 1 && sorted.length === 5 && !sorted.includes('SAT') && !sorted.includes('SUN')) return 'Every weekday';
     return n === 1 ? `Every ${joinDays(sorted)}` : `Every ${n} weeks on ${joinDays(sorted)}`;
   }
   const every = n === 1 ? 'Every month' : `Every ${n} months`;
@@ -118,7 +120,12 @@ export function whenNote(e: Event, now = new Date()): string {
   if (status === 'draft') return 'Not published yet';
   if (status === 'completed') return 'Past';
   const start = parseLocal(e.date);
-  if (e.repeat) return `Repeats ${repeatLabel(e.repeat, start).replace(/^Every/, 'every')}`;
+  if (e.repeat) {
+    const rule = `Repeats ${repeatLabel(e.repeat, start).replace(/^Every/, 'every')}`;
+    if (e.repeat.until) return `${rule} · until ${parseLocal(e.repeat.until).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+    if (e.repeat.count) return `${rule} · ${e.repeat.count} times`;
+    return rule;
+  }
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const day = new Date(start.getFullYear(), start.getMonth(), start.getDate());
   const days = Math.round((day.getTime() - today.getTime()) / 86_400_000);

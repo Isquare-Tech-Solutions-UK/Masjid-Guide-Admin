@@ -69,8 +69,10 @@ export default function EventDetailsModal({ event, onClose, onEdit, onRemove }: 
       </div>
 
       {event.images?.[0] ? (
-        // eslint-disable-next-line @next/next/no-img-element -- uploaded image URL
-        <img src={event.images[0]} alt="" className="w-full aspect-[5/1] object-cover rounded-[12px]" />
+        <div className="w-full flex justify-center rounded-[12px] overflow-hidden bg-[var(--color-bg-surface-subtle)]">
+          {/* eslint-disable-next-line @next/next/no-img-element -- uploaded image URL */}
+          <img src={event.images[0]} alt="" className="max-h-[320px] w-auto max-w-full object-contain" />
+        </div>
       ) : (
         <div className="relative w-full aspect-[5/1] rounded-[12px] bg-[var(--color-bg-brand-subtle)] overflow-hidden flex items-center justify-center text-[var(--color-text-brand)]">
           <MaskIcon src="/icons/nav/mosque.svg" size={32} />

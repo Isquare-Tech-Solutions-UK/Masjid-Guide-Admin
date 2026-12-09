@@ -23,6 +23,8 @@ export interface GetEventsParams {
     startDate?: string;
     endDate?: string;
     search?: string;
+    /** List a repeating event once, by its next occurrence that matches the filters. */
+    collapseSeries?: boolean;
     page?: number;
     size?: number;
 }
@@ -77,9 +79,11 @@ export async function changeEventStatus(id: string, status: string): Promise<Eve
 export type EventCounts = Record<'all' | 'draft' | 'published' | 'completed' | 'cancelled', number>;
 
 /** Counts for the filter tabs, with the same search as the list. */
+/** Filter tab counts; a repeating event counts once in each status, as the grouped list shows it. */
 export async function getEventCounts(search?: string): Promise<EventCounts> {
-    const qs = search ? `?search=${encodeURIComponent(search)}` : '';
-    const response = await get<ApiResponse<EventCounts>>(`/admin/events/counts${qs}`);
+    const q = new URLSearchParams({ collapseSeries: 'true' });
+    if (search) q.set('search', search);
+    const response = await get<ApiResponse<EventCounts>>(`/admin/events/counts?${q}`);
     return response.data;
 }
 

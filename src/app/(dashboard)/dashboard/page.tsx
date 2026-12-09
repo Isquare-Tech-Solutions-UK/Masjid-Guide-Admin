@@ -39,7 +39,7 @@ function loadHome() {
   return Promise.allSettled([
     getPrayerTimes({ startDate: day, endDate: day, size: 1 }),
     getHomeSummary(),
-    getEvents({ upcoming: true, status: 'published', size: 3 }),
+    getEvents({ upcoming: true, status: 'published', collapseSeries: true, size: 3 }),
     getCampaigns({ size: 20 }),
     getSettings(),
   ] as const);

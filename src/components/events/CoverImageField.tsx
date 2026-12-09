@@ -42,7 +42,7 @@ export default function CoverImageField({ file, existingUrl, onChange }: CoverIm
       {shown ? (
         <div className="relative rounded-[12px] overflow-hidden border border-[var(--color-border-default)]">
           {/* eslint-disable-next-line @next/next/no-img-element -- local blob or uploaded image URL */}
-          <img src={shown} alt="Cover image" className="w-full aspect-[2/1] object-cover" />
+          <img src={shown} alt="Cover image" className="w-full aspect-[2/1] object-contain bg-[var(--color-bg-surface-subtle)]" />
           <div className="absolute right-[12px] bottom-[12px] flex gap-[8px]">
             <WebButton variant="secondary" size="sm" onClick={() => input.current?.click()}>Change</WebButton>
             {file && <WebButton variant="secondary" size="sm" onClick={() => onChange(null)}>Remove</WebButton>}

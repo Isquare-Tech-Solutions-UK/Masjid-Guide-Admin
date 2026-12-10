@@ -1,7 +1,7 @@
 import type { AppStatus, ChannelsApp, ChannelsWebsite, TvLayout, TvScreen } from '@/types/channels';
 import type { BadgeTone } from '@/components/ui/Badge';
 import { tvTheme } from '@/lib/tv-themes';
-import { siteTheme } from '@/lib/site-themes';
+import { liveLine } from '@/lib/website';
 
 /** The brand colours the app can use (the server accepts only these). */
 export const BRAND_COLOURS = [
@@ -33,11 +33,13 @@ export function appSummary(app: ChannelsApp): string {
     return `“${app.name}” is with Apple and Google for review. It usually takes a few days.`;
   }
   const people = `${app.installs.toLocaleString('en-GB')} ${app.installs === 1 ? 'person has' : 'people have'} it`;
-  return `“${app.name}” on the App Store and Google Play · ${people}`;
+  const version = app.version ? ` · Version ${app.version}` : '';
+  return `“${app.name}” on the App Store and Google Play${version} · ${people}`;
 }
 
+/** Both store links are saved: until then there is no QR code or ready-to-send message (Figma 09.24). */
 export function hasStoreLinks(app: Pick<ChannelsApp, 'appStoreUrl' | 'playStoreUrl'>): boolean {
-  return !!(app.appStoreUrl || app.playStoreUrl);
+  return !!(app.appStoreUrl && app.playStoreUrl);
 }
 
 /** A link without its https://, as the design shows it. */
@@ -51,10 +53,6 @@ export function storeLinksText(app: ChannelsApp): string {
     app.appStoreUrl && `iPhone: ${app.appStoreUrl}`,
     app.playStoreUrl && `Android: ${app.playStoreUrl}`,
   ].filter(Boolean).join('\n');
-}
-
-export function lookName(look: string): string {
-  return siteTheme(look).name;
 }
 
 export function themeName(theme: string): string {
@@ -76,8 +74,9 @@ export function whenText(iso: string, now = new Date()): string {
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
+/** "abubakar.masjidguide.com · Classic look · Switched on 7 Oct 2026". */
 export function websiteSummary(w: ChannelsWebsite): string {
-  return `${w.address} · ${lookName(w.look)} look`;
+  return `${w.address} · ${liveLine(w)}`;
 }
 
 export function websitePublished(w: ChannelsWebsite): string | null {

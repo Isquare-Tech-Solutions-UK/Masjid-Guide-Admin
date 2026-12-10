@@ -122,6 +122,7 @@ export default function TvSettingsView({ onTab }: { onTab: (tab: MyMasjidTab) =>
   return (
     <div className="flex flex-col gap-[24px]">
       <PageHeader
+        back={{ label: 'App, website & TV', onClick: () => onTab('channels') }}
         eyebrow="Home  /  My Masjid  /  App, website & TV"
         title="My Masjid"
         subtitle={emergency

@@ -63,6 +63,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
      */
     const initializeAuth = useCallback(async () => {
         try {
+            // The staff console has its own sign-in; a masjid admin session is
+            // neither needed nor present there, so don't ask for one.
+            if (window.location.pathname.startsWith('/staff')) {
+                throw new Error('Staff console');
+            }
+
             // "Keep me signed in" was unticked and the browser was closed since.
             if (shouldEndSessionOnStart()) {
                 await logoutApi().catch(() => undefined);

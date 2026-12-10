@@ -18,11 +18,12 @@ import type { PrayerTimeResponse } from '@/types/prayer-times';
 import SiteFonts from './SiteFonts';
 import SitePreview from './SitePreview';
 import WebsiteSetupView from './WebsiteSetupView';
-import { ManageCard, SectionsCard, WebsiteHeader } from './WebsiteLiveView';
+import { ManageCard, WebsiteHeader } from './WebsiteLiveView';
 import ChangeLookModal from './ChangeLookModal';
+import SectionsModal from './SectionsModal';
 import SwitchOffModal from './SwitchOffModal';
 
-type Modal = 'look' | 'off' | null;
+type Modal = 'look' | 'sections' | 'off' | null;
 
 /**
  * My Masjid → App, website & TV → Website (Figma 09.06–09.10): set the
@@ -118,20 +119,6 @@ export default function WebsiteView({ onTab }: { onTab: (tab: MyMasjidTab) => vo
     setToast({ message: 'Website switched off · Visitors see “Temporarily unavailable”' });
   };
 
-  /** A switch on the live page: show it at once, save it, and put it back if the save fails. */
-  const changeSections = async (next: WebsiteSections) => {
-    if (!website) return;
-    const before = sections;
-    setSections(next);
-    setError(undefined);
-    try {
-      await save({ sections: next }, 'Saved · Visitors see the change now');
-    } catch (err) {
-      setSections(before);
-      failed(err, 'That change couldn’t be saved. Try again.');
-    }
-  };
-
   const copy = async () => {
     if (!website) return;
     try {
@@ -144,7 +131,7 @@ export default function WebsiteView({ onTab }: { onTab: (tab: MyMasjidTab) => vo
   };
 
   const live = !!website?.enabled;
-  const shownSections = sections;
+  const shownSections = (live ? website?.sections : sections) ?? null;
   const shownLook = live ? website!.look : look;
   const previewProps = { masjidName, address: website?.address ?? '', rows: preview.rows, next: preview.next, date };
 
@@ -152,7 +139,6 @@ export default function WebsiteView({ onTab }: { onTab: (tab: MyMasjidTab) => vo
     <div className="flex flex-col gap-[24px]">
       <SiteFonts />
       <PageHeader
-        back={{ label: 'App, website & TV', onClick: () => onTab('channels') }}
         eyebrow="Home  /  My Masjid  /  App, website & TV"
         title="My Masjid"
         subtitle={live
@@ -179,10 +165,7 @@ export default function WebsiteView({ onTab }: { onTab: (tab: MyMasjidTab) => vo
           <div className="flex flex-wrap items-start gap-[24px]">
             <div className="flex-[3_1_520px] min-w-0 flex flex-col gap-[16px]">
               {live ? (
-                <>
-                  <ManageCard website={website} onChangeLook={() => setModal('look')} onSwitchOff={() => setModal('off')} />
-                  <SectionsCard sections={sections} onChange={changeSections} error={error} />
-                </>
+                <ManageCard website={website} onChangeLook={() => setModal('look')} onEditSections={() => setModal('sections')} onSwitchOff={() => setModal('off')} />
               ) : (
                 <WebsiteSetupView
                   address={website.address}
@@ -217,6 +200,16 @@ export default function WebsiteView({ onTab }: { onTab: (tab: MyMasjidTab) => vo
           onClose={() => setModal(null)}
           onSave={async (next) => {
             await save({ look: next }, `Look changed · Visitors see ${siteTheme(next).name} now`);
+            setModal(null);
+          }}
+        />
+      )}
+      {modal === 'sections' && website && (
+        <SectionsModal
+          current={website.sections}
+          onClose={() => setModal(null)}
+          onSave={async (next) => {
+            await save({ sections: next }, 'Saved · Visitors see the change now');
             setModal(null);
           }}
         />

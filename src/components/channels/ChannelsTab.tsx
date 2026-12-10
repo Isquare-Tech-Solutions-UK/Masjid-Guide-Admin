@@ -160,7 +160,7 @@ function ChannelsHub({ onTab, onOpen }: { onTab: (tab: MyMasjidTab) => void; onO
       )}
 
       {sharing && data && (
-        <ShareAppModal app={data.app} logoUrl={logoUrl} onClose={() => setSharing(false)} onSaved={(next) => { show(next); setToast({ message: 'Share details saved' }); }} />
+        <ShareAppModal app={data.app} logoUrl={logoUrl} onClose={() => setSharing(false)} onSaved={show} />
       )}
 
       <Toast

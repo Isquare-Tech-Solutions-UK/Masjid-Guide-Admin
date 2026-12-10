@@ -3,9 +3,8 @@ import Badge from '@/components/ui/Badge';
 import MaskIcon from '@/components/ui/MaskIcon';
 import WebButton, { WebLinkButton } from '@/components/ui/WebButton';
 import { siteTheme } from '@/lib/site-themes';
-import { liveLine } from '@/lib/website';
-import type { ChannelsWebsite, WebsiteSections } from '@/types/channels';
-import SectionSwitches from './SectionSwitches';
+import { liveLine, sectionsSummary } from '@/lib/website';
+import type { ChannelsWebsite } from '@/types/channels';
 
 interface WebsiteHeaderProps {
   website: ChannelsWebsite;
@@ -41,15 +40,17 @@ export function WebsiteHeader({ website, copied, onCopy }: WebsiteHeaderProps) {
 interface ManageCardProps {
   website: ChannelsWebsite;
   onChangeLook: () => void;
+  onEditSections: () => void;
   onSwitchOff: () => void;
 }
 
-/** Manage (Figma 09.08): change the look or switch the website off. */
-export function ManageCard({ website, onChangeLook, onSwitchOff }: ManageCardProps) {
+/** Manage (Figma 09.08): change the look, what shows, or switch the website off. */
+export function ManageCard({ website, onChangeLook, onEditSections, onSwitchOff }: ManageCardProps) {
   return (
     <section className="flex flex-col px-[24px] py-[20px] rounded-[20px] border border-[var(--color-border-default)] bg-[var(--color-bg-surface)]">
       <h2 className="pb-[12px] border-b border-[var(--color-border-default)] font-urbanist font-semibold text-[16px] leading-[24px] text-[var(--color-text-primary)]">Manage</h2>
       <ManageRow title="Change the look" value={siteTheme(website.look).name} action={<WebButton variant="ghost" size="sm" onClick={onChangeLook}>Change</WebButton>} />
+      <ManageRow title="What shows" value={sectionsSummary(website.sections)} action={<WebButton variant="ghost" size="sm" onClick={onEditSections}>Edit</WebButton>} />
       <div className="flex flex-wrap items-center gap-[12px] pt-[16px]">
         <p className="flex-[1_1_240px] font-inter text-[14px] leading-[20px] text-[var(--color-text-secondary)]">Switch off the website — it will show “Temporarily unavailable”</p>
         <WebButton variant="danger" size="sm" onClick={onSwitchOff}>Switch off</WebButton>
@@ -67,25 +68,5 @@ function ManageRow({ title, value, action }: { title: string; value: string; act
       </div>
       {action}
     </div>
-  );
-}
-
-interface SectionsCardProps {
-  sections: WebsiteSections;
-  onChange: (next: WebsiteSections) => void;
-  error?: string;
-}
-
-/** What shows on your website (Figma 09.08): the five switches; each one saves straight away. */
-export function SectionsCard({ sections, onChange, error }: SectionsCardProps) {
-  return (
-    <section className="flex flex-col gap-[16px] p-[24px] rounded-[20px] border border-[var(--color-border-default)] bg-[var(--color-bg-surface)]">
-      <div className="flex flex-col gap-[4px]">
-        <h2 className="font-urbanist font-semibold text-[16px] leading-[24px] text-[var(--color-text-primary)]">What shows on your website</h2>
-        <p className="font-inter text-[13px] leading-[18px] text-[var(--color-text-tertiary)]">Turn a part off to hide it from your website straight away. Turn it back on any time.</p>
-      </div>
-      <SectionSwitches sections={sections} onChange={onChange} />
-      {error && <p role="alert" className="font-inter text-[13px] leading-[18px] text-[var(--color-text-danger)]">{error}</p>}
-    </section>
   );
 }

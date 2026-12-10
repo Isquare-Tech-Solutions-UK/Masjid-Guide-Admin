@@ -1,7 +1,7 @@
 import WebButton, { WebLinkButton } from '@/components/ui/WebButton';
 import type { ChannelsWebsite } from '@/types/channels';
 import { websitePublished, websiteSummary } from '@/lib/channels';
-import { sectionsShowing } from '@/lib/website';
+import { sectionsSummary } from '@/lib/website';
 import ChannelCard from './ChannelCard';
 
 /** The Website card: off with what switching on gives (09.01), or live with its address and last publish (09.02). */
@@ -30,7 +30,7 @@ export default function WebsiteCard({ website, onManage }: { website: ChannelsWe
       badge={{ label: 'Live', tone: 'brand' }}
       summary={websiteSummary(website)}
       lines={[
-        { text: sectionsShowing(website.sections) },
+        { text: `${sectionsSummary(website.sections)} showing · change them any time` },
         { text: 'Updates by itself from everything you publish here' },
         ...(published ? [{ text: published }] : []),
       ]}

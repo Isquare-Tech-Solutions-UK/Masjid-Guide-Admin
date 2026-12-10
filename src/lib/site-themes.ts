@@ -68,7 +68,7 @@ export function headingFont(t: SiteTheme): string {
 
 /** One Google Fonts stylesheet with every look's heading typeface (for previews). */
 export const SITE_FONTS_URL = `https://fonts.googleapis.com/css2?${[...new Set(SITE_THEMES.map((t) => t.font))]
-  .map((f) => `family=${f.replace(/ /g, '+')}:wght@600;700`).join('&')}&display=swap`;
+  .map((f) => `family=${f.replace(/ /g, '+')}:wght@600;700`).join('&')}&family=Noto+Sans+Arabic:wght@400;500&display=swap`;
 
 export function siteTheme(key: string): SiteTheme {
   return SITE_THEMES.find((t) => t.key === key) ?? SITE_THEMES[0];

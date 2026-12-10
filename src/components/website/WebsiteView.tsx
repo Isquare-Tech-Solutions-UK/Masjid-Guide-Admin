@@ -1,20 +1,18 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import PageHeader from '@/components/ui/PageHeader';
 import WebButton from '@/components/ui/WebButton';
 import Toast from '@/components/ui/Toast';
 import MyMasjidTabs, { type MyMasjidTab } from '@/components/my-masjid/MyMasjidTabs';
 import { useAuth } from '@/contexts/AuthContext';
 import { getChannels, switchWebsite, updateWebsiteSettings } from '@/lib/api/channels';
-import { getPrayerTimes } from '@/lib/api/prayer-times';
 import { fieldError, messageOf, withRequestRef } from '@/lib/api/errors';
-import { isoDay } from '@/lib/prayer-day';
 import { siteTheme } from '@/lib/site-themes';
-import { previewRows } from '@/lib/tv-preview';
+import { usePreviewContent } from '@/lib/preview-content';
+import { useNow } from '@/lib/use-now';
 import { liveSince, sameSections } from '@/lib/website';
 import type { ChannelsWebsite, WebsiteSections } from '@/types/channels';
-import type { PrayerTimeResponse } from '@/types/prayer-times';
 import SiteFonts from './SiteFonts';
 import SitePreview from './SitePreview';
 import WebsiteSetupView from './WebsiteSetupView';
@@ -34,7 +32,6 @@ export default function WebsiteView({ onTab }: { onTab: (tab: MyMasjidTab) => vo
   const [website, setWebsite] = useState<ChannelsWebsite | null>(null);
   const [look, setLook] = useState('classic');
   const [sections, setSections] = useState<WebsiteSections | null>(null);
-  const [day, setDay] = useState<PrayerTimeResponse | null>(null);
   const [loadError, setLoadError] = useState<string>();
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
@@ -52,8 +49,6 @@ export default function WebsiteView({ onTab }: { onTab: (tab: MyMasjidTab) => vo
   const load = useCallback(() => {
     getChannels().then((o) => show(o.website))
       .catch((err: unknown) => setLoadError(withRequestRef(messageOf(err, 'Your website settings couldn’t be loaded.'), err)));
-    const today = isoDay(new Date());
-    getPrayerTimes({ startDate: today, endDate: today, size: 1 }).then((r) => setDay(r.content[0] ?? null)).catch(() => setDay(null));
   }, [show]);
 
   useEffect(load, [load]);
@@ -61,10 +56,8 @@ export default function WebsiteView({ onTab }: { onTab: (tab: MyMasjidTab) => vo
   const retry = () => { setLoadError(undefined); load(); };
   const clearToast = useCallback(() => setToast(null), []);
 
-  const now = useMemo(() => new Date(), []);
-  const preview = useMemo(() => previewRows(day, now), [day, now]);
-  const date = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  const masjidName = masjid?.name ?? 'Your masjid';
+  const now = useNow();
+  const content = usePreviewContent(masjid?.name ?? 'Your masjid', now);
 
   const dirty = !!website && !!sections && (look !== website.look || !sameSections(sections, website.sections));
 
@@ -146,7 +139,7 @@ export default function WebsiteView({ onTab }: { onTab: (tab: MyMasjidTab) => vo
   const live = !!website?.enabled;
   const shownSections = sections;
   const shownLook = live ? website!.look : look;
-  const previewProps = { masjidName, address: website?.address ?? '', rows: preview.rows, next: preview.next, date };
+  const previewProps = { content, address: website?.address ?? '' };
 
   return (
     <div className="flex flex-col gap-[24px]">

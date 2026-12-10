@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import PageHeader from '@/components/ui/PageHeader';
 import WebButton from '@/components/ui/WebButton';
@@ -8,13 +8,12 @@ import Toast from '@/components/ui/Toast';
 import MyMasjidTabs, { type MyMasjidTab } from '@/components/my-masjid/MyMasjidTabs';
 import { useAuth } from '@/contexts/AuthContext';
 import { getTv, stopEmergency, updateTvDisplay, updateTvTheme } from '@/lib/api/tv';
-import { getPrayerTimes } from '@/lib/api/prayer-times';
 import { messageOf, withRequestRef } from '@/lib/api/errors';
-import { isoDay } from '@/lib/prayer-day';
 import { tvTheme } from '@/lib/tv-themes';
-import { previewRows } from '@/lib/tv-preview';
+import { usePreviewContent } from '@/lib/preview-content';
+import { useNow } from '@/lib/use-now';
+import SiteFonts from '@/components/website/SiteFonts';
 import type { TvDisplay, TvOverview, TvScreen } from '@/types/channels';
-import type { PrayerTimeResponse } from '@/types/prayer-times';
 import ScreensCard from './ScreensCard';
 import DisplayCard from './DisplayCard';
 import ColoursCard from './ColoursCard';
@@ -27,16 +26,6 @@ import EmergencyModal from './EmergencyModal';
 
 type Modal = { kind: 'rename'; screen: TvScreen } | { kind: 'connect' } | { kind: 'colours' } | { kind: 'emergency' } | null;
 
-/** Hook: the time now, refreshed every 20 seconds, for the preview's clock and countdown. */
-function useNow() {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), 20000);
-    return () => clearInterval(t);
-  }, []);
-  return now;
-}
-
 /**
  * My Masjid → App, website & TV → Masjid TV (Figma 09.16–09.23): connected
  * screens, what they show, their colours and the emergency message, beside a
@@ -46,7 +35,6 @@ export default function TvSettingsView({ onTab }: { onTab: (tab: MyMasjidTab) =>
   const { masjid } = useAuth();
   const now = useNow();
   const [tv, setTv] = useState<TvOverview | null>(null);
-  const [day, setDay] = useState<PrayerTimeResponse | null>(null);
   const [loadError, setLoadError] = useState<string>();
   const [actionError, setActionError] = useState<string>();
   const startConnecting = useSearchParams().get('connect') === '1';
@@ -56,8 +44,6 @@ export default function TvSettingsView({ onTab }: { onTab: (tab: MyMasjidTab) =>
 
   const load = useCallback(() => {
     getTv().then(setTv).catch((err: unknown) => setLoadError(withRequestRef(messageOf(err, 'Your screens couldn’t be loaded.'), err)));
-    const today = isoDay(new Date());
-    getPrayerTimes({ startDate: today, endDate: today, size: 1 }).then((r) => setDay(r.content[0] ?? null)).catch(() => setDay(null));
   }, []);
 
   useEffect(load, [load]);
@@ -71,10 +57,7 @@ export default function TvSettingsView({ onTab }: { onTab: (tab: MyMasjidTab) =>
   const retry = () => { setLoadError(undefined); load(); };
   const clearToast = useCallback(() => setToast(null), []);
 
-  const preview = useMemo(() => previewRows(day, now), [day, now]);
-  const clock = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-  const date = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  const masjidName = masjid?.name ?? 'Your masjid';
+  const content = usePreviewContent(masjid?.name ?? 'Your masjid', now);
 
   const changeDisplay = async (key: keyof TvDisplay, value: boolean) => {
     if (!tv) return;
@@ -121,6 +104,7 @@ export default function TvSettingsView({ onTab }: { onTab: (tab: MyMasjidTab) =>
 
   return (
     <div className="flex flex-col gap-[24px]">
+      <SiteFonts />
       <PageHeader
         back={{ label: 'App, website & TV', onClick: () => onTab('channels') }}
         eyebrow="Home  /  My Masjid  /  App, website & TV"
@@ -155,8 +139,8 @@ export default function TvSettingsView({ onTab }: { onTab: (tab: MyMasjidTab) =>
           </div>
           <aside className="flex-[1_1_320px] min-w-0 flex flex-col gap-[12px] lg:sticky lg:top-[96px]">
             <p className="font-inter font-semibold text-[12px] leading-[16px] tracking-[0.4px] uppercase text-[var(--color-text-tertiary)]">{previewLabel}</p>
-            <TvPreview theme={theme} masjidName={masjidName} screenName={first?.name} clock={clock} date={date} rows={preview.rows} next={preview.next} emergency={emergency?.message} />
-            {!day && <p className="font-inter text-[12px] leading-[16px] text-[var(--color-text-tertiary)]">Add today’s prayer times to see them here and on your screens.</p>}
+            <TvPreview theme={theme} content={content} screenName={first?.name} display={tv.display} emergency={emergency?.message} />
+            {!content.hasPrayerDay && <p className="font-inter text-[12px] leading-[16px] text-[var(--color-text-tertiary)]">Sample prayer times shown. Add today’s times to see yours here and on your screens.</p>}
           </aside>
         </div>
       )}
@@ -175,11 +159,8 @@ export default function TvSettingsView({ onTab }: { onTab: (tab: MyMasjidTab) =>
         <ScreenColoursModal
           current={tv.theme}
           screenNames={tv.screens.map((s) => s.name)}
-          masjidName={masjidName}
-          clock={clock}
-          date={date}
-          rows={preview.rows}
-          next={preview.next}
+          content={content}
+          display={tv.display}
           onClose={() => setModal(null)}
           onSave={(t) => saveTheme(t)}
         />

@@ -5,7 +5,7 @@ import WebModal from '@/components/ui/WebModal';
 import WebButton from '@/components/ui/WebButton';
 import MaskIcon from '@/components/ui/MaskIcon';
 import { SITE_THEMES, siteTheme, type SiteTheme } from '@/lib/site-themes';
-import type { PreviewRow } from '@/lib/tv-preview';
+import type { PreviewContent } from '@/lib/preview-content';
 import type { WebsiteSections } from '@/types/channels';
 import LookGrid from './LookGrid';
 import SitePreview from './SitePreview';
@@ -22,7 +22,7 @@ const FILTERS: { key: Filter; label: string; match: (t: SiteTheme) => boolean }[
 
 interface ChangeLookModalProps {
   current: string;
-  preview: { masjidName: string; address: string; sections: WebsiteSections; rows: PreviewRow[]; next: { label: string; inMinutes: number } | null; date: string };
+  preview: { content: PreviewContent; address: string; sections: WebsiteSections };
   onClose: () => void;
   onSave: (look: string) => Promise<void>;
 }

@@ -5,23 +5,21 @@ import WebModal from '@/components/ui/WebModal';
 import WebButton from '@/components/ui/WebButton';
 import Badge from '@/components/ui/Badge';
 import { DEFAULT_TV_THEME, TV_THEMES } from '@/lib/tv-themes';
-import type { PreviewRow } from '@/lib/tv-preview';
+import type { PreviewContent } from '@/lib/preview-content';
+import type { TvDisplay } from '@/types/channels';
 import TvPreview from './TvPreview';
 
 interface ScreenColoursModalProps {
   current: string;
   screenNames: string[];
-  masjidName: string;
-  clock: string;
-  date: string;
-  rows: PreviewRow[];
-  next: { label: string; inMinutes: number } | null;
+  content: PreviewContent;
+  display: TvDisplay;
   onClose: () => void;
   onSave: (theme: string) => Promise<void>;
 }
 
 /** Screen colours (Figma 09.18, 09.19): the five themes with a preview of each. */
-export default function ScreenColoursModal({ current, screenNames, masjidName, clock, date, rows, next, onClose, onSave }: ScreenColoursModalProps) {
+export default function ScreenColoursModal({ current, screenNames, content, display, onClose, onSave }: ScreenColoursModalProps) {
   const [picked, setPicked] = useState(current);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -65,7 +63,7 @@ export default function ScreenColoursModal({ current, screenNames, masjidName, c
               onClick={() => setPicked(t.key)}
               className={`text-left flex flex-col gap-[8px] p-[8px] pb-[12px] rounded-[16px] border transition-colors ${on ? 'border-[1.5px] border-[var(--color-border-brand)] bg-[var(--color-bg-brand-subtle)]' : 'border-[var(--color-border-default)] hover:bg-[var(--color-bg-hover)]'}`}
             >
-              <TvPreview compact theme={t} masjidName={masjidName} clock={clock} date={date} rows={rows} next={next} />
+              <TvPreview compact theme={t} content={content} screenName={screenNames[0]} display={display} />
               <span className="flex items-center gap-[8px] px-[4px]">
                 <span className={`size-[18px] shrink-0 rounded-full border-[1.5px] flex items-center justify-center ${on ? 'border-[var(--color-border-brand)]' : 'border-[var(--color-border-strong)]'}`}>
                   {on && <span className="size-[8px] rounded-full bg-[var(--color-bg-brand)]" />}

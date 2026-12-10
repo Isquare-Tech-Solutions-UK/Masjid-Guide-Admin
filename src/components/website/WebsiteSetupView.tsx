@@ -1,6 +1,6 @@
 import WebButton from '@/components/ui/WebButton';
 import { SITE_THEMES } from '@/lib/site-themes';
-import type { PreviewRow } from '@/lib/tv-preview';
+import type { PreviewContent } from '@/lib/preview-content';
 import type { WebsiteSections } from '@/types/channels';
 import StepCard from './StepCard';
 import LookGrid from './LookGrid';
@@ -18,7 +18,7 @@ interface WebsiteSetupViewProps {
   switching: boolean;
   dirty: boolean;
   error?: string;
-  preview: { masjidName: string; rows: PreviewRow[]; next: { label: string; inMinutes: number } | null; date: string };
+  preview: { content: PreviewContent };
 }
 
 /** Website set up (Figma 09.06): the address, a look and what shows, then save or switch it on. */

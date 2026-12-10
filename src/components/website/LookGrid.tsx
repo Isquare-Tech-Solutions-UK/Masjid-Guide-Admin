@@ -1,6 +1,6 @@
 import Badge from '@/components/ui/Badge';
 import type { SiteTheme } from '@/lib/site-themes';
-import type { PreviewRow } from '@/lib/tv-preview';
+import type { PreviewContent } from '@/lib/preview-content';
 import type { WebsiteSections } from '@/types/channels';
 import SitePreview from './SitePreview';
 
@@ -12,7 +12,7 @@ interface LookGridProps {
   current?: string;
   /** Show each look's one-line description under its name. */
   withDescription?: boolean;
-  preview: { masjidName: string; address: string; sections: WebsiteSections; rows: PreviewRow[]; next: { label: string; inMinutes: number } | null; date: string };
+  preview: { content: PreviewContent; address: string; sections: WebsiteSections };
 }
 
 /** The ten looks as small home-page previews to pick from (Figma 09.06 step 2, 09.10). */

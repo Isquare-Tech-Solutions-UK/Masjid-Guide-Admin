@@ -12,12 +12,21 @@ export const WEBSITE_SECTIONS: { key: keyof WebsiteSections; label: string }[] =
 
 export const ALL_SECTIONS: WebsiteSections = { prayerTimes: true, events: true, announcements: true, donate: true, about: true };
 
-/** "All 5 sections", "3 of 5 sections" or "Nothing shows yet". */
-export function sectionsSummary(s: WebsiteSections): string {
-  const on = WEBSITE_SECTIONS.filter((o) => s[o.key]).length;
-  if (on === WEBSITE_SECTIONS.length) return `All ${on} sections`;
-  if (on === 0) return 'Nothing shows yet';
-  return `${on} of ${WEBSITE_SECTIONS.length} sections`;
+/** What each section is called in a sentence. */
+const SECTION_WORDS: Record<keyof WebsiteSections, string> = {
+  prayerTimes: 'prayer times',
+  events: 'events',
+  announcements: 'announcements',
+  donate: 'donations',
+  about: 'contact',
+};
+
+/** "Shows prayer times, events, announcements, donations and contact" (Figma 09.02 Website card). */
+export function sectionsShowing(s: WebsiteSections): string {
+  const on = WEBSITE_SECTIONS.filter((o) => s[o.key]).map((o) => SECTION_WORDS[o.key]);
+  if (on.length === 0) return 'Nothing shows yet · turn parts on in Manage website';
+  const list = on.length === 1 ? on[0] : `${on.slice(0, -1).join(', ')} and ${on[on.length - 1]}`;
+  return `Shows ${list}`;
 }
 
 export function sameSections(a: WebsiteSections, b: WebsiteSections): boolean {

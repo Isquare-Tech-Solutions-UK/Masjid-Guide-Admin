@@ -6,6 +6,8 @@ export interface ChannelsApp {
   /** One of BRAND_COLOURS, lower case. */
   brandColour: string;
   status: AppStatus;
+  /** The app's latest version in the stores, e.g. "2.0.0"; null until the server sends it. */
+  version?: string | null;
   /** Phones with the app that registered for notifications. */
   installs: number;
   appStoreUrl: string | null;

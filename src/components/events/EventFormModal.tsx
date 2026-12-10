@@ -84,7 +84,8 @@ function initialState(event?: Event | null): FormState {
     // App and website on by default, TV off: the admin adds it to the screen rotation.
     channels: event ? channelsOf(event) : { app: true, website: true, tv: false },
     notify: true,
-    applyToFollowing: false,
+    // The list shows a repeating event as one row, so an edit there means the series.
+    applyToFollowing: true,
   };
 }
 
@@ -341,7 +342,7 @@ export default function EventFormModal({ isOpen, event, onClose, onSaved, upcomi
                 checked={form.applyToFollowing}
                 onChange={(v) => set('applyToFollowing', v)}
                 label="Also change every later date"
-                hint="Otherwise only this date changes."
+                hint="Untick to change only this date."
               />
             </div>
           )}

@@ -6,6 +6,7 @@ import WebButton from '@/components/ui/WebButton';
 import MaskIcon from '@/components/ui/MaskIcon';
 import Toast from '@/components/ui/Toast';
 import { getSettings, updateSettings, uploadLogo } from '@/lib/api/settings';
+import { setMasjidLogo } from '@/lib/masjid-logo';
 import { getChannels } from '@/lib/api/channels';
 import { APPLICATION_PLAN, hasPlan, planOf } from '@/lib/plans';
 import type { ChannelsOverview } from '@/types/channels';
@@ -111,6 +112,7 @@ export default function MasjidDetailsTab({ onTab }: { onTab: (tab: MyMasjidTab) 
     try {
       const next = await uploadLogo(file);
       setSaved((s) => (s ? { ...s, logoUrl: next.logoUrl } : s));
+      setMasjidLogo(next.logoUrl);
       setToast('Logo updated. The app icon changes with the next app update.');
     } catch (err) {
       setLogoError(withRequestRef(messageOf(err, 'The logo couldn’t be uploaded. Try again.'), err));

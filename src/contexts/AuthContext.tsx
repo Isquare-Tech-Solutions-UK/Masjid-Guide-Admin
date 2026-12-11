@@ -11,6 +11,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { rememberTemporaryPassword } from '@/lib/temporary-password';
 import { loginApi, logoutApi, getCurrentUserApi, refreshTokenApi } from '@/lib/api/auth';
+import { resetMasjidLogo } from '@/lib/masjid-logo';
 import { rememberSignIn, shouldEndSessionOnStart } from '@/lib/session-preference';
 import { onSessionExpired, setAccessToken } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/client';
@@ -142,6 +143,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             }
         } finally {
             setAccessToken(null);
+            resetMasjidLogo();
             setState({
                 user: null,
                 masjid: null,

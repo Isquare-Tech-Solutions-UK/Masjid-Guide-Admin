@@ -69,16 +69,16 @@ function useDebounced<T>(value: T, ms: number): T {
 function AnnouncementsEmpty({ searching, filtered, onNew, onClear }: { searching: string | null; filtered: boolean; onNew: () => void; onClear: () => void }) {
   if (searching) {
     return (
-      <EmptyState icon="/icons/events/search.svg" title={`No announcements match “${searching}”`} secondary={{ label: 'Clear search', onClick: onClear }}>
+      <EmptyState icon="/icons/line/search-normal.svg" title={`No announcements match “${searching}”`} secondary={{ label: 'Clear search', onClick: onClear }}>
         Check the spelling, or try a single word. Search looks at titles and messages.
       </EmptyState>
     );
   }
   if (filtered) {
-    return <EmptyState icon="/icons/nav/announcements.svg" title="Nothing here">No announcements with this status. Choose All to see every one.</EmptyState>;
+    return <EmptyState icon="/icons/line/notification-bing.svg" title="Nothing here">No announcements with this status. Choose All to see every one.</EmptyState>;
   }
   return (
-    <EmptyState icon="/icons/nav/announcements.svg" title="No announcements yet" action={{ label: 'New announcement', onClick: onNew, icon: '/icons/ui/plus.svg' }} watchHow>
+    <EmptyState icon="/icons/line/notification-bing.svg" title="No announcements yet" action={{ label: 'New announcement', onClick: onNew, icon: '/icons/ui/plus.svg' }} watchHow>
       Send your first message to everyone who has the app. It arrives on their phone as a notification.
     </EmptyState>
   );

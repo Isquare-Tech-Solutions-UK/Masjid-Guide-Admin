@@ -24,7 +24,7 @@ export default function BrandSwatches({ value, onChange, labelId }: { value: str
                 boxShadow: chosen ? `inset 0 0 0 4px var(--color-bg-surface), 0 0 0 2px ${c.value}` : undefined,
               }}
             >
-              {chosen && <MaskIcon src="/icons/access/check-16.svg" size={16} />}
+              {chosen && <MaskIcon src="/icons/ui/check.svg" size={16} />}
             </button>
             {i === 0 && <span className="font-inter text-[12px] leading-[16px] text-[var(--color-text-secondary)]">Default</span>}
           </div>

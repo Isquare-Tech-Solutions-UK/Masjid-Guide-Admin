@@ -30,11 +30,11 @@ export function WebsiteHeader({ website, copied, onCopy }: WebsiteHeaderProps) {
       </div>
       <div className="flex flex-wrap gap-[12px]">
         <WebButton variant="secondary" onClick={onCopy}>
-          <MaskIcon src="/icons/channels/copy.svg" size={16} />
+          <MaskIcon src="/icons/line/copy.svg" size={16} />
           {copied ? 'Copied' : 'Copy address'}
         </WebButton>
         <WebLinkButton href={`https://${website.address}`} external>
-          <MaskIcon src="/icons/plans/export.svg" size={16} />
+          <MaskIcon src="/icons/line/export.svg" size={16} />
           Open website
         </WebLinkButton>
       </div>

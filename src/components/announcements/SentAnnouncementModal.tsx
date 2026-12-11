@@ -54,7 +54,7 @@ export default function SentAnnouncementModal({ announcement: a, onClose, onFoll
       <p className="px-[14px] py-[12px] rounded-[12px] bg-[var(--color-bg-canvas)] font-inter text-[14px] leading-[20px] text-[var(--color-text-primary)] whitespace-pre-line">{a.message}</p>
       {a.link && (
         <a href={a.link} target="_blank" rel="noreferrer" className="flex items-center gap-[8px] font-inter font-medium text-[14px] leading-[20px] text-[var(--color-text-brand)] hover:underline break-all">
-          <MaskIcon src="/icons/events/link.svg" size={16} className="shrink-0" />
+          <MaskIcon src="/icons/line/link.svg" size={16} className="shrink-0" />
           {a.link.replace(/^https?:\/\//, '')}
         </a>
       )}

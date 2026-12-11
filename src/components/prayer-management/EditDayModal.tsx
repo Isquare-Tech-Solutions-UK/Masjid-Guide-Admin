@@ -91,7 +91,7 @@ export default function EditDayModal({ day, onClose, onSaved }: EditDayModalProp
       {PRAYERS.map(({ key, label }) => (
         <div key={key} className="flex items-start gap-[16px]">
           <div className="w-[110px] shrink-0 h-[40px] flex items-center gap-[10px]">
-            <MaskIcon src={`/icons/home/${key}.svg`} size={24} className="text-[var(--color-text-brand)]" />
+            <MaskIcon src={`/icons/prayer/${key}.svg`} size={24} className="text-[var(--color-text-brand)]" />
             <p className="font-inter font-medium text-[14px] leading-[20px] text-[var(--color-text-primary)]">{label}</p>
           </div>
           <TimeField

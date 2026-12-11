@@ -1,5 +1,6 @@
 import { WebLinkButton } from '@/components/ui/WebButton';
 import ProgressBar from '@/components/ui/ProgressBar';
+import MaskIcon from '@/components/ui/MaskIcon';
 
 export interface SetupStep {
   key: string;
@@ -38,8 +39,7 @@ export default function SetupChecklist({ steps }: { steps: SetupStep[] }) {
               aria-hidden="true"
             >
               {step.done && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src="/icons/access/check-16.svg" alt="" width={16} height={16} />
+                <MaskIcon src="/icons/ui/check.svg" size={16} className="text-white" />
               )}
             </span>
             <span className="flex-1 min-w-[200px] flex flex-col gap-[2px]">

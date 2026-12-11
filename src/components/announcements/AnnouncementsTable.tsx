@@ -54,11 +54,11 @@ export default function AnnouncementsTable({ announcements, now, onView, onEdit,
                 <td className={td}><StatusTag tone={tag.tone} label={tag.label} /></td>
                 <td className={td}>
                   <div className="flex items-center justify-end gap-[2px]">
-                    <IconButton variant="plain" icon="/icons/events/eye.svg" label={`View ${a.title}`} onClick={() => onView(a)} />
+                    <IconButton variant="plain" icon="/icons/line/eye.svg" label={`View ${a.title}`} onClick={() => onView(a)} />
                     {a.status !== 'sent' && (
                       <>
-                        <IconButton variant="plain" icon="/icons/ui/edit.svg" label={`Edit ${a.title}`} onClick={() => onEdit(a)} />
-                        <IconButton variant="plain" tone="danger" icon="/icons/events/trash.svg" label={`Delete ${a.title}`} onClick={() => onDelete(a)} />
+                        <IconButton variant="plain" icon="/icons/line/edit.svg" label={`Edit ${a.title}`} onClick={() => onEdit(a)} />
+                        <IconButton variant="plain" tone="danger" icon="/icons/line/trash.svg" label={`Delete ${a.title}`} onClick={() => onDelete(a)} />
                       </>
                     )}
                   </div>

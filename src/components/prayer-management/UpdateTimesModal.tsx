@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import WebModal from '@/components/ui/WebModal';
 import WebButton from '@/components/ui/WebButton';
-import DateField from '@/components/ui/DateField';
+import { DateRangeField } from '@/components/ui/DateField';
 import TimeField from '@/components/ui/TimeField';
 import Tabs from '@/components/ui/Tabs';
 import MaskIcon from '@/components/ui/MaskIcon';
@@ -207,16 +207,14 @@ export default function UpdateTimesModal({ isOpen, onClose, onSaved, from: initi
         </>
       }
     >
-      <div className="flex flex-col sm:flex-row gap-[16px]">
-        <DateField label="From" value={from} onChange={(v) => { setFrom(v); if (v > to) setTo(v); }} />
-        <DateField
-          label="To"
-          value={to}
-          min={from}
-          onChange={setTo}
-          error={!rangeOk ? (from > to ? 'Pick a day on or after From' : `Pick at most ${MAX_DAYS} days`) : undefined}
-        />
-      </div>
+      <DateRangeField
+        fromLabel="From"
+        toLabel="To"
+        from={from}
+        to={to}
+        onChange={(a, b) => { setFrom(a); setTo(b); }}
+        toError={!rangeOk ? (from > to ? 'Pick a day on or after From' : `Pick at most ${MAX_DAYS} days`) : undefined}
+      />
 
       <Tabs
         tabs={[{ key: 'daily', label: 'Daily prayers' }, { key: 'jumuah', label: 'Jumu’ah', count: slots.length }]}
@@ -234,7 +232,7 @@ export default function UpdateTimesModal({ isOpen, onClose, onSaved, from: initi
           {PRAYERS.map(({ key, label }) => (
             <div key={key} className="flex items-start gap-[16px]">
               <div className="w-[120px] sm:w-[180px] shrink-0 h-[40px] flex items-center gap-[10px]">
-                <MaskIcon src={`/icons/home/${key}.svg`} size={24} className="text-[var(--color-text-brand)]" />
+                <MaskIcon src={`/icons/prayer/${key}.svg`} size={24} className="text-[var(--color-text-brand)]" />
                 <p className="font-inter font-medium text-[14px] leading-[20px] text-[var(--color-text-primary)]">{label}</p>
               </div>
               <TimeField
@@ -269,7 +267,7 @@ export default function UpdateTimesModal({ isOpen, onClose, onSaved, from: initi
           {slots.map((slot, i) => (
             <div key={i} className="flex flex-col gap-[12px] p-[16px] rounded-[16px] bg-[var(--color-bg-canvas)]">
               <div className="flex items-center gap-[10px]">
-                <MaskIcon src="/icons/ui/salah.svg" size={24} className="text-[var(--color-text-brand)]" />
+                <MaskIcon src="/icons/islamic/salah.svg" size={24} className="text-[var(--color-text-brand)]" />
                 <p className="flex-1 font-urbanist font-semibold text-[15px] leading-[22px] text-[var(--color-text-primary)]">Jumu’ah {i + 1}</p>
                 {i > 0 && (
                   <button

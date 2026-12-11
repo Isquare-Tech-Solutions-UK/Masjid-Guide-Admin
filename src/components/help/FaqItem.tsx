@@ -18,7 +18,7 @@ export default function FaqItem({ faq, defaultOpen = false }: { faq: HelpFaq; de
         className="w-full flex items-center gap-[8px] text-left"
       >
         <span className="flex-1 min-w-0 font-inter font-medium text-[14px] leading-[20px] text-[var(--color-text-primary)]">{faq.question}</span>
-        <MaskIcon src="/icons/nav/chevron-down.svg" size={16} className={`shrink-0 text-[var(--color-icon-secondary)] transition-transform ${open ? 'rotate-180' : ''}`} />
+        <MaskIcon src="/icons/ui/chevron-down.svg" size={16} className={`shrink-0 text-[var(--color-icon-secondary)] transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
         <p id={id} className="font-inter text-[13px] leading-[18px] text-[var(--color-text-secondary)]">{faq.answer}</p>

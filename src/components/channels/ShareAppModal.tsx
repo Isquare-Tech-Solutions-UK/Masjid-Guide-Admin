@@ -153,7 +153,7 @@ export default function ShareAppModal({ app, logoUrl, onClose, onSaved }: ShareA
         : 'Add your App Store and Google Play links first — then you get a QR code and a ready-to-send message.'}
       headerAction={linked ? (
         <WebButton variant="secondary" size="sm" onClick={startEditing}>
-          <MaskIcon src="/icons/ui/edit.svg" size={16} />
+          <MaskIcon src="/icons/line/edit.svg" size={16} />
           Edit
         </WebButton>
       ) : (
@@ -186,7 +186,7 @@ export default function ShareAppModal({ app, logoUrl, onClose, onSaved }: ShareA
           <MessageField label="Ready-to-send message" value={message} onChange={setMessage} helper="You can edit this before sending" />
           <div>
             <WebButton onClick={copyMessage} disabled={!linked || !message.trim()} aria-live="polite">
-              <MaskIcon src="/icons/channels/copy.svg" size={16} />
+              <MaskIcon src="/icons/line/copy.svg" size={16} />
               {copied ? 'Copied' : 'Copy message'}
             </WebButton>
           </div>

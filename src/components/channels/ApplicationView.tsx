@@ -155,7 +155,7 @@ export default function ApplicationView({ onTab, onView }: { onTab: (tab: MyMasj
         <>
           <section className="flex flex-wrap items-center gap-[16px] p-[24px] rounded-[20px] border border-[var(--color-border-default)] bg-[var(--color-bg-surface)]">
             <span className="size-[40px] shrink-0 rounded-[12px] bg-[var(--color-bg-brand-subtle)] flex items-center justify-center text-[var(--color-text-brand)]">
-              <MaskIcon src="/icons/access/mobile.svg" size={22} />
+              <MaskIcon src="/icons/line/mobile.svg" size={22} />
             </span>
             <div className="flex-[1_1_280px] min-w-0 flex flex-col gap-[4px]">
               <div className="flex flex-wrap items-center gap-[8px]">
@@ -170,11 +170,11 @@ export default function ApplicationView({ onTab, onView }: { onTab: (tab: MyMasj
               ) : (
                 <>
                   <WebButton variant="secondary" onClick={() => setModal('share')}>
-                    <MaskIcon src="/icons/ui/document-download.svg" size={16} />
+                    <MaskIcon src="/icons/line/document-download.svg" size={16} />
                     Get QR code
                   </WebButton>
                   <WebButton onClick={copyLinks} aria-live="polite">
-                    <MaskIcon src="/icons/events/link.svg" size={16} />
+                    <MaskIcon src="/icons/line/link.svg" size={16} />
                     {linksCopied ? 'Copied' : 'Copy store links'}
                   </WebButton>
                 </>

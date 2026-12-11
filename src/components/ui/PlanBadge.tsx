@@ -11,7 +11,7 @@ const tones: Record<Plan, string> = {
 export default function PlanBadge({ plan, locked }: { plan: Plan; locked?: boolean }) {
   return (
     <span className={`inline-flex items-center gap-[4px] px-[8px] py-[3px] rounded-full shrink-0 ${tones[plan]}`}>
-      {locked && <MaskIcon src="/icons/plans/lock.svg" size={12} />}
+      {locked && <MaskIcon src="/icons/line/lock.svg" size={12} />}
       <span className="font-inter font-semibold text-[11px] leading-[16px] whitespace-nowrap">{PLAN_LABEL[plan]}</span>
       {locked && <span className="sr-only">(not on your plan)</span>}
     </span>

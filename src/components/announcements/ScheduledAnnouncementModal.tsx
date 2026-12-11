@@ -91,7 +91,7 @@ export default function ScheduledAnnouncementModal({ announcement: a, devices, o
       }
     >
       <div className="flex items-start gap-[10px] px-[14px] py-[12px] rounded-[12px] bg-[var(--color-bg-info-subtle)] text-[var(--color-text-info)]">
-        <MaskIcon src="/icons/nav/info-circle.svg" size={18} className="shrink-0 mt-[1px]" />
+        <MaskIcon src="/icons/line/info-circle.svg" size={18} className="shrink-0 mt-[1px]" />
         <p className="font-inter text-[13px] leading-[18px]">{banner}</p>
       </div>
       <AnnouncementFields values={values} onChange={setValues} errors={errors} />

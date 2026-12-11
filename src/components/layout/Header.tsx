@@ -14,16 +14,19 @@ interface NavEntry {
   key: NavKey;
   label: string;
   href: string;
+  /** Line icon (Figma Icon/Line or Icon/Islamic). */
   icon: string;
+  /** Filled icon for the current page only (Figma Icon/Filled). */
+  activeIcon: string;
 }
 
 const NAV: NavEntry[] = [
-  { key: 'home', label: 'Home', href: '/dashboard', icon: '/icons/nav/home.svg' },
-  { key: 'prayer', label: 'Prayer Times', href: '/prayer-management', icon: '/icons/nav/salah.svg' },
-  { key: 'events', label: 'Events', href: '/events', icon: '/icons/nav/calendar.svg' },
-  { key: 'announcements', label: 'Announcements', href: '/announcements', icon: '/icons/nav/announcements.svg' },
-  { key: 'donations', label: 'Donations', href: '/campaigns', icon: '/icons/nav/charity.svg' },
-  { key: 'masjid', label: 'My Masjid', href: '/settings', icon: '/icons/nav/my-masjid.svg' },
+  { key: 'home', label: 'Home', href: '/dashboard', icon: '/icons/line/home.svg', activeIcon: '/icons/filled/home.svg' },
+  { key: 'prayer', label: 'Prayer Times', href: '/prayer-management', icon: '/icons/islamic/salah.svg', activeIcon: '/icons/filled/salah.svg' },
+  { key: 'events', label: 'Events', href: '/events', icon: '/icons/line/calendar.svg', activeIcon: '/icons/filled/calendar.svg' },
+  { key: 'announcements', label: 'Announcements', href: '/announcements', icon: '/icons/line/notification-bing.svg', activeIcon: '/icons/filled/notification-bing.svg' },
+  { key: 'donations', label: 'Donations', href: '/campaigns', icon: '/icons/islamic/charity.svg', activeIcon: '/icons/filled/charity.svg' },
+  { key: 'masjid', label: 'My Masjid', href: '/settings', icon: '/icons/islamic/mosque-01.svg', activeIcon: '/icons/filled/mosque-01.svg' },
 ];
 
 const NavItem = ({ entry, isActive }: { entry: NavEntry; isActive: boolean }) => (
@@ -37,7 +40,7 @@ const NavItem = ({ entry, isActive }: { entry: NavEntry; isActive: boolean }) =>
       }`}
   >
     <MaskIcon
-      src={entry.icon}
+      src={isActive ? entry.activeIcon : entry.icon}
       size={20}
       className={isActive ? 'text-[var(--color-text-brand)]' : 'text-[var(--color-icon-secondary)]'}
     />
@@ -112,8 +115,7 @@ export default function Header({ activeNav = 'home' }: HeaderProps) {
             onClick={() => setShowHelp(true)}
             className="h-[32px] px-[12px] flex items-center justify-center gap-[8px] shrink-0 rounded-[8px] border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)] transition-colors"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icons/nav/info-circle.svg" alt="" width={16} height={16} />
+            <MaskIcon src="/icons/line/info-circle.svg" size={16} className="text-[var(--color-text-primary)]" />
             <span className="font-inter font-medium text-[13px] leading-[18px]">Help</span>
           </button>
 
@@ -125,8 +127,7 @@ export default function Header({ activeNav = 'home' }: HeaderProps) {
               className={`relative size-[44px] rounded-full flex items-center justify-center hover:bg-[var(--color-bg-hover)] transition-colors ${showNotifications ? 'bg-[var(--color-bg-hover)]' : ''}`}
               aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/icons/nav/notification.svg" alt="" width={24} height={24} />
+              <MaskIcon src="/icons/line/notification.svg" size={24} className="text-[var(--color-text-primary)]" />
               {unreadCount !== null && unreadCount > 0 && (
                 <span className="absolute left-[25px] top-[10px] size-[8px] rounded-full bg-[var(--color-status-unread)] border border-white" />
               )}
@@ -154,8 +155,7 @@ export default function Header({ activeNav = 'home' }: HeaderProps) {
                   {firstName}
                 </span>
               )}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/icons/nav/chevron-down.svg" alt="" width={16} height={16} />
+              <MaskIcon src="/icons/ui/chevron-down.svg" size={16} className="text-[var(--color-icon-secondary)]" />
             </button>
 
             {showUserMenu && (

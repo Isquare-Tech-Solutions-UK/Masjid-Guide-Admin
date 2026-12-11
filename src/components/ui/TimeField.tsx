@@ -37,7 +37,7 @@ export default function TimeField({ value, onChange, placeholder, disabled, labe
               ? 'bg-[var(--color-bg-surface)] border border-[var(--color-border-danger)] focus-within:border-[1.5px]'
               : 'bg-[var(--color-bg-surface)] border border-[var(--color-border-default)] focus-within:border-[1.5px] focus-within:border-[var(--color-border-brand)]'}`}
       >
-        {!disabled && <MaskIcon src="/icons/ui/clock.svg" size={16} className="text-[var(--color-icon-secondary)] shrink-0" />}
+        {!disabled && <MaskIcon src="/icons/line/clock.svg" size={16} className="text-[var(--color-icon-secondary)] shrink-0" />}
         <input
           id={id}
           type="text"

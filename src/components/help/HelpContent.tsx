@@ -33,7 +33,7 @@ export default function HelpContent() {
                   className="flex items-center gap-[12px] p-[10px] rounded-[16px] border border-[var(--color-border-default)] hover:bg-[var(--color-bg-hover)] transition-colors"
                 >
                   <span className="w-[72px] h-[44px] shrink-0 rounded-[12px] bg-[var(--color-bg-brand)] text-[var(--color-text-on-brand)] flex items-center justify-center">
-                    <MaskIcon src="/icons/help/play.svg" size={18} />
+                    <MaskIcon src="/icons/filled/play.svg" size={18} />
                   </span>
                   <span className="flex-1 min-w-0 flex flex-col gap-[2px]">
                     <span className="font-inter font-medium text-[14px] leading-[20px] text-[var(--color-text-primary)]">{v.title}</span>
@@ -61,7 +61,7 @@ export default function HelpContent() {
 
       <section className="flex flex-col gap-[10px] p-[20px] rounded-[20px] bg-[var(--color-bg-brand-subtle)]">
         <div className="flex items-center gap-[10px]">
-          <MaskIcon src="/icons/help/call.svg" size={20} className="shrink-0 text-[var(--color-text-brand)]" />
+          <MaskIcon src="/icons/line/call.svg" size={20} className="shrink-0 text-[var(--color-text-brand)]" />
           <h3 className="font-urbanist font-semibold text-[16px] leading-[24px] text-[var(--color-text-primary)]">Prefer to talk?</h3>
         </div>
         <p className="font-inter text-[14px] leading-[20px] text-[var(--color-text-secondary)]">

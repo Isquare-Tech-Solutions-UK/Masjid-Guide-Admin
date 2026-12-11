@@ -132,7 +132,7 @@ export default function CampaignDetailsPage() {
                 ? <WebButton variant="secondary" onClick={() => setDialog('end')}>End campaign</WebButton>
                 : <WebButton variant="secondary" onClick={() => setDialog('delete')}>Delete draft</WebButton>}
               <WebButton onClick={() => setDialog('edit')}>
-                <MaskIcon src="/icons/ui/edit.svg" size={16} />
+                <MaskIcon src="/icons/line/edit.svg" size={16} />
                 {view === 'draft' ? 'Finish & publish' : 'Edit campaign'}
               </WebButton>
             </>

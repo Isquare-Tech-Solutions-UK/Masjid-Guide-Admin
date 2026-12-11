@@ -9,7 +9,7 @@ export default function StripeStatusCard({ status, onUpdate, onRemove }: { statu
   return (
     <section className="flex flex-wrap items-center gap-[16px] p-[24px] rounded-[20px] border border-[var(--color-border-default)] bg-[var(--color-bg-surface)]">
       <span className="shrink-0 p-[12px] rounded-[12px] bg-[var(--color-bg-brand-subtle)] text-[var(--color-text-brand)]">
-        <MaskIcon src="/icons/bank/card.svg" size={24} />
+        <MaskIcon src="/icons/line/card.svg" size={24} />
       </span>
       <div className="flex-1 min-w-[240px] flex flex-col gap-[4px]">
         <div className="flex items-center gap-[8px]">

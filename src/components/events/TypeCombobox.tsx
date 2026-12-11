@@ -104,7 +104,7 @@ export default function TypeCombobox({ value, onChange, types, onTypesChange }: 
           className="flex-1 min-w-0 bg-transparent outline-none font-inter text-[14px] leading-[20px] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-tertiary)]"
         />
         <button type="button" tabIndex={-1} aria-label="Show types" onClick={() => setOpen((o) => !o)} className="shrink-0 text-[var(--color-icon-secondary)]">
-          <MaskIcon src="/icons/nav/chevron-down.svg" size={16} className={open ? 'rotate-180' : ''} />
+          <MaskIcon src="/icons/ui/chevron-down.svg" size={16} className={open ? 'rotate-180' : ''} />
         </button>
       </div>
       {error && <p className="font-inter text-[12px] leading-[16px] text-[var(--color-text-danger)]">{error}</p>}
@@ -142,7 +142,7 @@ export default function TypeCombobox({ value, onChange, types, onTypesChange }: 
                 className={`flex items-center gap-[8px] px-[10px] py-[8px] rounded-[8px] text-left font-inter text-[14px] leading-[20px] text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)] ${t === value ? 'bg-[var(--color-bg-hover)]' : ''}`}
               >
                 <span className="flex-1">{t}</span>
-                {t === value && <MaskIcon src="/icons/events/check.svg" size={16} className="text-[var(--color-text-brand)]" />}
+                {t === value && <MaskIcon src="/icons/ui/check.svg" size={16} className="text-[var(--color-text-brand)]" />}
               </button>
             ))}
           </div>

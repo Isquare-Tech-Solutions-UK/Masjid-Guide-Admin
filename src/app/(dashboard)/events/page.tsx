@@ -86,8 +86,8 @@ function ViewSwitch({ view, onChange }: { view: View; onChange: (v: View) => voi
   );
   return (
     <div className="flex items-start gap-[2px] p-[4px] rounded-[12px] bg-[var(--color-bg-surface-subtle)]">
-      {item('list', '/icons/events/menu.svg', 'List view')}
-      {item('calendar', '/icons/events/element-3.svg', 'Calendar view')}
+      {item('list', '/icons/line/menu.svg', 'List view')}
+      {item('calendar', '/icons/line/element-3.svg', 'Calendar view')}
     </div>
   );
 }
@@ -95,16 +95,16 @@ function ViewSwitch({ view, onChange }: { view: View; onChange: (v: View) => voi
 function EventsEmpty({ searching, filtered, onNew, onClear }: { searching: string | null; filtered: boolean; onNew: () => void; onClear: () => void }) {
   if (searching) {
     return (
-      <EmptyState icon="/icons/events/search.svg" title={`No events match “${searching}”`} secondary={{ label: 'Clear search', onClick: onClear }}>
+      <EmptyState icon="/icons/line/search-normal.svg" title={`No events match “${searching}”`} secondary={{ label: 'Clear search', onClick: onClear }}>
         Check the spelling, or try one word like “Eid”. Search looks at event names, speakers and places.
       </EmptyState>
     );
   }
   if (filtered) {
-    return <EmptyState icon="/icons/ui/calendar.svg" title="Nothing here">No events with this status. Choose All to see every event.</EmptyState>;
+    return <EmptyState icon="/icons/line/calendar.svg" title="Nothing here">No events with this status. Choose All to see every event.</EmptyState>;
   }
   return (
-    <EmptyState icon="/icons/ui/calendar.svg" title="No events yet" action={{ label: 'New event', onClick: onNew, icon: '/icons/ui/plus.svg' }} watchHow>
+    <EmptyState icon="/icons/line/calendar.svg" title="No events yet" action={{ label: 'New event', onClick: onNew, icon: '/icons/ui/plus.svg' }} watchHow>
       Add your first event — a talk, class or gathering. People are reminded 12 hours before it starts.
     </EmptyState>
   );

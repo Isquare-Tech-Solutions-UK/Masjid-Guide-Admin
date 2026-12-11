@@ -2,9 +2,9 @@ import Badge from '@/components/ui/Badge';
 import MaskIcon from '@/components/ui/MaskIcon';
 
 const CHANNELS = [
-  { label: 'Mobile app', icon: '/icons/access/mobile.svg' },
+  { label: 'Mobile app', icon: '/icons/line/mobile.svg' },
   { label: 'Website', icon: '/icons/access/global.svg' },
-  { label: 'Masjid TV', icon: '/icons/access/monitor-mobile.svg' },
+  { label: 'Masjid TV', icon: '/icons/line/monitor-mobbile.svg' },
 ];
 
 /** Side card on My Masjid details: every channel shows these details. */

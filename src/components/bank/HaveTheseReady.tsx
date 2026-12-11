@@ -15,7 +15,7 @@ export default function HaveTheseReady() {
         {ITEMS.map((item) => (
           <li key={item} className="flex items-start gap-[10px]">
             <span className="shrink-0 mt-[1px] size-[20px] rounded-full bg-[var(--color-bg-brand-subtle)] text-[var(--color-text-brand)] flex items-center justify-center">
-              <MaskIcon src="/icons/access/check-12.svg" size={12} />
+              <MaskIcon src="/icons/ui/check.svg" size={12} />
             </span>
             <span className="font-inter text-[14px] leading-[20px] text-[var(--color-text-primary)]">{item}</span>
           </li>

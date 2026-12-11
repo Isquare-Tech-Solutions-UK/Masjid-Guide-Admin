@@ -51,7 +51,7 @@ function Card({ c, highlight }: { c: PreviewCampaign; highlight?: boolean }) {
       </div>
       <div className="flex items-center justify-between gap-[6px] pt-[2px]">
         <span className="flex items-center gap-[3px] font-inter text-[7px] leading-[10px] text-[var(--color-text-tertiary)]">
-          <MaskIcon src="/icons/donations/people.svg" size={9} />
+          <MaskIcon src="/icons/line/people.svg" size={9} />
           {c.showRecentDonors ? (c.donors ? `${count(c.donors)} donors` : 'Be the first to give') : 'Donors hidden'}
         </span>
         <span className={`px-[10px] py-[4px] rounded-full font-inter font-medium text-[8px] leading-[10px] ${pct >= 100 ? 'bg-[var(--color-bg-brand-subtle)] text-[var(--color-text-brand)]' : 'bg-[var(--color-bg-brand)] text-[var(--color-text-on-brand)]'}`}>

@@ -14,7 +14,7 @@ export default function ScreensCard({ screens, onRename, onConnect }: { screens:
           {screens.map((s) => (
             <li key={s.id} className="flex items-center gap-[12px] py-[16px] border-t border-[var(--color-border-default)]">
               <span className={`p-[8px] rounded-[10px] ${s.online ? 'bg-[var(--color-bg-brand-subtle)] text-[var(--color-text-brand)]' : 'bg-[var(--color-bg-danger-subtle)] text-[var(--color-text-danger)]'}`}>
-                <MaskIcon src="/icons/access/monitor-mobile.svg" size={20} />
+                <MaskIcon src="/icons/line/monitor-mobbile.svg" size={20} />
               </span>
               <div className="flex-1 min-w-0">
                 <p className="font-inter font-medium text-[14px] leading-[20px] text-[var(--color-text-primary)] truncate">{s.name}</p>

@@ -102,7 +102,7 @@ export default function ComparePlansModal({ plan, onClose }: { plan: Plan; onClo
         </div>
         <WebButton variant="ghost" onClick={onClose}>Close</WebButton>
         <a href={PLAN_PHONE_URL} className={webButtonClass({})} title={`Call ${PLAN_PHONE}`}>
-          <MaskIcon src="/icons/plans/call.svg" size={16} />
+          <MaskIcon src="/icons/line/call.svg" size={16} />
           Call us
         </a>
       </div>
@@ -114,7 +114,7 @@ function Cell({ value }: { value: PlanCell }) {
   if (value === true) {
     return (
       <>
-        <MaskIcon src="/icons/plans/check.svg" size={20} className="text-[var(--color-text-brand)]" />
+        <MaskIcon src="/icons/ui/check.svg" size={20} className="text-[var(--color-text-brand)]" />
         <span className="sr-only">Included</span>
       </>
     );

@@ -116,7 +116,7 @@ export interface PlanGroup {
 export const PLAN_FEATURES: PlanGroup[] = [
   {
     title: 'Prayer times',
-    icon: '/icons/ui/clock.svg',
+    icon: '/icons/line/clock.svg',
     rows: [
       { label: 'Prayer and Jama’ah times', cells: [true, true, true] },
       { label: 'Jumu’ah times and monthly timetable', cells: [true, true, true] },
@@ -124,7 +124,7 @@ export const PLAN_FEATURES: PlanGroup[] = [
   },
   {
     title: 'Announcements & events',
-    icon: '/icons/nav/notification.svg',
+    icon: '/icons/line/notification.svg',
     rows: [
       { label: 'Announcements', cells: ['30 a month', 'Unlimited', 'Unlimited'] },
       { label: 'Events', cells: ['10 a month', 'Unlimited', 'Unlimited'] },
@@ -135,7 +135,7 @@ export const PLAN_FEATURES: PlanGroup[] = [
   },
   {
     title: 'Donations & campaigns',
-    icon: '/icons/access/heart.svg',
+    icon: '/icons/line/heart.svg',
     rows: [
       { label: 'Campaigns and online giving', hint: '100% goes to your bank — we take 0%', cells: [true, true, true] },
       { label: 'Giving in the app', cells: [false, true, true] },
@@ -144,7 +144,7 @@ export const PLAN_FEATURES: PlanGroup[] = [
   },
   {
     title: 'Application — your own app',
-    icon: '/icons/access/mobile.svg',
+    icon: '/icons/line/mobile.svg',
     rows: [
       { label: 'Your own app in your masjid’s name', hint: 'We publish it on the App Store and Google Play', cells: [false, true, true] },
       { label: 'Brand colour', cells: [false, '5 colours', 'Any colour'] },
@@ -162,7 +162,7 @@ export const PLAN_FEATURES: PlanGroup[] = [
   },
   {
     title: 'Screens — prayer times on TVs',
-    icon: '/icons/access/monitor-mobile.svg',
+    icon: '/icons/line/monitor-mobbile.svg',
     rows: [
       { label: 'TV screens', cells: ['2', '3', 'Unlimited'] },
       { label: 'Screen colour sets', cells: ['2', 'All 5', 'All 5 + new'] },
@@ -172,7 +172,7 @@ export const PLAN_FEATURES: PlanGroup[] = [
   },
   {
     title: 'Ramadan Mode',
-    icon: '/icons/plans/moon.svg',
+    icon: '/icons/line/moon.svg',
     rows: [
       { label: 'Ramadan on your website and TVs', cells: [true, true, true] },
       { label: 'Ramadan in the app and sponsor an iftar', cells: [false, true, true] },
@@ -181,7 +181,7 @@ export const PLAN_FEATURES: PlanGroup[] = [
   },
   {
     title: 'Storage & support',
-    icon: '/icons/plans/call.svg',
+    icon: '/icons/line/call.svg',
     rows: [
       { label: 'Storage for images', cells: ['1 GB', '5 GB', '20 GB'] },
       { label: 'Help by phone', cells: [true, true, 'Priority'] },

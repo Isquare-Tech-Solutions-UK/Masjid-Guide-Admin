@@ -139,7 +139,7 @@ export default function TvSettingsView({ onTab }: { onTab: (tab: MyMasjidTab) =>
           </div>
           <aside className="flex-[1_1_320px] min-w-0 flex flex-col gap-[12px] lg:sticky lg:top-[96px]">
             <p className="font-inter font-semibold text-[12px] leading-[16px] tracking-[0.4px] uppercase text-[var(--color-text-tertiary)]">{previewLabel}</p>
-            <TvPreview theme={theme} content={content} screenName={first?.name} display={tv.display} emergency={emergency?.message} />
+            <TvPreview theme={theme} content={content} display={tv.display} emergency={emergency} />
             {!content.hasPrayerDay && <p className="font-inter text-[12px] leading-[16px] text-[var(--color-text-tertiary)]">Sample prayer times shown. Add today’s times to see yours here and on your screens.</p>}
           </aside>
         </div>

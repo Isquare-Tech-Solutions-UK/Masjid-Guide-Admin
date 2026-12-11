@@ -8,7 +8,7 @@ export type MyMasjidTab = 'masjid' | 'bank' | 'channels' | 'quick';
 const TABS: { key: MyMasjidTab; label: string }[] = [
   { key: 'masjid', label: 'Masjid details' },
   { key: 'bank', label: 'Donations & bank' },
-  { key: 'channels', label: 'App, website & TV' },
+  { key: 'channels', label: 'Application, Pages & Screens' },
   { key: 'quick', label: 'Quick settings' },
 ];
 

@@ -13,7 +13,9 @@ interface PhoneFrameProps {
   /** Shown when there is no push. */
   noPushNote?: string;
   /** The bottom tab that's open. */
-  tab?: 'updates' | 'donate' | 'settings';
+  tab?: 'home' | 'updates' | 'donate' | 'settings';
+  /** The top bar (time and island) on the brand colour, as the app's Home. */
+  brandTop?: boolean;
   children: ReactNode;
 }
 
@@ -26,12 +28,12 @@ const TABS = [
 ];
 
 /** An iPhone showing the member app's Updates tab, with the push banner on top (the live previews in 04.03 and 05.02). */
-export default function PhoneFrame({ masjidName, push, noPushNote = 'No notification: Mobile app is off', tab = 'updates', children }: PhoneFrameProps) {
+export default function PhoneFrame({ masjidName, push, noPushNote = 'No notification: Mobile app is off', tab = 'updates', brandTop, children }: PhoneFrameProps) {
   return (
     <div className="mx-auto w-full max-w-[290px] rounded-[44px] bg-[#0d0d12] p-[8px] shadow-[0px_8px_24px_rgba(13,13,18,0.18)]" aria-label="Phone preview">
       <div className="relative flex flex-col rounded-[36px] bg-[var(--color-bg-canvas)] overflow-hidden aspect-[9/19]">
-        <div className="flex items-center justify-between px-[22px] pt-[12px] pb-[6px]">
-          <span className="font-inter font-semibold text-[12px] leading-[16px] text-[var(--color-text-primary)]">17:45</span>
+        <div className={`flex items-center justify-between px-[22px] pt-[12px] pb-[6px] ${brandTop ? 'bg-[var(--color-bg-brand)]' : ''}`}>
+          <span className={`font-inter font-semibold text-[12px] leading-[16px] ${brandTop ? 'text-white' : 'text-[var(--color-text-primary)]'}`}>17:45</span>
           <span className="absolute left-1/2 top-[8px] -translate-x-1/2 w-[86px] h-[24px] rounded-full bg-[#0d0d12]" aria-hidden="true" />
           <span className="w-[24px]" aria-hidden="true" />
         </div>

@@ -17,9 +17,9 @@ import type { MasjidRef } from '@/types/api';
 const MAX_TRIES = 5;
 
 function wrongPasswordMessage(attemptsLeft: unknown): string {
-  if (typeof attemptsLeft !== 'number') return 'That email and password don’t match.';
+  if (typeof attemptsLeft !== 'number') return 'That email or username and password don’t match.';
   const tries = attemptsLeft === 1 ? '1 try' : `${attemptsLeft} tries`;
-  return `That email and password don’t match. ${tries} left before sign-in pauses for 15 minutes.`;
+  return `That email or username and password don’t match. ${tries} left before sign-in pauses for 15 minutes.`;
 }
 
 export default function LoginPage() {
@@ -36,8 +36,8 @@ export default function LoginPage() {
   const validateForm = (): boolean => {
     const newErrors: LoginFormErrors = {};
     if (!formData.email.trim()) {
-      newErrors.email = 'Type the email you sign in with';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      newErrors.email = 'Type your email or the username our team gave you';
+    } else if (formData.email.includes('@') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
       newErrors.email = 'That doesn’t look like an email address';
     }
     if (!formData.password) {
@@ -128,12 +128,14 @@ export default function LoginPage() {
       ) : (
         <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-[16px] w-full">
           <WebField
-            label="Email"
-            type="email"
+            label="Email or username"
+            type="text"
             value={formData.email}
             onChange={handleInputChange('email')}
             error={errors.email}
-            autoComplete="email"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
             autoFocus
           />
           <WebField
@@ -168,7 +170,7 @@ export default function LoginPage() {
             </label>
             <span className="flex-1" />
             <Link
-              href={formData.email ? `/forgot-password?email=${encodeURIComponent(formData.email)}` : '/forgot-password'}
+              href={formData.email.includes('@') ? `/forgot-password?email=${encodeURIComponent(formData.email)}` : '/forgot-password'}
               className="font-inter font-medium text-[13px] leading-[18px] text-[var(--color-text-brand)] hover:underline"
             >
               Forgot password?
@@ -209,7 +211,7 @@ function Locked({ email, until, onBack }: { email: string; until: Date; onBack: 
         Reset it now and you can sign in straight away — you don’t need to wait for the 15 minutes.
       </TipCard>
       <div className="flex flex-wrap gap-[12px]">
-        <WebButton onClick={() => router.push(`/forgot-password?email=${encodeURIComponent(email)}`)}>Reset password</WebButton>
+        <WebButton onClick={() => router.push(email.includes('@') ? `/forgot-password?email=${encodeURIComponent(email)}` : '/forgot-password')}>Reset password</WebButton>
         <WebButton variant="ghost" onClick={onBack}>Back to sign in</WebButton>
       </div>
     </>

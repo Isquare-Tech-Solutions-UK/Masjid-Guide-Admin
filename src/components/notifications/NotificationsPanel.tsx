@@ -101,7 +101,7 @@ export default function NotificationsPanel({ isOpen, onClose, onUnread, containe
         ) : data.items.length === 0 ? (
           <div className="flex flex-col items-center gap-[8px] px-[20px] py-[40px] text-center border-t border-[var(--color-border-default)]">
             <span className="p-[10px] rounded-[12px] bg-[var(--color-bg-brand-subtle)] text-[var(--color-text-brand)] flex">
-              <MaskIcon src="/icons/nav/notification.svg" size={20} />
+              <MaskIcon src="/icons/line/notification.svg" size={20} />
             </span>
             <p className="font-urbanist font-semibold text-[16px] leading-[24px] text-[var(--color-text-primary)]">You’re all caught up</p>
             <p className="font-inter text-[13px] leading-[18px] text-[var(--color-text-secondary)] max-w-[300px]">

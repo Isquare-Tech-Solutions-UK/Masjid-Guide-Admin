@@ -12,6 +12,7 @@ import { fieldError, masjidChoicesOf, withRequestRef } from '@/lib/api/errors';
 import { setKeepSignedIn } from '@/lib/session-preference';
 import type { LoginFormData, LoginFormErrors } from '@/types';
 import type { MasjidRef } from '@/types/api';
+import MaskIcon from '@/components/ui/MaskIcon';
 
 /** How many wrong tries pause sign-in (the backend's LoginThrottle). */
 const MAX_TRIES = 5;
@@ -162,8 +163,7 @@ export default function LoginPage() {
                   peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--color-border-brand)] peer-focus-visible:ring-offset-1"
               >
                 {keepSignedIn && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src="/icons/access/check-16.svg" alt="" width={16} height={16} />
+                  <MaskIcon src="/icons/ui/check.svg" size={16} className="text-white" />
                 )}
               </span>
               <span className="font-inter text-[14px] leading-[20px] text-[var(--color-text-primary)]">Keep me signed in</span>
@@ -202,7 +202,7 @@ function Locked({ email, until, onBack }: { email: string; until: Date; onBack: 
   const router = useRouter();
   return (
     <>
-      <IconWell icon="/icons/access/lock.svg" />
+      <IconWell icon="/icons/line/lock.svg" />
       <AccessHeading title="Sign-in is paused for 15 minutes">
         There were {MAX_TRIES} wrong tries for {email || 'this email'}, so we’ve paused sign-in to keep the masjid safe.
         You can try again at {time}.

@@ -22,7 +22,7 @@ export default function PrayerDayCard({ prayer, label, main, begins, state = 'no
         ${current ? 'bg-[var(--color-bg-brand)]' : next ? 'bg-[var(--color-bg-brand-subtle)] border-[1.5px] border-[var(--color-border-brand)]' : 'bg-[var(--color-bg-surface)] border border-[var(--color-border-default)]'}`}
       aria-current={current ? 'time' : undefined}
     >
-      <MaskIcon src={`/icons/home/${prayer}.svg`} size={24} className={current ? 'text-white' : 'text-[var(--color-text-brand)]'} />
+      <MaskIcon src={`/icons/prayer/${prayer}.svg`} size={24} className={current ? 'text-white' : 'text-[var(--color-text-brand)]'} />
       <p className={`font-urbanist font-bold text-[11px] leading-[14px] tracking-[0.8px] uppercase
         ${current ? 'text-[var(--color-text-on-brand-muted)]' : next ? 'text-[var(--color-text-brand)]' : 'text-[var(--color-text-tertiary)]'}`}>
         {label}

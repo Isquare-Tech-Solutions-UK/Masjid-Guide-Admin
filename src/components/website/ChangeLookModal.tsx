@@ -72,7 +72,7 @@ export default function ChangeLookModal({ current, preview, onClose, onSave, pla
           <WebButton variant="ghost" onClick={onClose}>Cancel</WebButton>
           {locked && (
             <a href={PLAN_PHONE_URL} title={`Call ${PLAN_PHONE}`} className="inline-flex items-center justify-center gap-[8px] h-[40px] px-[16px] rounded-[8px] bg-[var(--color-bg-brand-subtle)] font-inter font-medium text-[13px] leading-[18px] text-[var(--color-text-brand)] whitespace-nowrap hover:bg-[#dcefe3] transition-colors">
-              <MaskIcon src="/icons/plans/call.svg" size={16} />
+              <MaskIcon src="/icons/line/call.svg" size={16} />
               Call us about {PLAN_LABEL[needs]}
             </a>
           )}

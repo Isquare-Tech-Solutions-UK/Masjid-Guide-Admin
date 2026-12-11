@@ -57,7 +57,7 @@ export default function MonthTable({ title, hijriRange, days, todayIso, loading,
             </p>
           )}
           <EmptyState
-            icon="/icons/nav/salah.svg"
+            icon="/icons/islamic/salah.svg"
             title={`No prayer times for ${monthName} yet`}
             action={{ label: 'Upload a file', onClick: onUpload }}
             secondary={{ label: 'Type them in instead', onClick: onTypeIn }}
@@ -142,7 +142,7 @@ function DayRow({ iso, saved, isToday, onEdit }: { iso: string; saved: PrayerTim
           title={saved ? 'Edit this day' : 'Add times'}
           className="size-[32px] flex items-center justify-center rounded-[8px] text-[var(--color-icon-secondary)] hover:bg-[var(--color-bg-hover)] hover:text-[var(--color-text-primary)]"
         >
-          <MaskIcon src="/icons/ui/edit.svg" size={20} />
+          <MaskIcon src="/icons/line/edit.svg" size={20} />
         </button>
       </div>
     </div>

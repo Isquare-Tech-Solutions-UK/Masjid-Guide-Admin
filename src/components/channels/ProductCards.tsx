@@ -44,7 +44,7 @@ function ProductCard({ icon, title, subtitle, status, facts, includedIn, plan, a
         {facts.map((f, i) => (
           <li key={i} className="flex items-start gap-[8px]">
             <MaskIcon
-              src={f.warning ? '/icons/ui/danger.svg' : '/icons/access/check-16.svg'}
+              src={f.warning ? '/icons/line/danger.svg' : '/icons/ui/check.svg'}
               size={16}
               className={`mt-[1px] shrink-0 ${f.warning ? 'text-[var(--color-text-danger)]' : 'text-[var(--color-text-primary)]'}`}
             />
@@ -91,7 +91,7 @@ export function ApplicationCard({ app, plan, onManage, onShare }: { app: Channel
       ];
   return (
     <ProductCard
-      icon="/icons/access/mobile.svg"
+      icon="/icons/line/mobile.svg"
       title="Application"
       subtitle="Your masjid’s own app"
       status={APP_STATUS[app.status]}
@@ -135,7 +135,7 @@ export function PagesCard({ website, plan, onManage }: { website: ChannelsWebsit
         <>
           <WebButton onClick={onManage}>Manage</WebButton>
           <WebLinkButton href={`https://${website.address}`} external variant="ghost">
-            <MaskIcon src="/icons/plans/export.svg" size={16} />
+            <MaskIcon src="/icons/line/export.svg" size={16} />
             Open website
           </WebLinkButton>
         </>
@@ -150,7 +150,7 @@ export function ScreensCard({ theme, screens, plan, onManage, onConnect }: { the
   const none = screens.length === 0;
   return (
     <ProductCard
-      icon="/icons/access/monitor-mobile.svg"
+      icon="/icons/line/monitor-mobbile.svg"
       title="Screens"
       subtitle="Prayer times on your TVs"
       status={{ label: screensBadge(screens.length), tone: none ? 'finished' : 'live' }}

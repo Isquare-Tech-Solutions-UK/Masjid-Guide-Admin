@@ -57,7 +57,7 @@ export default function CoverImageField({ file, existingUrl, onChange }: CoverIm
           className="flex flex-col items-center justify-center gap-[8px] py-[28px] px-[16px] rounded-[12px] border border-dashed border-[var(--color-border-strong)] bg-[var(--color-bg-surface-subtle)] hover:bg-[var(--color-bg-hover)] transition-colors"
         >
           <span className="size-[40px] rounded-full bg-[var(--color-bg-brand-subtle)] flex items-center justify-center text-[var(--color-text-brand)]">
-            <MaskIcon src="/icons/events/gift.svg" size={20} />
+            <MaskIcon src="/icons/line/gift.svg" size={20} />
           </span>
           <span className="font-inter font-medium text-[14px] leading-[20px] text-[var(--color-text-primary)]">Add a cover image</span>
           <span className="font-inter text-[12px] leading-[16px] text-[var(--color-text-tertiary)]">JPG or PNG, landscape, at least 1200 × 600 · Max 5 MB</span>

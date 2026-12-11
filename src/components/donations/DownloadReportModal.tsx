@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import type { Campaign } from '@/types';
 import WebModal from '@/components/ui/WebModal';
 import WebButton from '@/components/ui/WebButton';
-import DateField from '@/components/ui/DateField';
+import { DateRangeField } from '@/components/ui/DateField';
 import SelectField from '@/components/ui/SelectField';
 import Checkbox from '@/components/ui/Checkbox';
 import { useAuth } from '@/contexts/AuthContext';
@@ -111,10 +111,15 @@ export default function DownloadReportModal({ campaigns, campaignId = '', onClos
       }
     >
       <div className="flex flex-col gap-[6px]">
-        <div className="flex flex-col sm:flex-row gap-[16px]">
-          <DateField label="From" value={from} onChange={setFrom} error={badRange ? ' ' : undefined} />
-          <DateField label="To" value={to} onChange={setTo} min={from} error={badRange ? ' ' : undefined} />
-        </div>
+        <DateRangeField
+          fromLabel="From"
+          toLabel="To"
+          from={from}
+          to={to}
+          onChange={(a, b) => { setFrom(a); setTo(b); }}
+          fromError={badRange ? ' ' : undefined}
+          toError={badRange ? ' ' : undefined}
+        />
         {badRange && <p className="font-inter text-[12px] leading-[16px] text-[var(--color-text-danger)]">The end date can’t be before the start date.</p>}
       </div>
       <SelectField

@@ -4,13 +4,13 @@ import type { AdminNotification } from '@/lib/api/notifications';
 
 const BRAND = 'bg-[var(--color-bg-brand-subtle)] text-[var(--color-text-brand)]';
 const LOOKS: Record<string, { icon: string; tone: string }> = {
-  donation_failed: { icon: '/icons/ui/danger.svg', tone: 'bg-[var(--color-bg-danger-subtle)] text-[var(--color-text-danger)]' },
-  prayer_times_missing: { icon: '/icons/nav/salah.svg', tone: 'bg-[var(--color-bg-warning-subtle)] text-[var(--color-text-gold)]' },
-  campaign_milestone: { icon: '/icons/nav/charity.svg', tone: BRAND },
-  reminder_sent: { icon: '/icons/nav/calendar.svg', tone: BRAND },
-  payout_sent: { icon: '/icons/ui/wallet-2.svg', tone: BRAND },
+  donation_failed: { icon: '/icons/line/danger.svg', tone: 'bg-[var(--color-bg-danger-subtle)] text-[var(--color-text-danger)]' },
+  prayer_times_missing: { icon: '/icons/islamic/salah.svg', tone: 'bg-[var(--color-bg-warning-subtle)] text-[var(--color-text-gold)]' },
+  campaign_milestone: { icon: '/icons/islamic/charity.svg', tone: BRAND },
+  reminder_sent: { icon: '/icons/line/calendar.svg', tone: BRAND },
+  payout_sent: { icon: '/icons/line/wallet-2.svg', tone: BRAND },
 };
-const FALLBACK = { icon: '/icons/nav/notification.svg', tone: BRAND };
+const FALLBACK = { icon: '/icons/line/notification.svg', tone: BRAND };
 
 /** Where a row's link goes, from what it is about. */
 function hrefOf(n: AdminNotification): string | null {

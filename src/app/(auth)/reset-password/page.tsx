@@ -9,6 +9,7 @@ import WebButton, { WebLinkButton } from '@/components/ui/WebButton';
 import { checkResetLinkApi, forgotPasswordApi, resetPasswordApi, type ResetLinkInfo } from '@/lib/api/auth';
 import { ApiError } from '@/lib/api/client';
 import { fieldError, messageOf, withRequestRef } from '@/lib/api/errors';
+import MaskIcon from '@/components/ui/MaskIcon';
 
 /**
  * Where password reset and invitation emails land:
@@ -138,8 +139,7 @@ function NewPasswordForm({ token, link, onDone, onExpired }: { token: string; li
               <span
                 className={`size-[18px] rounded-full flex items-center justify-center shrink-0 ${rule.met ? 'bg-[var(--color-bg-brand)]' : 'bg-[var(--color-bg-disabled)]'}`}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/icons/access/check-12.svg" alt="" width={12} height={12} />
+                <MaskIcon src="/icons/ui/check.svg" size={12} className="text-white" />
               </span>
               <span className={`font-inter text-[13px] leading-[18px] ${rule.met ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-tertiary)]'}`}>
                 {rule.label}
@@ -176,7 +176,7 @@ function LinkExpired({ email, onSent }: { email?: string; onSent: (email: string
 
   return (
     <>
-      <IconWell icon="/icons/access/clock.svg" />
+      <IconWell icon="/icons/line/clock.svg" />
       <AccessHeading title="This link has expired">
         {email
           ? `Reset links work for 30 minutes. Send a new one to ${email} and use it straight away.`
@@ -201,7 +201,7 @@ function LinkExpired({ email, onSent }: { email?: string; onSent: (email: string
 function PasswordSaved() {
   return (
     <>
-      <IconWell icon="/icons/access/lock.svg" />
+      <IconWell icon="/icons/line/lock.svg" />
       <AccessHeading title="Password saved">
         You can sign in with your new password now. Any other devices signed in to this account have been signed out.
       </AccessHeading>

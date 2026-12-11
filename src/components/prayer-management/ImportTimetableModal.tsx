@@ -124,7 +124,7 @@ export default function ImportTimetableModal({ onClose, onImported }: ImportTime
       {file ? (
         <div className="flex items-center gap-[12px] p-[16px] rounded-[16px] bg-[var(--color-bg-canvas)]">
           <span className="size-[40px] shrink-0 rounded-full bg-[var(--color-bg-brand-subtle)] flex items-center justify-center">
-            <MaskIcon src="/icons/ui/document-download.svg" size={20} className="text-[var(--color-text-brand)]" />
+            <MaskIcon src="/icons/line/document-download.svg" size={20} className="text-[var(--color-text-brand)]" />
           </span>
           <div className="flex-1 min-w-0">
             <p className="font-inter font-medium text-[14px] leading-[20px] text-[var(--color-text-primary)] truncate">{file.name}</p>
@@ -146,7 +146,7 @@ export default function ImportTimetableModal({ onClose, onImported }: ImportTime
           className={`flex flex-col items-center gap-[8px] px-[16px] py-[32px] rounded-[16px] border border-dashed transition-colors
             ${dragging ? 'border-[var(--color-border-brand)] bg-[var(--color-bg-brand-subtle)]' : 'border-[var(--color-border-strong)] bg-[var(--color-bg-canvas)] hover:border-[var(--color-border-brand)]'}`}
         >
-          <MaskIcon src="/icons/ui/document-download.svg" size={20} className="text-[var(--color-text-brand)]" />
+          <MaskIcon src="/icons/line/document-download.svg" size={20} className="text-[var(--color-text-brand)]" />
           <span className="font-inter font-medium text-[14px] leading-[20px] text-[var(--color-text-primary)]">Choose a CSV file or drop it here</span>
           <span className="font-inter text-[12px] leading-[16px] text-[var(--color-text-tertiary)]">Times can be 13:15 or 1:15 pm; dates 2026-12-05 or 05/12/2026.</span>
         </button>
@@ -154,7 +154,7 @@ export default function ImportTimetableModal({ onClose, onImported }: ImportTime
 
       {result && goodDays > 0 && (
         <div className="flex items-center gap-[10px] px-[16px] py-[12px] rounded-[12px] bg-[var(--color-bg-brand-subtle)]">
-          <MaskIcon src="/icons/ui/tick-circle.svg" size={20} className="text-[var(--color-text-brand)] shrink-0" />
+          <MaskIcon src="/icons/line/tick-circle.svg" size={20} className="text-[var(--color-text-brand)] shrink-0" />
           <p className="font-inter font-medium text-[13px] leading-[18px] text-[var(--color-text-brand)]">
             {plural(goodDays, 'day')} {goodDays === 1 ? 'is' : 'are'} ready to import ({result.firstDate === result.lastDate ? day(result.firstDate) : `${day(result.firstDate)} – ${day(result.lastDate)}`}).
             {result.updatedDays > 0 && ` ${plural(result.updatedDays, 'saved day')} will be replaced.`}
@@ -165,7 +165,7 @@ export default function ImportTimetableModal({ onClose, onImported }: ImportTime
       {result && result.problems.length > 0 && (
         <>
           <div className="flex items-center gap-[10px] px-[16px] py-[12px] rounded-[12px] bg-[var(--color-bg-warning-subtle)]">
-            <MaskIcon src="/icons/ui/danger.svg" size={20} className="text-[var(--color-text-warning)] shrink-0" />
+            <MaskIcon src="/icons/line/danger.svg" size={20} className="text-[var(--color-text-warning)] shrink-0" />
             <p className="font-inter font-medium text-[13px] leading-[18px] text-[var(--color-text-warning)]">
               {goodDays === 0
                 ? 'Nothing in this file can be imported yet. Fix these and upload it again.'

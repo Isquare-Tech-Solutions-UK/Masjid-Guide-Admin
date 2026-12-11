@@ -25,8 +25,8 @@ const INTER = 'var(--font-inter), Inter, system-ui, sans-serif';
 const PRIMARY = '#077734';
 
 const PRAYER_ICON: Record<string, string> = {
-  fajr: '/icons/home/fajr.svg', sunrise: '/icons/home/sunrise.svg', zuhr: '/icons/home/zuhr.svg',
-  asr: '/icons/home/asr.svg', maghrib: '/icons/home/maghrib.svg', isha: '/icons/home/isha.svg',
+  fajr: '/icons/prayer/fajr.svg', sunrise: '/icons/prayer/sunrise.svg', zuhr: '/icons/prayer/zuhr.svg',
+  asr: '/icons/prayer/asr.svg', maghrib: '/icons/prayer/maghrib.svg', isha: '/icons/prayer/isha.svg',
 };
 
 function Glyph({ src, size, style }: { src: string; size: number; style?: CSSProperties }) {
@@ -48,7 +48,7 @@ export default function TvPreview({ theme: t, content: c, display, emergency, co
     return (
       <div className={frame}>
         <div className={`aspect-video ${inner} overflow-hidden flex flex-col items-center justify-center text-center text-white`} style={{ backgroundColor: '#a8181b', padding: `${q(80)} ${q(180)}`, gap: q(32), fontFamily: URBANIST }} role="img" aria-label={`Emergency message on the screens: ${emergency.message}`}>
-          <span className="rounded-full bg-white flex items-center justify-center" style={{ padding: q(44), color: '#a8181b' }}><Glyph src="/icons/ui/danger.svg" size={64} /></span>
+          <span className="rounded-full bg-white flex items-center justify-center" style={{ padding: q(44), color: '#a8181b' }}><Glyph src="/icons/line/danger.svg" size={64} /></span>
           <span className="font-bold" style={{ fontSize: q(24), lineHeight: 1.2, letterSpacing: q(2.4) }}>EMERGENCY</span>
           <span className="font-bold" style={{ fontSize: q(96), lineHeight: 1, letterSpacing: q(-0.96) }}>{emergency.message}</span>
           <span className="rounded-full bg-white font-medium" style={{ marginTop: q(24), padding: `${q(12)} ${q(28)}`, fontSize: q(26), lineHeight: 1.35, color: '#1a1b25', fontFamily: INTER }}>
@@ -92,7 +92,7 @@ export default function TvPreview({ theme: t, content: c, display, emergency, co
             {c.logoUrl
               // eslint-disable-next-line @next/next/no-img-element
               ? <img src={c.logoUrl} alt="" className="size-full object-contain" style={{ padding: q(10) }} />
-              : <Glyph src="/icons/nav/mosque.svg" size={40} />}
+              : <Glyph src="/icons/islamic/mosque-01.svg" size={40} />}
           </span>
           <span className="flex-1 min-w-0 flex flex-col" style={{ gap: q(2) }}>
             <span className="font-bold truncate" style={{ fontSize: q(44), lineHeight: 1.2 }}>{c.masjidName}</span>
@@ -118,7 +118,7 @@ export default function TvPreview({ theme: t, content: c, display, emergency, co
                 <div className="flex-1 min-h-0 flex items-center" style={{ padding: `${q(32)} ${q(36)} ${q(26)}`, gap: q(32) }}>
                   {info === 'news' && (
                     <>
-                      <span className="shrink-0 rounded-full flex items-center justify-center" style={{ padding: q(26), backgroundColor: t.accent, color: t.onAccent }}><Glyph src="/icons/nav/announcements.svg" size={48} /></span>
+                      <span className="shrink-0 rounded-full flex items-center justify-center" style={{ padding: q(26), backgroundColor: t.accent, color: t.onAccent }}><Glyph src="/icons/line/notification-bing.svg" size={48} /></span>
                       <InfoText label="ANNOUNCEMENT" title={c.news[0].title} body={c.news[0].text} styles={{ label, title, body }} />
                     </>
                   )}

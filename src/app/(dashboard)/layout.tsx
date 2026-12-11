@@ -30,14 +30,18 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
   const router = useRouter();
+  // Still on the temporary password from our team: choose one first (13.01).
+  const mustChoosePassword = Boolean(user?.mustChangePassword);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
       router.push('/login?clear');
+    } else if (!isLoading && mustChoosePassword) {
+      router.replace('/choose-password');
     }
-  }, [isLoading, isAuthenticated, router]);
+  }, [isLoading, isAuthenticated, mustChoosePassword, router]);
 
   if (isLoading) {
     return (
@@ -47,7 +51,7 @@ export default function DashboardLayout({
     );
   }
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated || mustChoosePassword) {
     return null;
   }
 

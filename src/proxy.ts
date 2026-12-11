@@ -14,6 +14,7 @@ const PROTECTED_PATHS = [
     '/profile',
     '/help',
     '/account',
+    '/choose-password',
 ];
 
 /**

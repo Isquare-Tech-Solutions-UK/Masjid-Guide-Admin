@@ -91,6 +91,8 @@ export interface AdminUserResponse {
     role: 'super_admin' | 'admin';
     lastLoginAt: string | null;
     createdAt: string;
+    /** Still on the temporary password from the Masjid Guide team (MG Console). */
+    mustChangePassword?: boolean;
 }
 
 export interface MessageResponse {

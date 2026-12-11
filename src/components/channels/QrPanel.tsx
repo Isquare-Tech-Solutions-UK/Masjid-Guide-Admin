@@ -45,7 +45,7 @@ export default function QrPanel({ link, colour, logoUrl, muted, caption, onDownl
       <p className="font-inter text-[12px] leading-[16px] text-[var(--color-text-tertiary)] text-center">{caption}</p>
       <WebButton variant="secondary" fullWidth disabled={muted || !onDownload} isLoading={downloading} onClick={onDownload}
         className="disabled:bg-[var(--color-bg-disabled)] disabled:text-[var(--color-text-disabled)] disabled:border-transparent">
-        <MaskIcon src="/icons/ui/document-download.svg" size={16} />
+        <MaskIcon src="/icons/line/document-download.svg" size={16} />
         Download QR code
       </WebButton>
     </div>

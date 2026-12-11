@@ -6,7 +6,7 @@ import WebModal from '@/components/ui/WebModal';
 import WebButton from '@/components/ui/WebButton';
 import WebField from '@/components/ui/WebField';
 import SelectField from '@/components/ui/SelectField';
-import DateField from '@/components/ui/DateField';
+import { DateRangeField } from '@/components/ui/DateField';
 import Switch from '@/components/ui/Switch';
 import Checkbox from '@/components/ui/Checkbox';
 import CampaignPreview from './CampaignPreview';
@@ -224,8 +224,17 @@ export default function CampaignFormModal({ campaign, others = [], raisedSoFar =
                   helper="People see progress towards this"
                 />
               </div>
-              <DateField label="Starts" value={start} onChange={setStart} weekday min={live ? undefined : today} />
-              <DateField label="Ends" value={end} onChange={setEnd} weekday min={start} error={errors.dates} />
+              <DateRangeField
+                className="contents"
+                fromLabel="Starts"
+                toLabel="Ends"
+                from={start}
+                to={end}
+                onChange={(a, b) => { setStart(a); setEnd(b); }}
+                weekday
+                min={live ? undefined : today}
+                toError={errors.dates}
+              />
             </div>
             {errors.dates && <p className="font-inter text-[12px] leading-[16px] text-[var(--color-text-danger)]">{errors.dates}</p>}
           </div>

@@ -5,10 +5,10 @@ import MaskIcon from '@/components/ui/MaskIcon';
 export type ProductView = 'overview' | 'app' | 'website' | 'tv';
 
 const ITEMS: { key: ProductView; label: string; icon: string }[] = [
-  { key: 'overview', label: 'Overview', icon: '/icons/plans/element-3.svg' },
-  { key: 'app', label: 'Application', icon: '/icons/access/mobile.svg' },
+  { key: 'overview', label: 'Overview', icon: '/icons/line/element-3.svg' },
+  { key: 'app', label: 'Application', icon: '/icons/line/mobile.svg' },
   { key: 'website', label: 'Pages', icon: '/icons/access/global.svg' },
-  { key: 'tv', label: 'Screens', icon: '/icons/access/monitor-mobile.svg' },
+  { key: 'tv', label: 'Screens', icon: '/icons/line/monitor-mobbile.svg' },
 ];
 
 /** Overview / Application / Pages / Screens under the My Masjid tabs (Figma "Product Sub-nav"). */

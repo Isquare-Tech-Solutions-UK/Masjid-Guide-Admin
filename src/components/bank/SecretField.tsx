@@ -41,7 +41,7 @@ export default function SecretField({ label, value, onChange, placeholder, helpe
           aria-pressed={shown}
           className={`shrink-0 size-[32px] rounded-full flex items-center justify-center hover:bg-[var(--color-bg-hover)] ${shown ? 'text-[var(--color-text-brand)]' : 'text-[var(--color-text-secondary)]'}`}
         >
-          <MaskIcon src="/icons/bank/eye.svg" size={20} />
+          <MaskIcon src="/icons/line/eye.svg" size={20} />
         </button>
       </div>
       {note && (

@@ -53,14 +53,14 @@ export default function EventsTable({ events, now, onView, onEdit, onRemove }: E
                 <td className={td}><StatusTag tone={STATUS_TAG[status].tone} label={STATUS_TAG[status].label} /></td>
                 <td className={td}>
                   <div className="flex items-center justify-end gap-[2px]">
-                    <IconButton variant="plain" icon="/icons/events/eye.svg" label={`View ${e.title}`} onClick={() => onView(e)} />
+                    <IconButton variant="plain" icon="/icons/line/eye.svg" label={`View ${e.title}`} onClick={() => onView(e)} />
                     {editable && (
                       <>
-                        <IconButton variant="plain" icon="/icons/ui/edit.svg" label={`Edit ${e.title}`} onClick={() => onEdit(e)} />
+                        <IconButton variant="plain" icon="/icons/line/edit.svg" label={`Edit ${e.title}`} onClick={() => onEdit(e)} />
                         <IconButton
                           variant="plain"
                           tone="danger"
-                          icon="/icons/events/trash.svg"
+                          icon="/icons/line/trash.svg"
                           label={status === 'draft' ? `Delete ${e.title}` : `Cancel ${e.title}`}
                           onClick={() => onRemove(e)}
                         />

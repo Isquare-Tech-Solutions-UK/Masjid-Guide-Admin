@@ -43,7 +43,7 @@ function ConfirmEmail() {
     case 'done':
       return (
         <>
-          <IconWell icon="/icons/access/sms.svg" />
+          <IconWell icon="/icons/line/sms.svg" />
           <AccessHeading title="Email confirmed">Sign in with your new email from now on. Your password hasn’t changed.</AccessHeading>
           <WebLinkButton href="/login">Go to sign in</WebLinkButton>
         </>
@@ -51,7 +51,7 @@ function ConfirmEmail() {
     case 'expired':
       return (
         <>
-          <IconWell icon="/icons/access/clock.svg" />
+          <IconWell icon="/icons/line/clock.svg" />
           <AccessHeading title="This link has expired">
             {state.message && state.message !== 'This link is invalid or has expired'
               ? state.message

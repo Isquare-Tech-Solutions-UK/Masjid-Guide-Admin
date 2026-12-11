@@ -65,7 +65,7 @@ export default function StripeKeysForm({ status, onSaved, onCancel }: StripeKeys
     <section className="flex flex-col gap-[20px] p-[24px] rounded-[20px] border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] min-w-0">
       <div className="flex items-start gap-[16px]">
         <span className="shrink-0 p-[12px] rounded-[12px] bg-[var(--color-bg-brand-subtle)] text-[var(--color-text-brand)]">
-          <MaskIcon src="/icons/bank/card.svg" size={24} />
+          <MaskIcon src="/icons/line/card.svg" size={24} />
         </span>
         <div className="flex-1 min-w-0 flex flex-col gap-[4px]">
           <div className="flex flex-wrap items-center gap-[8px]">
@@ -117,7 +117,7 @@ export default function StripeKeysForm({ status, onSaved, onCancel }: StripeKeys
       </div>
 
       <p className="flex items-center gap-[8px] font-inter text-[12px] leading-[16px] text-[var(--color-text-tertiary)]">
-        <MaskIcon src="/icons/bank/lock.svg" size={16} className="shrink-0" />
+        <MaskIcon src="/icons/line/lock.svg" size={16} className="shrink-0" />
         Keys are stored encrypted. Masjid Guide never sees or holds your money.
       </p>
     </section>

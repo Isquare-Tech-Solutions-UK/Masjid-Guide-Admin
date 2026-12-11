@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 
 interface MaskIconProps {
-  /** Path under /public, e.g. "/icons/nav/home.svg". */
+  /** Path under /public, e.g. "/icons/line/home.svg". */
   src: string;
   /** Rendered size in px (the design's icon frame). */
   size: number;

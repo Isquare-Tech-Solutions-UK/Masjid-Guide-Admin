@@ -123,7 +123,7 @@ export default function RepeatOptions({ rule, onChange, first }: RepeatOptionsPr
 
       {first && (
         <div className="flex items-center gap-[8px] px-[12px] py-[10px] rounded-[8px] bg-[var(--color-bg-brand-subtle)]">
-          <MaskIcon src="/icons/ui/calendar.svg" size={16} className="shrink-0 text-[var(--color-text-brand)]" />
+          <MaskIcon src="/icons/line/calendar.svg" size={16} className="shrink-0 text-[var(--color-text-brand)]" />
           <p className="font-inter text-[12px] leading-[16px] text-[var(--color-text-secondary)]">
             <span className="font-medium text-[13px] text-[var(--color-text-brand)]">
               {label}, {twelveHour(first)}

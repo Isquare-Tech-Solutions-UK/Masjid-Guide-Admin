@@ -24,7 +24,7 @@ export default function ResetEmailSent({ email }: { email: string }) {
 
   return (
     <>
-      <IconWell icon="/icons/access/sms.svg" />
+      <IconWell icon="/icons/line/sms.svg" />
       <AccessHeading title="Check your inbox">
         If {email} belongs to an admin account, we’ve sent a link to reset your password. It expires in 30 minutes.
       </AccessHeading>

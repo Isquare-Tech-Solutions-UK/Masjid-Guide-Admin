@@ -8,6 +8,7 @@ import WebField from '@/components/ui/WebField';
 import WebButton, { WebLinkButton } from '@/components/ui/WebButton';
 import { forgotPasswordApi } from '@/lib/api/auth';
 import { fieldError, messageOf, withRequestRef } from '@/lib/api/errors';
+import MaskIcon from '@/components/ui/MaskIcon';
 
 /** Figma 01.04 · Forgot password, then 01.05 · Reset email sent. */
 export default function ForgotPasswordPage() {
@@ -69,8 +70,7 @@ function ForgotPassword() {
         <WebButton type="submit" fullWidth isLoading={isLoading}>Send reset link</WebButton>
       </form>
       <div className="w-full flex items-center gap-[12px] p-[16px] rounded-[16px] border border-[var(--color-border-default)] bg-[var(--color-bg-surface)]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icons/access/user.svg" alt="" width={20} height={20} />
+        <MaskIcon src="/icons/line/user.svg" size={20} className="text-[var(--color-icon-secondary)] shrink-0" />
         <p className="font-inter text-[13px] leading-[18px] text-[var(--color-text-secondary)]">
           Not sure which email? Call Masjid Guide support and we’ll help you get back in.
         </p>

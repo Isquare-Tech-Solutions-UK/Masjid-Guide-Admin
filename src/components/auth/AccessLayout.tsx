@@ -17,13 +17,10 @@ export default function AccessLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen flex bg-[var(--color-bg-canvas)]">
       <aside className="hidden lg:flex relative overflow-hidden basis-[43%] shrink-0 flex-col justify-between gap-[48px] p-[64px] bg-[var(--color-bg-brand)]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <MaskIcon
           src="/icons/islamic/rub-el-hizb.svg"
-          alt=""
-          width={432}
-          height={432}
-          className="absolute left-[42%] top-[47%] pointer-events-none select-none"
+          size={432}
+          className="absolute left-[42%] top-[47%] pointer-events-none select-none text-white opacity-[0.12]"
         />
 
         <MasjidGuideLogo variant="dark" height={44} priority className="relative self-start" />
@@ -38,9 +35,8 @@ export default function AccessLayout({ children }: { children: ReactNode }) {
           <ul className="flex flex-col gap-[10px]">
             {CHANNELS.map((c) => (
               <li key={c.text} className="flex items-center gap-[10px]">
-                <span className="w-[20px] flex justify-center shrink-0">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={c.icon} alt="" width={c.w} height={c.h} />
+                <span className="w-[20px] flex justify-center shrink-0 text-[var(--color-text-on-brand)]">
+                  <MaskIcon src={c.icon} size={c.w} />
                 </span>
                 <span className="font-inter font-medium text-[16px] leading-[24px] text-[var(--color-text-on-brand)]">{c.text}</span>
               </li>
@@ -49,9 +45,8 @@ export default function AccessLayout({ children }: { children: ReactNode }) {
         </div>
 
         <div className="relative flex items-center gap-[10px] p-[16px] rounded-[16px] border border-[var(--color-border-on-brand)] bg-[var(--color-bg-on-brand-subtle)]">
-          <MaskIcon src="/icons/line/heart.svg" size={18} className="text-[var(--color-text-on-brand)] shrink-0" />
-          <p className="font-inter text-[14px] leading-[20px] text-[var(--color-text-on-brand)]">
-            Built for masjids by iSquare Tech Solutions.
+          <p className="font-inter text-[14px] leading-[20px] text-[var(--color-text-on-brand-muted)]">
+            Powered by <span className="font-semibold text-[var(--color-text-on-brand)]">Masjid Guide</span>
           </p>
         </div>
       </aside>

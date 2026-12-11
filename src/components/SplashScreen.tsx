@@ -1,15 +1,22 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
 import MasjidGuideLogo from '@/components/brand/MasjidGuideLogo';
+import MaskIcon from '@/components/ui/MaskIcon';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface SplashScreenProps {
   onComplete?: () => void;
   duration?: number;
 }
 
+/**
+ * Splash while the dashboard opens (Figma 01.08): deep green with the
+ * Rub el Hizb lattice, the masjid's logo tile and name, a loading line, and
+ * "Powered by Masjid Guide" at the foot.
+ */
 export default function SplashScreen({ onComplete, duration = 2500 }: SplashScreenProps) {
+  const { masjid } = useAuth();
   const [isVisible, setIsVisible] = useState(true);
   const [fadeOut, setFadeOut] = useState(false);
 
@@ -29,57 +36,52 @@ export default function SplashScreen({ onComplete, duration = 2500 }: SplashScre
 
   return (
     <div
-      className={`fixed inset-0 z-50 overflow-hidden transition-opacity duration-500 ${
+      className={`fixed inset-0 z-50 overflow-hidden flex flex-col items-center justify-center pb-[36px] transition-opacity duration-500 ${
         fadeOut ? 'opacity-0' : 'opacity-100'
       }`}
-      style={{ backgroundColor: '#fafbfb' }}
+      style={{
+        background:
+          'radial-gradient(50% 55.6% at 50% 50%, rgba(7,119,52,0.9) 0%, rgba(6,78,36,0) 100%), #064E24',
+      }}
     >
-      {/* Center content: logo + title + loading dots */}
-      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-6">
-        {/* Logo + Title */}
-        <div className="flex flex-col items-center gap-3">
-          {/* One console serves every masjid, so it carries the platform logo */}
-          <MasjidGuideLogo height={64} priority />
-          <p
-            className="text-[16px] leading-normal"
-            style={{ fontFamily: "'Inter', sans-serif", color: '#0E4F55' }}
-          >
-            Admin
-          </p>
-        </div>
+      <div
+        aria-hidden
+        className="absolute inset-0 opacity-55 pointer-events-none"
+        style={{ backgroundImage: 'url(/patterns/rub-el-hizb-lattice.svg)', backgroundSize: '1440px 810px', backgroundRepeat: 'repeat' }}
+      />
+      <div
+        aria-hidden
+        className="absolute inset-0 pointer-events-none"
+        style={{ backgroundImage: 'linear-gradient(180deg, rgba(6,78,36,0.85) 0%, rgba(6,78,36,0) 35%, rgba(6,78,36,0) 70%, rgba(6,78,36,0.95) 100%)' }}
+      />
 
-        {/* Bouncing dots loading animation */}
-        <div className="flex items-center gap-2">
-          {[0, 1, 2].map((i) => (
-            <span
-              key={i}
-              className="block w-2 h-2 rounded-full"
-              style={{
-                backgroundColor: '#077734',
-                animation: `splashBounce 1.2s ease-in-out infinite`,
-                animationDelay: `${i * 0.2}s`,
-              }}
-            />
-          ))}
+      <div className="relative flex flex-col items-center">
+        <div className="size-[120px] rounded-[37.5px] bg-white flex items-center justify-center shadow-[0_16.8px_24px_rgba(0,26,10,0.35)]">
+          <MaskIcon src="/icons/islamic/mosque-01.svg" size={68} className="text-[var(--color-bg-brand)]" />
         </div>
-      </div>
-
-      {/* iSquare logo pinned at bottom */}
-      <div className="absolute bottom-[40px] left-1/2 -translate-x-1/2">
-        <div className="relative w-[120px] h-[38px]">
-          <Image
-            src="/images/isquare-logo.png"
-            alt="iSquare Tech Solutions"
-            fill
-            className="object-contain"
+        <p className="mt-[31px] font-urbanist font-bold text-[40px] leading-[48px] tracking-[-1px] text-white text-center">
+          {masjid?.name ?? 'Masjid Guide'}
+        </p>
+        <p className="mt-[8px] font-inter font-medium text-[18px] leading-[24px] text-[var(--color-text-on-brand-muted)] text-center">
+          Admin dashboard
+        </p>
+        <div className="mt-[50px] h-[4px] w-[240px] rounded-[2px] bg-white/20 overflow-hidden" role="progressbar" aria-label="Opening the dashboard">
+          <div
+            className="h-full rounded-[2px] bg-white"
+            style={{ animation: `splashFill ${duration}ms ease-out forwards` }}
           />
         </div>
       </div>
 
+      <div className="absolute bottom-[40px] left-1/2 -translate-x-1/2 flex items-center gap-[10px] px-[20px] py-[10px]">
+        <span className="font-inter font-medium text-[15px] tracking-[0.3px] text-[var(--color-text-on-brand-muted)] whitespace-nowrap">Powered by</span>
+        <MasjidGuideLogo variant="dark" height={25} priority />
+      </div>
+
       <style>{`
-        @keyframes splashBounce {
-          0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
-          40%            { transform: translateY(-8px); opacity: 1; }
+        @keyframes splashFill {
+          from { width: 8%; }
+          to   { width: 100%; }
         }
       `}</style>
     </div>

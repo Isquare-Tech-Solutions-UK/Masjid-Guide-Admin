@@ -26,23 +26,23 @@ export default function HelpPanel({ isOpen, onClose }: { isOpen: boolean; onClos
   if (!isOpen) return null;
   return createPortal(
     <div className="fixed inset-0 z-50 flex justify-end">
-      <div className={`absolute inset-0 bg-[rgba(13,13,18,0.32)] transition-opacity duration-200 ${shown ? 'opacity-100' : 'opacity-0'}`} onClick={onClose} aria-hidden="true" />
+      <div className={`absolute inset-0 bg-[var(--color-bg-scrim,rgba(13,13,18,0.5))] transition-opacity duration-200 ${shown ? 'opacity-100' : 'opacity-0'}`} onClick={onClose} aria-hidden="true" />
       <section
         role="dialog"
         aria-modal="true"
         aria-label="Help"
-        className={`relative h-full w-full max-w-[480px] bg-[var(--color-bg-surface)] flex flex-col shadow-[-4px_0_24px_rgba(13,13,18,0.1)] transition-transform duration-200 ${shown ? 'translate-x-0' : 'translate-x-full'}`}
+        className={`relative h-full w-full max-w-[480px] bg-[var(--color-bg-surface)] flex flex-col shadow-[0_-4px_24px_rgba(13,13,18,0.1)] transition-transform duration-200 ${shown ? 'translate-x-0' : 'translate-x-full'}`}
       >
-        <header className="flex items-start gap-[12px] px-[24px] py-[20px] border-b border-[var(--color-border-default)]">
-          <div className="flex-1 min-w-0">
-            <h2 className="font-urbanist font-semibold text-[20px] leading-[28px] text-[var(--color-text-primary)]">Help</h2>
-            <p className="font-inter text-[13px] leading-[18px] text-[var(--color-text-secondary)]">Quick answers for running your masjid’s app, website and TV.</p>
-          </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="size-[36px] shrink-0 flex items-center justify-center rounded-full text-[var(--color-icon-secondary)] hover:bg-[var(--color-bg-hover)]">
-            <MaskIcon src="/icons/ui/close.svg" size={20} />
-          </button>
-        </header>
-        <div className="flex-1 overflow-y-auto p-[24px]">
+        <div className="flex-1 overflow-y-auto px-[28px] py-[24px] flex flex-col gap-[24px]">
+          <header className="flex items-center gap-[8px]">
+            <div className="flex-1 min-w-0 flex flex-col gap-[2px]">
+              <h2 className="font-urbanist font-semibold text-[20px] leading-[28px] text-[var(--color-text-primary)]">How can we help?</h2>
+              <p className="font-inter text-[13px] leading-[18px] text-[var(--color-text-secondary)]">Short videos, simple answers, or speak to a person.</p>
+            </div>
+            <button type="button" onClick={onClose} aria-label="Close" className="size-[36px] shrink-0 flex items-center justify-center rounded-full text-[var(--color-icon-secondary)] hover:bg-[var(--color-bg-hover)]">
+              <MaskIcon src="/icons/ui/close.svg" size={20} />
+            </button>
+          </header>
           <HelpContent />
         </div>
       </section>

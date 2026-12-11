@@ -14,7 +14,7 @@ const LOCKUP_RATIO = 847 / 160;
 
 /**
  * The Masjid Guide horizontal lockup. Use it only where Masjid Guide itself is
- * speaking (sign-in, password and staff screens, splash); once an admin is
+ * speaking (sign-in, password screens, splash); once an admin is
  * signed in, the masjid's own name/logo leads.
  */
 export default function MasjidGuideLogo({ height = 32, variant = 'light', className, priority }: MasjidGuideLogoProps) {

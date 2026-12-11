@@ -237,21 +237,21 @@ export default function HomePage() {
 
       <div className="flex flex-wrap gap-[16px]">
         <StatCard
-          icon="/icons/home/wallet.svg"
+          icon="/icons/line/wallet-2.svg"
           label={`Donations · ${monthName}`}
           value={d ? money(d.thisMonth) : '—'}
           delta={donationDelta !== null ? `${donationDelta >= 0 ? '+' : ''}${donationDelta}%` : undefined}
           note={donationDelta !== null ? `vs ${lastMonthName}` : d ? `${d.giftsLast30Days} gifts in 30 days` : undefined}
         />
         <StatCard
-          icon="/icons/home/calendar-line.svg"
+          icon="/icons/line/calendar.svg"
           label="Upcoming events"
           value={summary ? String(summary.events.upcoming) : '—'}
           delta={summary ? String(summary.events.nextSevenDays) : undefined}
           note={summary ? 'in the next 7 days' : undefined}
         />
         <StatCard
-          icon="/icons/nav/announcements.svg"
+          icon="/icons/line/notification-bing.svg"
           label="Announcement reach"
           value={reach?.last30Days != null ? `${Math.round(reach.last30Days * 100)}%` : '—'}
           delta={reachDelta !== null ? `${reachDelta >= 0 ? '+' : ''}${reachDelta} pts` : undefined}
@@ -260,10 +260,10 @@ export default function HomePage() {
       </div>
 
       <div className="flex flex-wrap gap-[16px]">
-        <QuickAction icon="/icons/nav/salah.svg" title="Update prayer times" hint="Daily, Jumu’ah or CSV" onClick={() => setModal('prayer')} />
-        <QuickAction icon="/icons/nav/announcements.svg" title="Post an announcement" hint="Sends a push instantly" onClick={() => setModal('announcement')} />
-        <QuickAction icon="/icons/home/calendar-line.svg" title="Create an event" hint="Reminds people 12 h before" onClick={() => setModal('event')} />
-        <QuickAction icon="/icons/nav/charity.svg" title="Start a donation campaign" hint="Raise money in the app" onClick={() => setModal('campaign')} />
+        <QuickAction icon="/icons/islamic/salah.svg" title="Update prayer times" hint="Daily, Jumu’ah or CSV" onClick={() => setModal('prayer')} />
+        <QuickAction icon="/icons/line/notification-bing.svg" title="Post an announcement" hint="Sends a push instantly" onClick={() => setModal('announcement')} />
+        <QuickAction icon="/icons/line/calendar.svg" title="Create an event" hint="Reminds people 12 h before" onClick={() => setModal('event')} />
+        <QuickAction icon="/icons/islamic/charity.svg" title="Start a donation campaign" hint="Raise money in the app" onClick={() => setModal('campaign')} />
       </div>
 
       <div className="flex flex-wrap xl:flex-nowrap items-start gap-[16px]">

@@ -20,8 +20,8 @@ const ARABIC = '"Noto Sans Arabic", "Geeza Pro", Tahoma, sans-serif';
 const BODY = 'var(--font-inter), Inter, system-ui, sans-serif';
 
 const PRAYER_ICON: Record<string, string> = {
-  fajr: '/icons/home/fajr.svg', sunrise: '/icons/home/sunrise.svg', zuhr: '/icons/home/zuhr.svg',
-  asr: '/icons/home/asr.svg', maghrib: '/icons/home/maghrib.svg', isha: '/icons/home/isha.svg',
+  fajr: '/icons/prayer/fajr.svg', sunrise: '/icons/prayer/sunrise.svg', zuhr: '/icons/prayer/zuhr.svg',
+  asr: '/icons/prayer/asr.svg', maghrib: '/icons/prayer/maghrib.svg', isha: '/icons/prayer/isha.svg',
 };
 
 /** A design icon in the current text colour, sized in design pixels. */
@@ -66,7 +66,7 @@ export default function SitePreview({ theme: t, content: c, address, sections, c
       {c.logoUrl
         // eslint-disable-next-line @next/next/no-img-element
         ? <img src={c.logoUrl} alt="" className="size-full object-cover" />
-        : <Glyph src="/icons/nav/mosque.svg" size={size * 0.6} />}
+        : <Glyph src="/icons/islamic/mosque-01.svg" size={size * 0.6} />}
     </span>
   );
 
@@ -109,7 +109,7 @@ export default function SitePreview({ theme: t, content: c, address, sections, c
             </span>
             {c.address && (
               <span className="flex items-center" style={{ gap: px(8), paddingTop: px(8), fontSize: px(14), lineHeight: 1.5, color: t.heroMuted }}>
-                <Glyph src="/icons/events/location.svg" size={18} style={{ color: t.heroAccent }} />{c.address}
+                <Glyph src="/icons/line/location.svg" size={18} style={{ color: t.heroAccent }} />{c.address}
               </span>
             )}
           </div>
@@ -173,7 +173,7 @@ export default function SitePreview({ theme: t, content: c, address, sections, c
                 <span className="flex flex-col" style={{ gap: px(8), padding: `${px(20)} ${px(24)} ${px(24)}` }}>
                   <span className="font-medium" style={{ fontSize: px(14), lineHeight: 1.5, color: t.accent }}>{e.when}</span>
                   <span className="font-semibold" style={{ ...heading, fontSize: px(22), lineHeight: 1.3 }}>{e.title}</span>
-                  {e.venue && <span className="flex items-center" style={{ gap: px(6), fontSize: px(14), lineHeight: 1.5, color: t.textMuted }}><Glyph src="/icons/events/location.svg" size={16} />{e.venue}</span>}
+                  {e.venue && <span className="flex items-center" style={{ gap: px(6), fontSize: px(14), lineHeight: 1.5, color: t.textMuted }}><Glyph src="/icons/line/location.svg" size={16} />{e.venue}</span>}
                 </span>
               </span>
             ))}
@@ -186,7 +186,7 @@ export default function SitePreview({ theme: t, content: c, address, sections, c
           <span className="flex overflow-hidden" style={{ borderRadius: cardR, backgroundColor: t.surface, border: `${px(1)} solid ${t.border}` }}>
             <span className="relative shrink-0 flex items-center justify-center overflow-hidden" style={{ width: '40%', minHeight: px(200), backgroundColor: t.accentSubtle, color: t.accent }}>
               <Pattern colour={t.accent} />
-              <Glyph src="/icons/access/heart.svg" size={24} style={{ position: 'relative' }} />
+              <Glyph src="/icons/line/heart.svg" size={24} style={{ position: 'relative' }} />
             </span>
             <span className="flex-1 flex flex-col justify-center" style={{ gap: px(16), padding: px(56) }}>
               <Overline t={t}>{featured.category}</Overline>
@@ -206,7 +206,7 @@ export default function SitePreview({ theme: t, content: c, address, sections, c
                 <span style={btn('ghost')}>All campaigns →</span>
               </span>
               <span className="flex items-center" style={{ gap: px(8), fontSize: px(14), lineHeight: 1.5, color: t.textMuted }}>
-                <Glyph src="/icons/access/lock.svg" size={20} />Secure payment by card, Apple Pay, Google Pay or PayPal. Goes straight to the masjid.
+                <Glyph src="/icons/line/lock.svg" size={20} />Secure payment by card, Apple Pay, Google Pay or PayPal. Goes straight to the masjid.
               </span>
             </span>
           </span>
@@ -242,7 +242,7 @@ export default function SitePreview({ theme: t, content: c, address, sections, c
               {c.facilities.slice(0, 6).map((f) => (
                 <span key={f.label} className="flex items-center" style={{ gap: px(14), padding: `${px(16)} ${px(18)}`, borderRadius: cardR, backgroundColor: t.surface, border: `${px(1)} solid ${t.border}` }}>
                   <span className="shrink-0 flex items-center justify-center" style={{ width: px(44), height: px(44), borderRadius: px(12), backgroundColor: t.brandSubtle, color: t.brand }}>
-                    <Glyph src="/icons/events/check.svg" size={22} />
+                    <Glyph src="/icons/ui/check.svg" size={22} />
                   </span>
                   <span className="flex flex-col min-w-0" style={{ lineHeight: 1.5 }}>
                     <span className="font-medium" style={{ fontSize: px(16) }}>{f.label}</span>
@@ -279,7 +279,7 @@ export default function SitePreview({ theme: t, content: c, address, sections, c
           <span className="absolute inset-y-0" style={{ left: '16%', width: px(14), backgroundColor: t.surface }} />
           <span className="absolute inset-y-0" style={{ left: '43%', width: px(22), backgroundColor: t.surface }} />
           <span className="absolute flex flex-col items-center" style={{ left: '50%', top: '30%', transform: 'translateX(-50%)', gap: px(6) }}>
-            <span className="flex items-center justify-center rounded-full" style={{ width: px(56), height: px(56), backgroundColor: t.brand, color: t.onBrand }}><Glyph src="/icons/events/location.svg" size={28} /></span>
+            <span className="flex items-center justify-center rounded-full" style={{ width: px(56), height: px(56), backgroundColor: t.brand, color: t.onBrand }}><Glyph src="/icons/line/location.svg" size={28} /></span>
             <span className="rounded-full font-medium whitespace-nowrap" style={{ padding: `${px(6)} ${px(12)}`, fontSize: px(14), backgroundColor: t.surface }}>{c.masjidName}</span>
           </span>
         </span>
@@ -287,9 +287,9 @@ export default function SitePreview({ theme: t, content: c, address, sections, c
           <Overline t={t}>Plan your visit</Overline>
           <span className="font-bold" style={{ ...heading, fontSize: px(44), lineHeight: 1.15, letterSpacing: '-0.01em' }}>Visit us</span>
           {[
-            c.address && { icon: '/icons/events/location.svg', text: c.address },
-            c.phone && { icon: '/icons/access/mobile.svg', text: c.phone },
-            c.email && { icon: '/icons/access/sms.svg', text: c.email },
+            c.address && { icon: '/icons/line/location.svg', text: c.address },
+            c.phone && { icon: '/icons/line/mobile.svg', text: c.phone },
+            c.email && { icon: '/icons/line/sms.svg', text: c.email },
           ].filter(Boolean).map((row) => {
             const { icon, text } = row as { icon: string; text: string };
             return (

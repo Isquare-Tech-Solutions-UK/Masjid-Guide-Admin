@@ -1,10 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import PageHeader from '@/components/ui/PageHeader';
 import WebButton from '@/components/ui/WebButton';
 import Toast from '@/components/ui/Toast';
-import MyMasjidTabs, { type MyMasjidTab } from '@/components/my-masjid/MyMasjidTabs';
+import type { MyMasjidTab } from '@/components/my-masjid/MyMasjidTabs';
+import ChannelsPageTop from '@/components/channels/ChannelsPageTop';
+import type { ProductView } from '@/components/channels/ProductSubNav';
+import { planOf, type Plan } from '@/lib/plans';
 import { useAuth } from '@/contexts/AuthContext';
 import { getChannels, switchWebsite, updateWebsiteSettings } from '@/lib/api/channels';
 import { fieldError, messageOf, withRequestRef } from '@/lib/api/errors';
@@ -23,14 +25,15 @@ import SwitchOffModal from './SwitchOffModal';
 type Modal = 'look' | 'off' | null;
 
 /**
- * My Masjid → App, website & TV → Website (Figma 09.06–09.10): set the
+ * My Masjid → Application, Pages & Screens → Pages (Figma 09.06–09.10, 09.28): set the
  * website up and switch it on, or manage it once it is live, beside a preview
  * of its home page in the chosen look.
  */
-export default function WebsiteView({ onTab }: { onTab: (tab: MyMasjidTab) => void }) {
+export default function WebsiteView({ onTab, onView }: { onTab: (tab: MyMasjidTab) => void; onView: (view: ProductView) => void }) {
   const { masjid } = useAuth();
   const [website, setWebsite] = useState<ChannelsWebsite | null>(null);
   const [look, setLook] = useState('classic');
+  const [plan, setPlan] = useState<Plan>('free');
   const [sections, setSections] = useState<WebsiteSections | null>(null);
   const [loadError, setLoadError] = useState<string>();
   const [error, setError] = useState<string>();
@@ -47,7 +50,7 @@ export default function WebsiteView({ onTab }: { onTab: (tab: MyMasjidTab) => vo
   }, []);
 
   const load = useCallback(() => {
-    getChannels().then((o) => show(o.website))
+    getChannels().then((o) => { setPlan(planOf(o.plan)); show(o.website); })
       .catch((err: unknown) => setLoadError(withRequestRef(messageOf(err, 'Your website settings couldn’t be loaded.'), err)));
   }, [show]);
 
@@ -144,15 +147,14 @@ export default function WebsiteView({ onTab }: { onTab: (tab: MyMasjidTab) => vo
   return (
     <div className="flex flex-col gap-[24px]">
       <SiteFonts />
-      <PageHeader
-        back={{ label: 'App, website & TV', onClick: () => onTab('channels') }}
-        eyebrow="Home  /  My Masjid  /  App, website & TV"
-        title="My Masjid"
+      <ChannelsPageTop
+        view="website"
+        onTab={onTab}
+        onView={onView}
         subtitle={live
           ? 'Your website is live and stays in sync with everything you publish here.'
-          : 'Your website shows what you already publish here. Choose a look and what shows, then switch it on.'}
+          : 'Your website shows what you already publish here. Choose an address and a look, then switch it on.'}
       />
-      <MyMasjidTabs active="channels" onChange={onTab} />
 
       {loadError ? (
         <div className="flex flex-col items-start gap-[12px] p-[24px] rounded-[20px] border border-[var(--color-border-default)] bg-[var(--color-bg-surface)]">
@@ -173,7 +175,7 @@ export default function WebsiteView({ onTab }: { onTab: (tab: MyMasjidTab) => vo
             <div className="flex-[3_1_520px] min-w-0 flex flex-col gap-[16px]">
               {live ? (
                 <>
-                  <ManageCard website={website} onChangeLook={() => setModal('look')} onSwitchOff={() => setModal('off')} />
+                  <ManageCard website={website} plan={plan} onChangeLook={() => setModal('look')} onSwitchOff={() => setModal('off')} />
                   <SectionsCard sections={sections} onChange={changeSections} error={error} />
                 </>
               ) : (
@@ -190,6 +192,7 @@ export default function WebsiteView({ onTab }: { onTab: (tab: MyMasjidTab) => vo
                   dirty={dirty}
                   error={error}
                   preview={previewProps}
+                  plan={plan}
                 />
               )}
             </div>
@@ -207,6 +210,7 @@ export default function WebsiteView({ onTab }: { onTab: (tab: MyMasjidTab) => vo
       {modal === 'look' && website && (
         <ChangeLookModal
           current={website.look}
+          plan={plan}
           preview={{ ...previewProps, sections: website.sections }}
           onClose={() => setModal(null)}
           onSave={async (next) => {

@@ -33,7 +33,7 @@ export default function AnnouncementsPreview({ masjidName, push, cards }: Announ
               <span
                 className={`shrink-0 size-[22px] rounded-full flex items-center justify-center ${c.important ? 'bg-[var(--color-bg-danger-subtle)] text-[var(--color-text-danger)]' : 'bg-[var(--color-bg-brand-subtle)] text-[var(--color-text-brand)]'}`}
               >
-                <MaskIcon src={c.important ? '/icons/ui/danger.svg' : '/icons/nav/notification.svg'} size={12} />
+                <MaskIcon src={c.important ? '/icons/line/danger.svg' : '/icons/line/notification.svg'} size={12} />
               </span>
               <div className="flex-1 min-w-0 flex flex-col gap-[2px]">
                 <span className="flex items-start gap-[4px]">

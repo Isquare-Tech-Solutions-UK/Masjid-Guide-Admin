@@ -174,3 +174,9 @@ body {
   border-color: transparent;
   box-shadow: 0 0 0 2px var(--brand);
 }
+
+/* Drop-down cards under the top bar (Notifications, Figma 11.01). */
+@keyframes popover-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}

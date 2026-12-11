@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import PageHeader from '@/components/ui/PageHeader';
 import WebButton from '@/components/ui/WebButton';
 import Toast from '@/components/ui/Toast';
-import MyMasjidTabs, { type MyMasjidTab } from '@/components/my-masjid/MyMasjidTabs';
+import type { MyMasjidTab } from '@/components/my-masjid/MyMasjidTabs';
+import ChannelsPageTop, { usePlan } from '@/components/channels/ChannelsPageTop';
+import type { ProductView } from '@/components/channels/ProductSubNav';
 import { useAuth } from '@/contexts/AuthContext';
 import { getTv, stopEmergency, updateTvDisplay, updateTvTheme } from '@/lib/api/tv';
 import { messageOf, withRequestRef } from '@/lib/api/errors';
@@ -27,12 +28,13 @@ import EmergencyModal from './EmergencyModal';
 type Modal = { kind: 'rename'; screen: TvScreen } | { kind: 'connect' } | { kind: 'colours' } | { kind: 'emergency' } | null;
 
 /**
- * My Masjid → App, website & TV → Masjid TV (Figma 09.16–09.23): connected
+ * My Masjid → Application, Pages & Screens → Screens (Figma 09.16–09.23): connected
  * screens, what they show, their colours and the emergency message, beside a
  * preview of the first screen right now.
  */
-export default function TvSettingsView({ onTab }: { onTab: (tab: MyMasjidTab) => void }) {
+export default function TvSettingsView({ onTab, onView }: { onTab: (tab: MyMasjidTab) => void; onView: (view: ProductView) => void }) {
   const { masjid } = useAuth();
+  const plan = usePlan();
   const now = useNow();
   const [tv, setTv] = useState<TvOverview | null>(null);
   const [loadError, setLoadError] = useState<string>();
@@ -105,15 +107,14 @@ export default function TvSettingsView({ onTab }: { onTab: (tab: MyMasjidTab) =>
   return (
     <div className="flex flex-col gap-[24px]">
       <SiteFonts />
-      <PageHeader
-        back={{ label: 'App, website & TV', onClick: () => onTab('channels') }}
-        eyebrow="Home  /  My Masjid  /  App, website & TV"
-        title="My Masjid"
+      <ChannelsPageTop
+        view="tv"
+        onTab={onTab}
+        onView={onView}
         subtitle={emergency
           ? 'An emergency message is showing on every screen. Stop it when it’s safe.'
           : 'Show today’s prayer times on screens in the masjid. They update by themselves.'}
       />
-      <MyMasjidTabs active="channels" onChange={onTab} />
 
       {loadError ? (
         <div className="flex flex-col items-start gap-[12px] p-[24px] rounded-[20px] border border-[var(--color-border-default)] bg-[var(--color-bg-surface)]">
@@ -134,7 +135,7 @@ export default function TvSettingsView({ onTab }: { onTab: (tab: MyMasjidTab) =>
             {actionError && <p role="alert" className="font-inter text-[13px] leading-[18px] text-[var(--color-text-danger)]">{actionError}</p>}
             <ScreensCard screens={tv.screens} onRename={(screen) => setModal({ kind: 'rename', screen })} onConnect={() => setModal({ kind: 'connect' })} />
             <DisplayCard display={tv.display} onChange={changeDisplay} />
-            <ColoursCard theme={theme} onChange={() => setModal({ kind: 'colours' })} />
+            <ColoursCard theme={theme} plan={plan} onChange={() => setModal({ kind: 'colours' })} />
             {!emergency && <EmergencyCard emergency={null} screenCount={tv.screens.length} onShow={() => setModal({ kind: 'emergency' })} onStop={stop} />}
           </div>
           <aside className="flex-[1_1_320px] min-w-0 flex flex-col gap-[12px] lg:sticky lg:top-[96px]">
@@ -161,6 +162,7 @@ export default function TvSettingsView({ onTab }: { onTab: (tab: MyMasjidTab) =>
           screenNames={tv.screens.map((s) => s.name)}
           content={content}
           display={tv.display}
+          plan={plan}
           onClose={() => setModal(null)}
           onSave={(t) => saveTheme(t)}
         />

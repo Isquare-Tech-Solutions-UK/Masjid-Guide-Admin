@@ -19,7 +19,7 @@ export default function EmergencyCard({ emergency, screenCount, onShow, onStop, 
       role={showing ? 'alert' : undefined}
       className="flex flex-wrap items-center gap-[16px] p-[20px] rounded-[16px] bg-[var(--color-bg-danger-subtle)] border border-[#fbd5d5]"
     >
-      <MaskIcon src="/icons/ui/danger.svg" size={24} className="text-[var(--color-text-danger)]" />
+      <MaskIcon src="/icons/line/danger.svg" size={24} className="text-[var(--color-text-danger)]" />
       <div className="flex-[1_1_280px] min-w-0">
         <p className="font-urbanist font-semibold text-[16px] leading-[24px] text-[var(--color-text-danger)]">
           {showing ? `Emergency message — showing on ${screenCount === 1 ? '1 screen' : `${screenCount} screens`}` : 'Emergency message'}

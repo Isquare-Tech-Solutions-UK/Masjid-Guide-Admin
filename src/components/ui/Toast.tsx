@@ -33,7 +33,7 @@ export default function Toast({ message, onDone, duration = 5000, action, tone =
       className="fixed z-[60] bottom-[24px] left-1/2 -translate-x-1/2 w-max max-w-[min(480px,calc(100vw-32px))] flex items-center gap-[10px] px-[16px] py-[12px] rounded-[12px] bg-[var(--color-text-primary)] text-white shadow-lg"
     >
       <MaskIcon
-        src={error ? '/icons/ui/danger.svg' : '/icons/ui/tick-circle.svg'}
+        src={error ? '/icons/line/danger.svg' : '/icons/line/tick-circle.svg'}
         size={20}
         className={`shrink-0 ${error ? 'text-[#ff8a8a]' : 'text-[var(--color-chart-4)]'}`}
       />

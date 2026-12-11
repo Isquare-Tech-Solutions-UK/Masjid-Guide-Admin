@@ -162,7 +162,7 @@ function LinkExpired({ email, onSent }: { email?: string; onSent: (email: string
 
   return (
     <>
-      <IconWell icon="/icons/access/clock.svg" />
+      <IconWell icon="/icons/line/clock.svg" />
       <AccessHeading title="This link has expired">
         {email
           ? `Reset links work for 30 minutes. Send a new one to ${email} and use it straight away.`
@@ -187,7 +187,7 @@ function LinkExpired({ email, onSent }: { email?: string; onSent: (email: string
 function PasswordSaved() {
   return (
     <>
-      <IconWell icon="/icons/access/lock.svg" />
+      <IconWell icon="/icons/line/lock.svg" />
       <AccessHeading title="Password saved">
         You can sign in with your new password now. Any other devices signed in to this account have been signed out.
       </AccessHeading>

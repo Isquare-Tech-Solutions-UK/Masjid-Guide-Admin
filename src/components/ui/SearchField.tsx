@@ -11,7 +11,7 @@ interface SearchFieldProps {
 export default function SearchField({ value, onChange, placeholder, className = '' }: SearchFieldProps) {
   return (
     <label className={`flex items-center gap-[8px] h-[40px] px-[12px] rounded-[8px] bg-[var(--color-bg-surface)] border border-[var(--color-border-default)] focus-within:border-[1.5px] focus-within:border-[var(--color-border-brand)] ${className}`}>
-      <MaskIcon src="/icons/events/search.svg" size={16} className="shrink-0 text-[var(--color-icon-secondary)]" />
+      <MaskIcon src="/icons/line/search-normal.svg" size={16} className="shrink-0 text-[var(--color-icon-secondary)]" />
       <input
         type="search"
         value={value}

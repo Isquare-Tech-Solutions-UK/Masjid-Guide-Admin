@@ -58,14 +58,14 @@ export default function CampaignsTable({ campaigns, now, onView, onEdit, onRemov
                 <td className={td}><StatusTag tone={tag.tone} label={tag.label} /></td>
                 <td className={td}>
                   <div className="flex items-center justify-end gap-[2px]">
-                    <IconButton variant="plain" icon="/icons/events/eye.svg" label={`View ${c.title}`} onClick={() => onView(c)} />
+                    <IconButton variant="plain" icon="/icons/line/eye.svg" label={`View ${c.title}`} onClick={() => onView(c)} />
                     {open && (
                       <>
-                        <IconButton variant="plain" icon="/icons/ui/edit.svg" label={`Edit ${c.title}`} onClick={() => onEdit(c)} />
+                        <IconButton variant="plain" icon="/icons/line/edit.svg" label={`Edit ${c.title}`} onClick={() => onEdit(c)} />
                         <IconButton
                           variant="plain"
                           tone="danger"
-                          icon="/icons/events/trash.svg"
+                          icon="/icons/line/trash.svg"
                           label={view === 'draft' ? `Delete ${c.title}` : `End ${c.title}`}
                           onClick={() => onRemove(c)}
                         />

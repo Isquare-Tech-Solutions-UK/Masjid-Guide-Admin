@@ -32,7 +32,7 @@ export default function LinkRow({ label, url, shown }: { label: string; url: str
       </div>
       <WebButton variant="secondary" disabled={!url} onClick={copy} aria-live="polite"
         className="disabled:bg-[var(--color-bg-disabled)] disabled:text-[var(--color-text-disabled)] disabled:border-transparent">
-        <MaskIcon src="/icons/channels/copy.svg" size={16} />
+        <MaskIcon src="/icons/line/copy.svg" size={16} />
         {copied ? 'Copied' : 'Copy'}
       </WebButton>
     </div>

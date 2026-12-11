@@ -22,7 +22,7 @@ export default function QuickAction({ icon, title, hint, onClick }: QuickActionP
         <span className="font-inter font-medium text-[14px] leading-[20px] text-[var(--color-text-primary)]">{title}</span>
         <span className="font-inter text-[12px] leading-[16px] text-[var(--color-text-tertiary)]">{hint}</span>
       </span>
-      <MaskIcon src="/icons/home/chevron-right.svg" size={18} className="text-[var(--color-text-tertiary)]" />
+      <MaskIcon src="/icons/ui/chevron-right.svg" size={18} className="text-[var(--color-text-tertiary)]" />
     </button>
   );
 }

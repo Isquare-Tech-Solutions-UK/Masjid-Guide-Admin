@@ -12,9 +12,9 @@ export function channelsOf(e: { showOnApp?: boolean | null; showOnWebsite?: bool
 }
 
 const PILLS = [
-  { key: 'app', label: 'Mobile app', icon: '/icons/access/mobile.svg' },
+  { key: 'app', label: 'Mobile app', icon: '/icons/line/mobile.svg' },
   { key: 'website', label: 'Website', icon: '/icons/access/global.svg' },
-  { key: 'tv', label: 'Masjid TV', icon: '/icons/access/monitor-mobile.svg' },
+  { key: 'tv', label: 'Masjid TV', icon: '/icons/line/monitor-mobbile.svg' },
 ] as const;
 
 /** Figma "Channel Pill" row: where a piece of content shows. */

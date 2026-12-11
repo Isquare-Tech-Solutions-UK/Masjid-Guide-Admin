@@ -3,10 +3,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import PageHeader from '@/components/ui/PageHeader';
 import WebButton from '@/components/ui/WebButton';
-import WebModal from '@/components/ui/WebModal';
 import MaskIcon from '@/components/ui/MaskIcon';
 import Toast from '@/components/ui/Toast';
 import { getSettings, updateSettings, uploadLogo } from '@/lib/api/settings';
+import { getChannels } from '@/lib/api/channels';
+import { APPLICATION_PLAN, hasPlan, planOf } from '@/lib/plans';
+import type { ChannelsOverview } from '@/types/channels';
 import { messageOf, withRequestRef } from '@/lib/api/errors';
 import type { MasjidSettingsResponse } from '@/types/settings';
 import {
@@ -34,7 +36,7 @@ export default function MasjidDetailsTab({ onTab }: { onTab: (tab: MyMasjidTab) 
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [logoError, setLogoError] = useState<string>();
-  const [previewing, setPreviewing] = useState(false);
+  const [channels, setChannels] = useState<ChannelsOverview | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const load = useCallback(() => {
@@ -45,6 +47,15 @@ export default function MasjidDetailsTab({ onTab }: { onTab: (tab: MyMasjidTab) 
   }, []);
 
   useEffect(load, [load]);
+
+  useEffect(() => {
+    let live = true;
+    getChannels().then((c) => { if (live) setChannels(c); }).catch(() => undefined);
+    return () => { live = false; };
+  }, []);
+
+  // The app preview shows only when the masjid's plan has its own app.
+  const hasApp = !channels || hasPlan(planOf(channels.plan), APPLICATION_PLAN);
 
   const dirty = useMemo(() => !!saved && !!form && !sameForm(form, formOf(saved)), [saved, form]);
 
@@ -129,7 +140,6 @@ export default function MasjidDetailsTab({ onTab }: { onTab: (tab: MyMasjidTab) 
         subtitle="What people see under “Masjid information” in the app. Change anything, then press Save."
         actions={
           <>
-            <WebButton variant="secondary" disabled={!form} onClick={() => setPreviewing(true)}>Preview in app</WebButton>
             <WebButton disabled={!form || !dirty} isLoading={saving} onClick={() => { void save(); }}>
               {!saving && <MaskIcon src="/icons/ui/plus.svg" size={16} />}
               Save changes
@@ -184,22 +194,21 @@ export default function MasjidDetailsTab({ onTab }: { onTab: (tab: MyMasjidTab) 
               onCapacity={(key, value) => patch({ [key]: value })}
             />
           </div>
-          <aside className="flex-[1_1_280px] max-w-[360px] min-w-0 flex flex-col gap-[16px]">
-            <WhereThisAppears />
+          <aside className="flex-[1_1_300px] max-w-[360px] min-w-0 flex flex-col gap-[16px] lg:sticky lg:top-[16px]">
+            {hasApp && (
+              <div className="flex flex-col gap-[12px]">
+                <p className="text-center font-inter font-semibold text-[12px] leading-[16px] tracking-[0.4px] uppercase text-[var(--color-text-tertiary)]">
+                  Live preview · Mobile app
+                </p>
+                <MasjidInfoPreview form={form} logoUrl={saved?.logoUrl} />
+                {dirty && <p className="text-center font-inter text-[12px] leading-[16px] text-[var(--color-text-tertiary)]">Includes changes you haven’t saved yet.</p>}
+              </div>
+            )}
+            <WhereThisAppears channels={channels} />
             <InfoBanner message="Saved changes appear in the app within a minute — no app update needed." />
           </aside>
         </div>
       )}
-
-      <WebModal
-        isOpen={previewing && !!form}
-        onClose={() => setPreviewing(false)}
-        title="Preview in app"
-        subtitle={dirty ? 'Includes changes you haven’t saved yet.' : 'How Masjid information looks in the app.'}
-        size="sm"
-      >
-        {form && <MasjidInfoPreview form={form} logoUrl={saved?.logoUrl} />}
-      </WebModal>
 
       <Toast message={toast} onDone={clearToast} />
       <UnsavedChangesModal

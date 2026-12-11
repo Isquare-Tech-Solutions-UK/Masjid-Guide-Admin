@@ -64,16 +64,16 @@ function useDebounced<T>(value: T, ms: number): T {
 function CampaignsEmpty({ searching, filtered, onNew, onClear }: { searching: string | null; filtered: boolean; onNew: () => void; onClear: () => void }) {
   if (searching) {
     return (
-      <EmptyState icon="/icons/events/search.svg" title={`No campaigns match “${searching}”`} secondary={{ label: 'Clear search', onClick: onClear }}>
+      <EmptyState icon="/icons/line/search-normal.svg" title={`No campaigns match “${searching}”`} secondary={{ label: 'Clear search', onClick: onClear }}>
         Check the spelling, or try a single word. Search looks at campaign names.
       </EmptyState>
     );
   }
   if (filtered) {
-    return <EmptyState icon="/icons/nav/charity.svg" title="Nothing here">No campaigns with this status. Choose All to see every campaign.</EmptyState>;
+    return <EmptyState icon="/icons/islamic/charity.svg" title="Nothing here">No campaigns with this status. Choose All to see every campaign.</EmptyState>;
   }
   return (
-    <EmptyState icon="/icons/nav/charity.svg" title="No donation campaigns yet" action={{ label: 'Start a campaign', onClick: onNew, icon: '/icons/ui/plus.svg' }} watchHow>
+    <EmptyState icon="/icons/islamic/charity.svg" title="No donation campaigns yet" action={{ label: 'Start a campaign', onClick: onNew, icon: '/icons/ui/plus.svg' }} watchHow>
       Start a campaign for a project like a youth centre or a new roof. People give in the app and the money goes straight to your bank.
     </EmptyState>
   );
@@ -170,28 +170,28 @@ function DonationsPage() {
 
       <div className="flex flex-wrap gap-[16px]">
         <StatCard
-          icon="/icons/donations/wallet.svg"
+          icon="/icons/line/wallet-2.svg"
           label={`Raised in ${month}`}
           value={stats ? money(stats.raisedThisMonth) : '—'}
           delta={delta(stats?.raisedThisMonth, stats?.raisedLastMonth) ?? undefined}
           note={delta(stats?.raisedThisMonth, stats?.raisedLastMonth) ? `vs ${lastMonth}` : undefined}
         />
         <StatCard
-          icon="/icons/donations/chart.svg"
+          icon="/icons/line/chart.svg"
           label="Raised all time"
           value={stats ? money(stats.totalRaised) : '—'}
           delta={stats ? count(stats.donationCount ?? stats.totalDonors) : undefined}
           note={stats ? 'donations' : undefined}
         />
         <StatCard
-          icon="/icons/donations/charity.svg"
+          icon="/icons/islamic/charity.svg"
           label="Live campaigns"
           value={stats ? count(stats.liveCampaigns ?? stats.activeCampaigns) : '—'}
           delta={ending ? String(ending) : undefined}
           note={stats ? (ending ? 'ends this month' : 'none end this month') : undefined}
         />
         <StatCard
-          icon="/icons/donations/people.svg"
+          icon="/icons/line/people.svg"
           label={`Donors in ${month}`}
           value={stats?.donorsThisMonth !== undefined ? count(stats.donorsThisMonth) : '—'}
           delta={delta(stats?.donorsThisMonth, stats?.donorsLastMonth) ?? undefined}

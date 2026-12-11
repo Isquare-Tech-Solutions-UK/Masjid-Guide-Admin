@@ -75,18 +75,18 @@ export default function EventDetailsModal({ event, onClose, onEdit, onRemove }: 
         </div>
       ) : (
         <div className="relative w-full aspect-[5/1] rounded-[12px] bg-[var(--color-bg-brand-subtle)] overflow-hidden flex items-center justify-center text-[var(--color-text-brand)]">
-          <MaskIcon src="/icons/nav/mosque.svg" size={32} />
-          <MaskIcon src="/icons/access/rub-el-hizb.svg" size={112} className="absolute right-[64px] opacity-[0.12]" />
+          <MaskIcon src="/icons/islamic/mosque-01.svg" size={32} />
+          <MaskIcon src="/icons/islamic/rub-el-hizb.svg" size={112} className="absolute right-[64px] opacity-[0.12]" />
         </div>
       )}
 
       <div className="flex flex-col gap-[10px]">
-        <Line icon="/icons/ui/calendar.svg">{longDateTime(event)}</Line>
-        {event.repeat && <Line icon="/icons/ui/clock.svg">{repeatLabel(event.repeat, parseLocal(event.date))}</Line>}
-        {event.venue && <Line icon="/icons/events/location.svg">{[event.venue, masjid?.name].filter(Boolean).join(', ')}</Line>}
-        {event.speaker && <Line icon="/icons/events/user.svg">Speaker: {event.speaker}</Line>}
+        <Line icon="/icons/line/calendar.svg">{longDateTime(event)}</Line>
+        {event.repeat && <Line icon="/icons/line/clock.svg">{repeatLabel(event.repeat, parseLocal(event.date))}</Line>}
+        {event.venue && <Line icon="/icons/line/location.svg">{[event.venue, masjid?.name].filter(Boolean).join(', ')}</Line>}
+        {event.speaker && <Line icon="/icons/line/user.svg">Speaker: {event.speaker}</Line>}
         {event.link && (
-          <Line icon="/icons/events/link.svg">
+          <Line icon="/icons/line/link.svg">
             Booking:{' '}
             <a href={event.link} target="_blank" rel="noreferrer" className="underline decoration-[var(--color-border-strong)] hover:text-[var(--color-text-brand)]">
               {event.link.replace(/^https?:\/\//, '')}

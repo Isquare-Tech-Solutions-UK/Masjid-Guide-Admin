@@ -41,7 +41,7 @@ export async function qrPng(text: string, colour: string): Promise<Blob> {
   ctx.beginPath();
   ctx.roundRect(x, x, tile, tile, 40);
   ctx.fill();
-  const glyph = await loadImage('/icons/nav/mosque.svg');
+  const glyph = await loadImage('/icons/islamic/mosque-01.svg');
   const g = tile * 0.56;
   ctx.drawImage(glyph, x + (tile - g) / 2, x + (tile - g) / 2, g, g);
 

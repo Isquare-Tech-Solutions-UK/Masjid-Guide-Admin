@@ -4,6 +4,7 @@ import MaskIcon from '@/components/ui/MaskIcon';
 import WebButton, { WebLinkButton } from '@/components/ui/WebButton';
 import { siteTheme } from '@/lib/site-themes';
 import { liveLine } from '@/lib/website';
+import { PLAN_LABEL, themesOnPlan, type Plan } from '@/lib/plans';
 import type { ChannelsWebsite, WebsiteSections } from '@/types/channels';
 import SectionSwitches from './SectionSwitches';
 
@@ -29,10 +30,13 @@ export function WebsiteHeader({ website, copied, onCopy }: WebsiteHeaderProps) {
       </div>
       <div className="flex flex-wrap gap-[12px]">
         <WebButton variant="secondary" onClick={onCopy}>
-          <MaskIcon src="/icons/channels/copy.svg" size={16} />
+          <MaskIcon src="/icons/line/copy.svg" size={16} />
           {copied ? 'Copied' : 'Copy address'}
         </WebButton>
-        <WebLinkButton href={`https://${website.address}`} external>Open website ↗</WebLinkButton>
+        <WebLinkButton href={`https://${website.address}`} external>
+          <MaskIcon src="/icons/line/export.svg" size={16} />
+          Open website
+        </WebLinkButton>
       </div>
     </section>
   );
@@ -40,16 +44,17 @@ export function WebsiteHeader({ website, copied, onCopy }: WebsiteHeaderProps) {
 
 interface ManageCardProps {
   website: ChannelsWebsite;
+  plan: Plan;
   onChangeLook: () => void;
   onSwitchOff: () => void;
 }
 
 /** Manage (Figma 09.08): change the look or switch the website off. */
-export function ManageCard({ website, onChangeLook, onSwitchOff }: ManageCardProps) {
+export function ManageCard({ website, plan, onChangeLook, onSwitchOff }: ManageCardProps) {
   return (
     <section className="flex flex-col px-[24px] py-[20px] rounded-[20px] border border-[var(--color-border-default)] bg-[var(--color-bg-surface)]">
       <h2 className="pb-[12px] border-b border-[var(--color-border-default)] font-urbanist font-semibold text-[16px] leading-[24px] text-[var(--color-text-primary)]">Manage</h2>
-      <ManageRow title="Change the look" value={siteTheme(website.look).name} action={<WebButton variant="ghost" size="sm" onClick={onChangeLook}>Change</WebButton>} />
+      <ManageRow title="Change the look" value={`${siteTheme(website.look).name} · ${themesOnPlan(plan)} on your ${PLAN_LABEL[plan]} plan`} action={<WebButton variant="ghost" size="sm" onClick={onChangeLook}>Change</WebButton>} />
       <div className="flex flex-wrap items-center gap-[12px] pt-[16px]">
         <p className="flex-[1_1_240px] font-inter text-[14px] leading-[20px] text-[var(--color-text-secondary)]">Switch off the website — it will show “Temporarily unavailable”</p>
         <WebButton variant="danger" size="sm" onClick={onSwitchOff}>Switch off</WebButton>

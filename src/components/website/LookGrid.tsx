@@ -1,4 +1,6 @@
 import Badge from '@/components/ui/Badge';
+import PlanBadge from '@/components/ui/PlanBadge';
+import { hasPlan, lookPlan, type Plan } from '@/lib/plans';
 import type { SiteTheme } from '@/lib/site-themes';
 import type { PreviewContent } from '@/lib/preview-content';
 import type { WebsiteSections } from '@/types/channels';
@@ -13,14 +15,18 @@ interface LookGridProps {
   /** Show each look's one-line description under its name. */
   withDescription?: boolean;
   preview: { content: PreviewContent; address: string; sections: WebsiteSections };
+  /** The masjid's plan: each look shows the plan it comes with, locked when it isn't on this one. */
+  plan: Plan;
 }
 
-/** The ten looks as small home-page previews to pick from (Figma 09.06 step 2, 09.10). */
-export default function LookGrid({ looks, picked, onPick, current, withDescription, preview }: LookGridProps) {
+/** The ten looks as small home-page previews to pick from, each with its plan (Figma 09.06 step 2, 09.10, 09.28). */
+export default function LookGrid({ looks, picked, onPick, current, withDescription, preview, plan }: LookGridProps) {
   return (
     <div role="radiogroup" aria-label="Website look" className={`grid gap-[12px] ${withDescription ? 'grid-cols-[repeat(auto-fill,minmax(168px,1fr))]' : 'grid-cols-[repeat(auto-fill,minmax(120px,1fr))]'}`}>
       {looks.map((t) => {
         const on = t.key === picked;
+        const needs = lookPlan(t.key);
+        const selectedTag = !withDescription && on;
         return (
           <button
             key={t.key}
@@ -40,8 +46,9 @@ export default function LookGrid({ looks, picked, onPick, current, withDescripti
                 </span>
               )}
               <span className="font-inter font-medium text-[14px] leading-[20px] text-[var(--color-text-primary)]">{t.name}</span>
-              {!withDescription && on && <Badge label="Selected" tone="solid" />}
+              {selectedTag && <Badge label="Selected" tone="solid" />}
               {withDescription && t.key === current && <Badge label="Current" tone="neutral" />}
+              {!selectedTag && !(withDescription && t.key === current) && <PlanBadge plan={needs} locked={!hasPlan(plan, needs)} />}
             </span>
             {withDescription && <span className="px-[4px] font-inter text-[12px] leading-[16px] text-[var(--color-text-tertiary)]">{t.description}</span>}
           </button>

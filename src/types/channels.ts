@@ -55,6 +55,8 @@ export interface TvScreen {
 export type TvLayout = 'classic' | 'big';
 
 export interface ChannelsOverview {
+  /** The masjid's plan: free, starter or pro (an older server leaves it out, which counts as free). */
+  plan?: string;
   app: ChannelsApp;
   website: ChannelsWebsite;
   tv: { theme: string; screens: TvScreen[] };

@@ -9,6 +9,7 @@ import {
     type ReactNode,
 } from 'react';
 import { useRouter } from 'next/navigation';
+import { rememberTemporaryPassword } from '@/lib/temporary-password';
 import { loginApi, logoutApi, getCurrentUserApi, refreshTokenApi } from '@/lib/api/auth';
 import { rememberSignIn, shouldEndSessionOnStart } from '@/lib/session-preference';
 import { onSessionExpired, setAccessToken } from '@/lib/api/client';
@@ -117,7 +118,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 sessionExpired: false,
             });
 
-            router.push('/dashboard');
+            // First sign-in with the temporary password from our team (13.01).
+            if (user.mustChangePassword) {
+                rememberTemporaryPassword(password);
+                router.push('/choose-password');
+            } else {
+                router.push('/dashboard');
+            }
         },
         [router]
     );

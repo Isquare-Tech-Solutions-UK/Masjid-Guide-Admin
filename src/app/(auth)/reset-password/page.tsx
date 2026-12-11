@@ -3,13 +3,13 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import AccessLayout, { AccessHeading, IconWell, TipCard } from '@/components/auth/AccessLayout';
+import PasswordRules from '@/components/auth/PasswordRules';
 import ResetEmailSent from '@/components/auth/ResetEmailSent';
 import WebField from '@/components/ui/WebField';
 import WebButton, { WebLinkButton } from '@/components/ui/WebButton';
 import { checkResetLinkApi, forgotPasswordApi, resetPasswordApi, type ResetLinkInfo } from '@/lib/api/auth';
 import { ApiError } from '@/lib/api/client';
 import { fieldError, messageOf, withRequestRef } from '@/lib/api/errors';
-import MaskIcon from '@/components/ui/MaskIcon';
 
 /**
  * Where password reset and invitation emails land:
@@ -133,21 +133,7 @@ function NewPasswordForm({ token, link, onDone, onExpired }: { token: string; li
           error={mismatch ? 'The two passwords don’t match' : undefined}
           autoComplete="new-password"
         />
-        <ul className="flex flex-col gap-[12px] p-[16px] rounded-[16px] border border-[var(--color-border-default)] bg-[var(--color-bg-surface)]">
-          {rules.map((rule) => (
-            <li key={rule.label} className="flex items-center gap-[8px]">
-              <span
-                className={`size-[18px] rounded-full flex items-center justify-center shrink-0 ${rule.met ? 'bg-[var(--color-bg-brand)]' : 'bg-[var(--color-bg-disabled)]'}`}
-              >
-                <MaskIcon src="/icons/ui/check.svg" size={12} className="text-white" />
-              </span>
-              <span className={`font-inter text-[13px] leading-[18px] ${rule.met ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-tertiary)]'}`}>
-                {rule.label}
-                <span className="sr-only">{rule.met ? ' (done)' : ' (not yet)'}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
+        <PasswordRules rules={rules} />
         <WebButton type="submit" fullWidth disabled={!allMet} isLoading={isLoading}>
           {invite ? 'Save password' : 'Save new password'}
         </WebButton>

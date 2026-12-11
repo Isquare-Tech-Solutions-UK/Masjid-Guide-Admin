@@ -5,14 +5,14 @@ import type { Campaign } from '@/types';
 import WebModal from '@/components/ui/WebModal';
 import WebButton from '@/components/ui/WebButton';
 import WebField from '@/components/ui/WebField';
-import SelectField from '@/components/ui/SelectField';
+import PickOrAddField from '@/components/ui/PickOrAddField';
 import { DateRangeField } from '@/components/ui/DateField';
 import Switch from '@/components/ui/Switch';
 import Checkbox from '@/components/ui/Checkbox';
 import CampaignPreview from './CampaignPreview';
 import { useAuth } from '@/contexts/AuthContext';
 import { createCampaign, updateCampaign } from '@/lib/api/campaigns';
-import { getDonationCauses } from '@/lib/api/settings';
+import { createDonationCause, getDonationCauses } from '@/lib/api/settings';
 import { messageOf } from '@/lib/api/errors';
 import {
   AMOUNT_CHOICES, CATEGORIES, DEFAULT_AMOUNTS, MAX_NAME, count, dateNote, dayLabel, money, viewOf,
@@ -32,6 +32,7 @@ interface CampaignFormModalProps {
 
 interface Errors {
   title?: string;
+  category?: string;
   goal?: string;
   dates?: string;
   description?: string;
@@ -102,6 +103,7 @@ export default function CampaignFormModal({ campaign, others = [], raisedSoFar =
   const validate = (): Errors => {
     const e: Errors = {};
     if (title.trim().length < 2) e.title = 'Give the campaign a name.';
+    if (!category.trim()) e.category = 'Pick a category, or type a new one.';
     if (!goal.trim() || !Number.isFinite(goalNumber) || goalNumber <= 0) e.goal = 'Enter the amount you want to raise, e.g. 5000.';
     else if (live && goalNumber <= raised) e.goal = `The goal has to be more than the ${money(raised)} already raised.`;
     if (end && end < start) e.dates = 'The end date can’t be before the start date.';
@@ -202,12 +204,19 @@ export default function CampaignFormModal({ campaign, others = [], raisedSoFar =
               error={errors.title}
               helper={`${title.length} / ${MAX_NAME} characters`}
             />
-            <SelectField
+            <PickOrAddField
               label="Category"
               value={category}
               onChange={setCategory}
-              options={[...new Set([...categories, category])].map((c) => ({ value: c, label: c }))}
+              items={categories}
+              onItemsChange={setCategories}
+              addItem={createDonationCause}
+              noun="category"
+              nounPlural="categories"
+              manageHint="Manage categories in My Masjid → Quick settings"
               helper="Matches the filters in the app’s Donate tab"
+              error={errors.category}
+              className="w-full min-w-0"
             />
           </div>
 

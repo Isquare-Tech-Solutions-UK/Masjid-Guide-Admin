@@ -12,10 +12,14 @@ interface TabsProps<K extends string> {
   onChange: (key: K) => void;
 }
 
-/** Underline tabs for peer views (Figma "Tab Item"), 24 apart over a 1 px line. */
+/**
+ * Underline tabs for peer views (Figma "Tab Item"), 24 apart over a 1 px line.
+ * Never shrinks inside a scrolling modal body (it used to collapse into its own
+ * little scroll area) and only scrolls sideways, without a bar, on narrow screens.
+ */
 export default function Tabs<K extends string>({ tabs, active, onChange }: TabsProps<K>) {
   return (
-    <div role="tablist" className="flex items-start gap-[24px] border-b border-[var(--color-border-default)] w-full overflow-x-auto">
+    <div role="tablist" className="flex items-start gap-[24px] border-b border-[var(--color-border-default)] w-full shrink-0 overflow-x-auto overflow-y-hidden scrollbar-hide">
       {tabs.map((t) => {
         const on = t.key === active;
         return (

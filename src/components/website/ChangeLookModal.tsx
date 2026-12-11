@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import WebModal from '@/components/ui/WebModal';
 import WebButton from '@/components/ui/WebButton';
+import { PLAN_LABEL, PLAN_PHONE, PLAN_PHONE_URL, hasPlan, lookPlan, themesOnPlan, type Plan } from '@/lib/plans';
 import MaskIcon from '@/components/ui/MaskIcon';
 import { SITE_THEMES, siteTheme, type SiteTheme } from '@/lib/site-themes';
 import type { PreviewContent } from '@/lib/preview-content';
@@ -25,10 +26,15 @@ interface ChangeLookModalProps {
   preview: { content: PreviewContent; address: string; sections: WebsiteSections };
   onClose: () => void;
   onSave: (look: string) => Promise<void>;
+  plan: Plan;
 }
 
-/** Change the look (Figma 09.10): the ten looks with filters, what the picked one changes, and a full-size preview of it. */
-export default function ChangeLookModal({ current, preview, onClose, onSave }: ChangeLookModalProps) {
+/**
+ * Change the look (Figma 09.10, 09.28): the ten looks with filters and the plan
+ * each comes with, what the picked one changes, and a full-size preview of it.
+ * A look that isn't on the masjid's plan can be previewed but not used.
+ */
+export default function ChangeLookModal({ current, preview, onClose, onSave, plan }: ChangeLookModalProps) {
   const [picked, setPicked] = useState(current);
   const [filter, setFilter] = useState<Filter>('all');
   const [busy, setBusy] = useState(false);
@@ -36,6 +42,9 @@ export default function ChangeLookModal({ current, preview, onClose, onSave }: C
   const [full, setFull] = useState(false);
   const looks = SITE_THEMES.filter(FILTERS.find((f) => f.key === filter)!.match);
   const chosen = siteTheme(picked);
+  const needs = lookPlan(picked);
+  const locked = !hasPlan(plan, needs);
+  const lower = (text: string) => (text.charAt(0).toLowerCase() + text.slice(1)).replace(' — ', ', ');
 
   const save = async () => {
     setBusy(true);
@@ -54,12 +63,20 @@ export default function ChangeLookModal({ current, preview, onClose, onSave }: C
       onClose={onClose}
       size="xl"
       title="Change the look"
-      subtitle={`Pick a theme for ${preview.address}. Your pages, sections and content stay exactly the same.`}
-      footerNote="Visitors see the new look straight away. You can switch back any time."
+      subtitle={plan === 'pro'
+        ? `Pick a theme for ${preview.address}. Your plan: Pro — all 10 themes. Your pages, sections and content stay exactly the same.`
+        : `Pick a theme for ${preview.address}. Your plan: ${PLAN_LABEL[plan]} — ${themesOnPlan(plan)}. ${plan === 'free' ? 'Starter and Pro' : 'Pro'} themes are locked, but you can preview them.`}
+      footerNote={locked ? 'Plans are a draft and may change.' : 'Visitors see the new look straight away. You can switch back any time.'}
       actions={
         <>
           <WebButton variant="ghost" onClick={onClose}>Cancel</WebButton>
-          <WebButton onClick={save} isLoading={busy} disabled={picked === current}>Use this theme</WebButton>
+          {locked && (
+            <a href={PLAN_PHONE_URL} title={`Call ${PLAN_PHONE}`} className="inline-flex items-center justify-center gap-[8px] h-[40px] px-[16px] rounded-[8px] bg-[var(--color-bg-brand-subtle)] font-inter font-medium text-[13px] leading-[18px] text-[var(--color-text-brand)] whitespace-nowrap hover:bg-[#dcefe3] transition-colors">
+              <MaskIcon src="/icons/plans/call.svg" size={16} />
+              Call us about {PLAN_LABEL[needs]}
+            </a>
+          )}
+          <WebButton onClick={save} isLoading={busy} disabled={picked === current || locked}>Use this theme</WebButton>
         </>
       }
     >
@@ -91,12 +108,14 @@ export default function ChangeLookModal({ current, preview, onClose, onSave }: C
               </button>
             ))}
           </div>
-          <LookGrid looks={looks} picked={picked} onPick={setPicked} current={current} withDescription preview={preview} />
+          <LookGrid looks={looks} picked={picked} onPick={setPicked} current={current} withDescription preview={preview} plan={plan} />
           <div className="flex flex-wrap items-center gap-[12px] p-[12px] rounded-[12px] bg-[var(--color-bg-canvas)]">
             <p className="flex-[1_1_320px] min-w-0 font-inter text-[13px] leading-[18px] text-[var(--color-text-secondary)]">
-              {chosen.name} — {(chosen.description.charAt(0).toLowerCase() + chosen.description.slice(1)).replace(' — ', ', ')} · headings in {chosen.font} · prayer times stay large and clear
+              {locked
+                ? `${chosen.name} — ${lower(chosen.description)} · included in ${PLAN_LABEL[needs]}. Your plan is ${PLAN_LABEL[plan]}: preview it, or call us if you’d like ${PLAN_LABEL[needs]}.`
+                : `${chosen.name} — ${lower(chosen.description)} · headings in ${chosen.font} · prayer times stay large and clear`}
             </p>
-            <WebButton variant="ghost" size="sm" onClick={() => setFull(true)}>Preview full site</WebButton>
+            <WebButton variant="ghost" size="sm" onClick={() => setFull(true)}>Preview full site ↗</WebButton>
           </div>
         </>
       )}

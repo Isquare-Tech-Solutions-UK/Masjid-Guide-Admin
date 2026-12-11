@@ -4,6 +4,8 @@ import { useState } from 'react';
 import WebModal from '@/components/ui/WebModal';
 import WebButton from '@/components/ui/WebButton';
 import Badge from '@/components/ui/Badge';
+import PlanBadge from '@/components/ui/PlanBadge';
+import { PLAN_LABEL, colourSetsOnPlan, hasPlan, tvThemePlan, type Plan } from '@/lib/plans';
 import { DEFAULT_TV_THEME, TV_THEMES } from '@/lib/tv-themes';
 import type { PreviewContent } from '@/lib/preview-content';
 import type { TvDisplay } from '@/types/channels';
@@ -16,14 +18,17 @@ interface ScreenColoursModalProps {
   display: TvDisplay;
   onClose: () => void;
   onSave: (theme: string) => Promise<void>;
+  plan: Plan;
 }
 
-/** Screen colours (Figma 09.18, 09.19): the five themes with a preview of each. */
-export default function ScreenColoursModal({ current, screenNames, content, display, onClose, onSave }: ScreenColoursModalProps) {
+/** Screen colours (Figma 09.18, 09.19): the five themes with a preview of each and the plan each comes with. */
+export default function ScreenColoursModal({ current, screenNames, content, display, onClose, onSave, plan }: ScreenColoursModalProps) {
   const [picked, setPicked] = useState(current);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const count = screenNames.length;
+  const locked = !hasPlan(plan, tvThemePlan(picked));
+  const sets = colourSetsOnPlan(plan);
 
   const save = async () => {
     setBusy(true);
@@ -42,12 +47,12 @@ export default function ScreenColoursModal({ current, screenNames, content, disp
       onClose={onClose}
       size="xl"
       title="Screen colours"
-      subtitle="Choose how your masjid’s TV screens look. Prayer times stay large and clear in every colour."
+      subtitle={`Choose how your masjid’s TV screens look. Your ${PLAN_LABEL[plan]} plan has ${sets}. Prayer times stay large and clear in every colour.`}
       footerNote="Your screens change within 10 seconds — nothing to restart."
       actions={
         <>
           <WebButton variant="ghost" onClick={onClose}>Cancel</WebButton>
-          <WebButton onClick={save} isLoading={busy} disabled={picked === current}>Save colours</WebButton>
+          <WebButton onClick={save} isLoading={busy} disabled={picked === current || locked}>Save colours</WebButton>
         </>
       }
     >
@@ -70,6 +75,7 @@ export default function ScreenColoursModal({ current, screenNames, content, disp
                 </span>
                 <span className="font-urbanist font-semibold text-[16px] leading-[24px] text-[var(--color-text-primary)]">{t.name}</span>
                 {t.key === DEFAULT_TV_THEME && <Badge label="Default" tone="neutral" />}
+                <PlanBadge plan={tvThemePlan(t.key)} locked={!hasPlan(plan, tvThemePlan(t.key))} />
               </span>
               <span className="px-[4px] font-inter text-[12px] leading-[16px] text-[var(--color-text-tertiary)]">{t.description}{t.key === DEFAULT_TV_THEME ? ' · default' : ''}</span>
             </button>
@@ -81,6 +87,11 @@ export default function ScreenColoursModal({ current, screenNames, content, disp
           ? 'Used on every screen you connect. Emergency, Janazah and prayer-time screens keep their own fixed colours.'
           : `Used on ${count === 1 ? 'your screen' : `all ${count} screens`} (${screenNames.join(', ')}). Emergency, Janazah and prayer-time screens keep their own fixed colours.`}
       </p>
+      {locked && (
+        <p className="font-inter text-[13px] leading-[18px] text-[var(--color-text-secondary)]">
+          This colour set is included in {PLAN_LABEL[tvThemePlan(picked)]}. You can preview it here; call us if you’d like to change plan.
+        </p>
+      )}
       {error && <p role="alert" className="font-inter text-[13px] leading-[18px] text-[var(--color-text-danger)]">{error}</p>}
     </WebModal>
   );

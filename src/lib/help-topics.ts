@@ -46,12 +46,12 @@ export const HELP_FAQS: HelpFaq[] = [
   },
   {
     question: 'How do I put the timetable on a TV?',
-    answer: 'Open the Masjid Connect app on the TV. It shows a 6-letter code; enter it in My Masjid → App, website & TV → TV screens.',
+    answer: 'Open the Masjid Connect app on the TV. It shows a 6-letter code; enter it in My Masjid → Application, Pages & Screens → Screens.',
     keywords: 'screen display pair code',
   },
   {
     question: 'Can I change what the website shows?',
-    answer: 'Yes. In My Masjid → App, website & TV → Website, change the look or switch sections on and off. Changes show straight away.',
+    answer: 'Yes. In My Masjid → Application, Pages & Screens → Pages, change the look or switch sections on and off. Changes show straight away.',
     keywords: 'site theme sections',
   },
 ];

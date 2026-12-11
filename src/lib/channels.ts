@@ -1,41 +1,31 @@
-import type { AppStatus, ChannelsApp, ChannelsWebsite, TvLayout, TvScreen } from '@/types/channels';
-import type { BadgeTone } from '@/components/ui/Badge';
+import type { ChannelsApp, ChannelsWebsite, TvLayout, TvScreen } from '@/types/channels';
 import { tvTheme } from '@/lib/tv-themes';
-import { liveLine } from '@/lib/website';
 
-/** The brand colours the app can use (the server accepts only these). */
+/** The brand colours the app can use (Figma 09.26; the server accepts only these). Green is the default. */
 export const BRAND_COLOURS = [
-  { value: '#077734', name: 'Emerald' },
-  { value: '#1d4ed8', name: 'Blue' },
-  { value: '#8f6806', name: 'Gold' },
-  { value: '#36394a', name: 'Slate' },
+  { value: '#077734', name: 'Green' },
+  { value: '#0f6e6e', name: 'Teal' },
+  { value: '#1e3a6e', name: 'Navy' },
+  { value: '#7a1f2b', name: 'Maroon' },
+  { value: '#8a6418', name: 'Bronze' },
 ] as const;
 
-export const APP_NAME_MAX = 30;
+/** Colours offered before: a masjid that already has one keeps it until it picks a new one. */
+const EARLIER_BRAND_COLOURS: Record<string, string> = { '#1d4ed8': 'Blue', '#8f6806': 'Gold', '#36394a': 'Slate' };
+
+export function brandColourName(value: string): string {
+  const v = value.toLowerCase();
+  return BRAND_COLOURS.find((c) => c.value === v)?.name ?? EARLIER_BRAND_COLOURS[v] ?? 'Custom';
+}
+
+/** Fits under the icon on people's phones (Figma 09.26). */
+export const APP_NAME_MAX = 24;
 
 /** Where "Book a set-up call" goes; set NEXT_PUBLIC_SETUP_CALL_URL to a booking page. */
 export const SETUP_CALL_URL = process.env.NEXT_PUBLIC_SETUP_CALL_URL || 'https://masjidguide.com/help';
 
 /** Where a TV opens Masjid TV to show its pairing code. */
 export const TV_ADDRESS = 'tv.masjidguide.com';
-
-export const APP_BADGE: Record<AppStatus, { label: string; tone: BadgeTone }> = {
-  not_started: { label: 'Set up with our team', tone: 'brand' },
-  in_review: { label: 'In review', tone: 'gold' },
-  live: { label: 'Live', tone: 'brand' },
-};
-
-export function appSummary(app: ChannelsApp): string {
-  if (app.status === 'not_started') {
-    return 'Your own app on the App Store and Google Play — our team sets it up with you. Book a short call to get started.';
-  }
-  if (app.status === 'in_review') {
-    return `“${app.name}” is with Apple and Google for review. It usually takes a few days.`;
-  }
-  const people = `${app.installs.toLocaleString('en-GB')} ${app.installs === 1 ? 'person has' : 'people have'} it`;
-  const version = app.version ? ` · Version ${app.version}` : '';
-  return `“${app.name}” on the App Store and Google Play${version} · ${people}`;
-}
 
 /** Both store links are saved: until then there is no QR code or ready-to-send message (Figma 09.24). */
 export function hasStoreLinks(app: Pick<ChannelsApp, 'appStoreUrl' | 'playStoreUrl'>): boolean {
@@ -74,22 +64,17 @@ export function whenText(iso: string, now = new Date()): string {
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-/** "abubakar.masjidguide.com · Classic look · Switched on 7 Oct 2026". */
-export function websiteSummary(w: ChannelsWebsite): string {
-  return `${w.address} · ${liveLine(w)}`;
-}
-
 export function websitePublished(w: ChannelsWebsite): string | null {
   if (!w.publishedAt) return null;
   return `Last published ${whenText(w.publishedAt)}${w.publishedBy ? ` by ${w.publishedBy}` : ''}`;
 }
 
-/** "Main hall — online", or why a screen is offline and what to check. */
-export function screenLine(s: TvScreen): string {
+/** "Main hall — online" or "Sisters’ hall — offline since Mon 5 Oct" (the Overview card, Figma 09.02). */
+export function screenLineShort(s: TvScreen): string {
   if (s.online) return `${s.name} — online`;
-  if (!s.lastSeenAt) return `${s.name} — hasn’t checked in yet. Check the TV is on and on Wi-Fi.`;
+  if (!s.lastSeenAt) return `${s.name} — hasn’t checked in yet`;
   const since = new Date(s.lastSeenAt).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-  return `${s.name} — offline since ${since}. Check the TV is on and on Wi-Fi.`;
+  return `${s.name} — offline since ${since}`;
 }
 
 export function screensBadge(count: number): string {

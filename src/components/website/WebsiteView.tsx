@@ -198,6 +198,7 @@ export default function WebsiteView({ onTab }: { onTab: (tab: MyMasjidTab) => vo
                 {live ? 'What visitors see right now' : 'Preview — updates as you choose'}
               </p>
               <SitePreview theme={siteTheme(shownLook)} sections={shownSections} {...previewProps} />
+              {!content.hasPrayerDay && <p className="font-inter text-[12px] leading-[16px] text-[var(--color-text-tertiary)]">Sample prayer times shown. Add today’s times to see yours here and on your website.</p>}
             </aside>
           </div>
         </>

@@ -6,6 +6,8 @@ import MaskIcon from '@/components/ui/MaskIcon';
 import { useAuth } from '@/contexts/AuthContext';
 import NotificationsPanel from '@/components/notifications/NotificationsPanel';
 import HelpPanel from '@/components/help/HelpPanel';
+import MasjidLogo from '@/components/my-masjid/MasjidLogo';
+import { useMasjidLogo } from '@/lib/masjid-logo';
 
 /** The six places of Admin 2.0, in the order of the design's top nav. */
 export type NavKey = 'home' | 'prayer' | 'events' | 'announcements' | 'donations' | 'masjid';
@@ -55,6 +57,7 @@ interface HeaderProps {
 
 export default function Header({ activeNav = 'home' }: HeaderProps) {
   const { user, masjid, logout } = useAuth();
+  const logoUrl = useMasjidLogo(!!masjid);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
@@ -88,10 +91,14 @@ export default function Header({ activeNav = 'home' }: HeaderProps) {
     <>
       <header className="w-full h-[72px] bg-[var(--color-bg-surface)] border-b border-[var(--color-border-default)] sticky top-0 z-40">
         <div className="h-full px-[32px] flex items-center gap-[12px]">
-          {/* The Masjid Guide mark, then the masjid this session manages */}
+          {/* The masjid's own logo (the Masjid Guide mark until it loads or when it has none), then its name */}
           <Link href="/dashboard" className="flex items-center gap-[10px] shrink-0 min-w-0 max-w-[260px]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/masjid-guide-favicon.svg" alt="Masjid Guide" width={40} height={40} className="size-[40px] shrink-0" />
+            {logoUrl ? (
+              <MasjidLogo url={logoUrl} size={40} />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src="/brand/masjid-guide-favicon.svg" alt="Masjid Guide" width={40} height={40} className="size-[40px] shrink-0" />
+            )}
             <span className="flex flex-col min-w-0">
               <span className="font-urbanist font-semibold text-[16px] leading-[24px] text-[var(--color-text-primary)] truncate">
                 {masjid?.name ?? 'Masjid Guide'}

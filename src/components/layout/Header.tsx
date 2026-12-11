@@ -58,6 +58,7 @@ export default function Header({ activeNav = 'home' }: HeaderProps) {
   const closeHelp = useCallback(() => setShowHelp(false), []);
   const [unreadCount, setUnreadCount] = useState<number | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const bellRef = useRef<HTMLDivElement>(null);
 
   const closeNotifications = useCallback(() => setShowNotifications(false), []);
   const handleUnread = useCallback((count: number) => setUnreadCount(count), []);
@@ -116,17 +117,27 @@ export default function Header({ activeNav = 'home' }: HeaderProps) {
             <span className="font-inter font-medium text-[13px] leading-[18px]">Help</span>
           </button>
 
-          <button
-            onClick={() => setShowNotifications(true)}
-            className="relative size-[44px] shrink-0 rounded-full flex items-center justify-center hover:bg-[var(--color-bg-hover)] transition-colors"
-            aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icons/nav/notification.svg" alt="" width={24} height={24} />
-            {unreadCount !== null && unreadCount > 0 && (
-              <span className="absolute left-[25px] top-[10px] size-[8px] rounded-full bg-[var(--color-status-unread)] border border-white" />
-            )}
-          </button>
+          <div className="relative shrink-0" ref={bellRef}>
+            <button
+              type="button"
+              onClick={() => setShowNotifications((o) => !o)}
+              aria-expanded={showNotifications}
+              className={`relative size-[44px] rounded-full flex items-center justify-center hover:bg-[var(--color-bg-hover)] transition-colors ${showNotifications ? 'bg-[var(--color-bg-hover)]' : ''}`}
+              aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/icons/nav/notification.svg" alt="" width={24} height={24} />
+              {unreadCount !== null && unreadCount > 0 && (
+                <span className="absolute left-[25px] top-[10px] size-[8px] rounded-full bg-[var(--color-status-unread)] border border-white" />
+              )}
+            </button>
+            <NotificationsPanel
+              isOpen={showNotifications}
+              onClose={closeNotifications}
+              onUnread={handleUnread}
+              containerRef={bellRef}
+            />
+          </div>
 
           <div className="relative shrink-0" ref={dropdownRef}>
             <button
@@ -177,12 +188,6 @@ export default function Header({ activeNav = 'home' }: HeaderProps) {
       </header>
 
       <HelpPanel isOpen={showHelp} onClose={closeHelp} />
-
-      <NotificationsPanel
-        isOpen={showNotifications}
-        onClose={closeNotifications}
-        onUnread={handleUnread}
-      />
     </>
   );
 }

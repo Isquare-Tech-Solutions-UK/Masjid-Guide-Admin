@@ -1,6 +1,6 @@
 import { del, get, post, put } from './client';
 import type { ApiResponse } from '@/types/api';
-import type { Account, AccountDetails } from '@/types/account';
+import type { Account, AccountDetails, MasjidRole } from '@/types/account';
 
 export async function getAccount(): Promise<Account> {
     return (await get<ApiResponse<Account>>('/admin/account')).data;
@@ -16,8 +16,14 @@ export async function changePassword(currentPassword: string, newPassword: strin
     await put<ApiResponse<null>>('/admin/account/password', { currentPassword, newPassword });
 }
 
-export async function inviteAdmin(fullName: string, email: string): Promise<Account> {
-    return (await post<ApiResponse<Account>>('/admin/account/admins', { fullName, email })).data;
+/** Owners only. */
+export async function inviteAdmin(fullName: string, email: string, role: MasjidRole = 'admin'): Promise<Account> {
+    return (await post<ApiResponse<Account>>('/admin/account/admins', { fullName, email, role })).data;
+}
+
+/** Owners only: make someone an owner or an admin. A masjid always keeps one owner. */
+export async function changeAdminRole(id: string, role: MasjidRole): Promise<Account> {
+    return (await put<ApiResponse<Account>>(`/admin/account/admins/${id}/role`, { role })).data;
 }
 
 export async function resendInvite(id: string): Promise<Account> {

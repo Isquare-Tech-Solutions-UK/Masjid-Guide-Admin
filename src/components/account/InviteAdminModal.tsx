@@ -4,6 +4,13 @@ import { useState } from 'react';
 import WebModal from '@/components/ui/WebModal';
 import WebField from '@/components/ui/WebField';
 import WebButton from '@/components/ui/WebButton';
+import SelectField from '@/components/ui/SelectField';
+import type { MasjidRole } from '@/types/account';
+
+const ROLES = [
+  { value: 'admin', label: 'Admin · everything except Stripe, bank details and admins' },
+  { value: 'owner', label: 'Owner · everything, including Stripe, bank details and admins' },
+] as const;
 
 export interface InviteErrors {
   fullName?: string;
@@ -16,19 +23,21 @@ interface InviteAdminModalProps {
   masjidName: string;
   onClose: () => void;
   /** Sends the invite; resolves with errors when it was refused. */
-  onInvite: (fullName: string, email: string) => Promise<InviteErrors | void>;
+  onInvite: (fullName: string, email: string, role: MasjidRole) => Promise<InviteErrors | void>;
 }
 
-/** Invite an admin (Figma 11.05): name and email; they choose their own password from the email. */
+/** Invite an admin (Figma 11.05): name, email and role; they choose their own password from the email. */
 export default function InviteAdminModal({ isOpen, masjidName, onClose, onInvite }: InviteAdminModalProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [role, setRole] = useState<MasjidRole>('admin');
   const [errors, setErrors] = useState<InviteErrors>({});
   const [sending, setSending] = useState(false);
 
   const close = () => {
     setName('');
     setEmail('');
+    setRole('admin');
     setErrors({});
     onClose();
   };
@@ -41,7 +50,7 @@ export default function InviteAdminModal({ isOpen, masjidName, onClose, onInvite
     if (found.fullName || found.email) return setErrors(found);
     setSending(true);
     try {
-      const refused = await onInvite(name.trim(), email.trim());
+      const refused = await onInvite(name.trim(), email.trim(), role);
       if (refused) setErrors(refused);
       else close();
     } finally {
@@ -55,7 +64,7 @@ export default function InviteAdminModal({ isOpen, masjidName, onClose, onInvite
       onClose={close}
       size="sm"
       title="Invite an admin"
-      subtitle={`They’ll be able to manage everything for ${masjidName}, the same as you.`}
+      subtitle={`They’ll be able to help run ${masjidName} on Masjid Guide.`}
       footerNote="The link in the email works for 7 days."
       actions={
         <>
@@ -74,6 +83,7 @@ export default function InviteAdminModal({ isOpen, masjidName, onClose, onInvite
           error={errors.email}
           helper="We’ll email them a link to choose their own password."
         />
+        <SelectField label="Their role" value={role} onChange={(v) => setRole(v === 'owner' ? 'owner' : 'admin')} options={ROLES} />
         {errors.form && <p role="alert" className="font-inter text-[13px] leading-[18px] text-[var(--color-text-danger)]">{errors.form}</p>}
         <button type="submit" hidden />
       </form>

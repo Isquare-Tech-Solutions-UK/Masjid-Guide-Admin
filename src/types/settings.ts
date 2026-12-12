@@ -57,22 +57,28 @@ export interface MasjidPayment {
     bankSortCode: string | null;
 }
 
-// Matches backend StripeSettingsResponse. The secret key and webhook secret are
-// write-only and never returned by the API.
+// Matches backend StripeSettingsResponse (MG-223). The masjid's Stripe account
+// is connected with Stripe Connect: no keys are stored or returned.
 export interface StripeSettingsResponse {
-    connected: boolean;               // true when a secret key is stored
-    publishableKey: string | null;    // public — safe to display
+    /** Donations can be taken: an account is connected (or legacy keys are still saved). */
+    connected: boolean;
+    /** connect (Stripe Connect), keys (pasted before Connect: reconnect needed) or null. */
+    method: 'connect' | 'keys' | null;
+    accountId: string | null;
+    /** The account's business name in Stripe. */
+    accountName: string | null;
+    /** False while Stripe still needs details from the masjid before it can take payments. */
+    chargesEnabled: boolean;
     keyMode: 'test' | 'live' | null;
-    webhookConfigured: boolean;
+    /** Keys from before Stripe Connect are saved: an owner should connect with Stripe. */
+    reconnectNeeded: boolean;
+    /** Connect is switched on for this server. */
+    connectAvailable: boolean;
+    /** The signed-in admin is an owner and may connect or disconnect. */
+    canManage: boolean;
     keysUpdatedAt: string | null;     // ISO timestamp
-    /** Name of the admin who last saved or removed the keys. */
+    /** Name of the admin who last connected or disconnected Stripe. */
     keysUpdatedBy?: string | null;
-    /** Last four characters of the saved secret key and signing secret, to show them masked. */
-    secretKeyLast4?: string | null;
-    webhookSecretLast4?: string | null;
-    /** The address to add in Stripe → Developers → Webhooks, and the events to send to it. */
-    webhookUrl?: string;
-    webhookEvents?: string[];
 }
 
 /** Masjid-wide donation options (Donations & bank). */
@@ -84,14 +90,6 @@ export interface DonationOptions {
 
 // Backwards-compatible alias so existing imports keep working.
 export type StripeStatus = StripeSettingsResponse;
-
-// Payload for PUT /admin/settings/stripe/keys
-export interface StripeKeysUpdateRequest {
-    publishableKey: string;
-    /** Empty keeps the saved key. */
-    secretKey?: string;
-    webhookSecret?: string;
-}
 
 export interface MasjidSettingsResponse {
     id: string;

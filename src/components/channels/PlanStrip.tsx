@@ -1,10 +1,11 @@
 import PlanBadge from '@/components/ui/PlanBadge';
-import { APPLICATION_PLAN, colourSetsOnPlan, hasPlan, themesOnPlan, type Plan } from '@/lib/plans';
+import { colourSetsOnPlan, hasApp, themesOnPlan, type Plan } from '@/lib/plans';
+import { usePlanCatalogue } from '@/lib/plan-catalogue';
 
 /** "Application · Pages: 5 of 10 themes · Screens: all 5 colour sets" */
 export function planSummary(plan: Plan): string {
   return [
-    hasPlan(plan, APPLICATION_PLAN) ? 'Application' : null,
+    hasApp(plan) ? 'Application' : null,
     `Pages: ${themesOnPlan(plan)}`,
     `Screens: ${colourSetsOnPlan(plan)}`,
   ].filter(Boolean).join('  ·  ');
@@ -12,6 +13,7 @@ export function planSummary(plan: Plan): string {
 
 /** Your plan, what it gives, and Compare plans (Figma 09.01/09.02 "Plan strip"). */
 export default function PlanStrip({ plan, onCompare }: { plan: Plan; onCompare: () => void }) {
+  usePlanCatalogue();
   return (
     <section aria-label="Your plan" className="flex flex-wrap items-center gap-x-[16px] gap-y-[8px] px-[20px] py-[14px] rounded-[14px] border border-[var(--color-border-default)] bg-[var(--color-bg-surface)]">
       <div className="flex items-center gap-[8px]">

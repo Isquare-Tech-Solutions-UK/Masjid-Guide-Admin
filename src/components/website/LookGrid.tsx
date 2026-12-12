@@ -1,6 +1,6 @@
 import Badge from '@/components/ui/Badge';
 import PlanBadge from '@/components/ui/PlanBadge';
-import { hasPlan, lookPlan, type Plan } from '@/lib/plans';
+import { lookAllowed, lookPlan, type Plan } from '@/lib/plans';
 import type { SiteTheme } from '@/lib/site-themes';
 import type { PreviewContent } from '@/lib/preview-content';
 import type { WebsiteSections } from '@/types/channels';
@@ -48,7 +48,7 @@ export default function LookGrid({ looks, picked, onPick, current, withDescripti
               <span className="font-inter font-medium text-[14px] leading-[20px] text-[var(--color-text-primary)]">{t.name}</span>
               {selectedTag && <Badge label="Selected" tone="solid" />}
               {withDescription && t.key === current && <Badge label="Current" tone="neutral" />}
-              {!selectedTag && !(withDescription && t.key === current) && <PlanBadge plan={needs} locked={!hasPlan(plan, needs)} />}
+              {!selectedTag && !(withDescription && t.key === current) && <PlanBadge plan={needs} locked={!lookAllowed(plan, t.key)} />}
             </span>
             {withDescription && <span className="px-[4px] font-inter text-[12px] leading-[16px] text-[var(--color-text-tertiary)]">{t.description}</span>}
           </button>

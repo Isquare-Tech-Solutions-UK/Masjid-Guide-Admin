@@ -9,6 +9,7 @@ import { getChannels } from '@/lib/api/channels';
 import { getSettings } from '@/lib/api/settings';
 import { messageOf, withRequestRef } from '@/lib/api/errors';
 import { planOf } from '@/lib/plans';
+import { usePlanCatalogue } from '@/lib/plan-catalogue';
 import type { ChannelsOverview } from '@/types/channels';
 import TvSettingsView from '@/components/tv-settings/TvSettingsView';
 import WebsiteView from '@/components/website/WebsiteView';
@@ -29,6 +30,7 @@ function viewOf(value: string | null): ProductView {
  * the three with the masjid's plan, and a view for each one.
  */
 export default function ChannelsTab({ onTab }: { onTab: (tab: MyMasjidTab) => void }) {
+  usePlanCatalogue();
   const router = useRouter();
   const view = viewOf(useSearchParams().get('view'));
   const open = (next: ProductView, connect = false) => {

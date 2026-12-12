@@ -9,6 +9,7 @@ import { getSettings, updateSettings, uploadLogo } from '@/lib/api/settings';
 import { setMasjidLogo } from '@/lib/masjid-logo';
 import { getChannels } from '@/lib/api/channels';
 import { hasApplication } from '@/lib/plans';
+import { usePlanCatalogue } from '@/lib/plan-catalogue';
 import type { ChannelsOverview } from '@/types/channels';
 import { messageOf, withRequestRef } from '@/lib/api/errors';
 import type { MasjidSettingsResponse } from '@/types/settings';
@@ -29,6 +30,7 @@ import { useLeaveGuard } from '@/lib/use-leave-guard';
 
 /** My Masjid → Masjid details (Figma 07.01): what people see under "Masjid information" in the app. */
 export default function MasjidDetailsTab({ onTab }: { onTab: (tab: MyMasjidTab) => void }) {
+  usePlanCatalogue();
   const [saved, setSaved] = useState<MasjidSettingsResponse | null>(null);
   const [form, setForm] = useState<MasjidDetailsForm | null>(null);
   const [loadError, setLoadError] = useState<string>();

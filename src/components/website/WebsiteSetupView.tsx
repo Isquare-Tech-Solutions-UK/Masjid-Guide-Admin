@@ -1,6 +1,7 @@
 import WebButton from '@/components/ui/WebButton';
 import { SITE_THEMES, siteTheme } from '@/lib/site-themes';
-import { PLAN_LABEL, hasPlan, lookPlan, themesOnPlan, type Plan } from '@/lib/plans';
+import { PLAN_LABEL, lookAllowed, lookPlan, themesOnPlan, type Plan } from '@/lib/plans';
+import { usePlanCatalogue } from '@/lib/plan-catalogue';
 import type { PreviewContent } from '@/lib/preview-content';
 import type { WebsiteSections } from '@/types/channels';
 import StepCard from './StepCard';
@@ -25,8 +26,9 @@ interface WebsiteSetupViewProps {
 
 /** Website set up (Figma 09.06): the address, a look and what shows, then save or switch it on. */
 export default function WebsiteSetupView({ address, look, sections, onLook, onSections, onSave, onSwitchOn, saving, switching, dirty, error, preview, plan }: WebsiteSetupViewProps) {
+  usePlanCatalogue();
   const needs = lookPlan(look);
-  const locked = !hasPlan(plan, needs);
+  const locked = !lookAllowed(plan, look);
   const onPlan = themesOnPlan(plan);
   return (
     <div className="flex flex-col gap-[16px]">

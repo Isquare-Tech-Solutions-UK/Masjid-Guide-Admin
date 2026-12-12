@@ -7,6 +7,7 @@ import type { MyMasjidTab } from '@/components/my-masjid/MyMasjidTabs';
 import ChannelsPageTop from '@/components/channels/ChannelsPageTop';
 import type { ProductView } from '@/components/channels/ProductSubNav';
 import { planOf, type Plan } from '@/lib/plans';
+import { usePlanCatalogue } from '@/lib/plan-catalogue';
 import { useAuth } from '@/contexts/AuthContext';
 import { getChannels, switchWebsite, updateWebsiteSettings } from '@/lib/api/channels';
 import { fieldError, messageOf, withRequestRef } from '@/lib/api/errors';
@@ -30,6 +31,7 @@ type Modal = 'look' | 'off' | null;
  * of its home page in the chosen look.
  */
 export default function WebsiteView({ onTab, onView }: { onTab: (tab: MyMasjidTab) => void; onView: (view: ProductView) => void }) {
+  usePlanCatalogue();
   const { masjid } = useAuth();
   const [website, setWebsite] = useState<ChannelsWebsite | null>(null);
   const [look, setLook] = useState('classic');

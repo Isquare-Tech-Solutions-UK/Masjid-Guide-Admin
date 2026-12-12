@@ -13,7 +13,8 @@ import { getChannels, updateAppSettings } from '@/lib/api/channels';
 import { getSettings } from '@/lib/api/settings';
 import { fieldError, messageOf, withRequestRef } from '@/lib/api/errors';
 import { APP_NAME_MAX, SETUP_CALL_URL, hasStoreLinks, storeLinksText } from '@/lib/channels';
-import { APPLICATION_PLAN, planOf, plansFrom, type Plan } from '@/lib/plans';
+import { planOf, plansWith, type Plan } from '@/lib/plans';
+import { usePlanCatalogue } from '@/lib/plan-catalogue';
 import { usePreviewContent } from '@/lib/preview-content';
 import { useNow } from '@/lib/use-now';
 import type { ChannelsApp, ChannelsOverview } from '@/types/channels';
@@ -52,6 +53,7 @@ function storeLine(app: ChannelsApp, url: string | null): string {
  * the plan it comes with.
  */
 export default function ApplicationView({ onTab, onView }: { onTab: (tab: MyMasjidTab) => void; onView: (view: ProductView) => void }) {
+  usePlanCatalogue();
   const { masjid } = useAuth();
   const nameId = useId();
   const colourLabel = useId();
@@ -221,7 +223,7 @@ export default function ApplicationView({ onTab, onView }: { onTab: (tab: MyMasj
                 <div className="flex flex-col items-start gap-[16px]">
                   <div className="flex flex-wrap items-center gap-[8px]">
                     <span className="font-inter text-[14px] leading-[20px] text-[var(--color-text-secondary)]">Application is included in</span>
-                    {plansFrom(APPLICATION_PLAN).map((p) => <PlanBadge key={p} plan={p} />)}
+                    {plansWith('product.app').map((p) => <PlanBadge key={p} plan={p} />)}
                   </div>
                   <div className="flex flex-wrap items-center gap-[8px]">
                     <span className="font-inter text-[14px] leading-[20px] text-[var(--color-text-secondary)]">You’re on</span>

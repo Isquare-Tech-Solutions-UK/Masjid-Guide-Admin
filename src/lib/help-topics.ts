@@ -10,21 +10,33 @@ export interface HelpVideo {
   title: string;
   /** Running time, e.g. "1:40". */
   length: string;
+  /**
+   * The video: a YouTube link or a direct .mp4 address. It plays in a pop-up
+   * over the dashboard. Null until the video is recorded: the row then says
+   * "Coming soon" instead of opening nothing.
+   */
+  url: string | null;
 }
 
-/** "Watch how": 1–2 minutes each (Figma 11.02). They open our video channel. */
+/** "Watch how": 1–2 minutes each (Figma 11.02). */
 export const HELP_VIDEOS: HelpVideo[] = [
-  { title: 'Change prayer times', length: '1:40' },
-  { title: 'Send an announcement', length: '1:15' },
-  { title: 'Start a donation campaign', length: '2:05' },
-  { title: 'Add an event', length: '1:30' },
+  { title: 'Change prayer times', length: '1:40', url: null },
+  { title: 'Send an announcement', length: '1:15', url: null },
+  { title: 'Start a donation campaign', length: '2:05', url: null },
+  { title: 'Add an event', length: '1:30', url: null },
 ];
+
+/** The embeddable address for a YouTube link, or null when it isn't one. */
+export function youTubeEmbed(url: string): string | null {
+  const match = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/.exec(url);
+  return match ? `https://www.youtube-nocookie.com/embed/${match[1]}?autoplay=1&rel=0` : null;
+}
 
 /** The first ones show under "Common questions"; the rest are found by search. */
 export const HELP_FAQS: HelpFaq[] = [
   {
     question: 'How do I change today’s Jama’ah time?',
-    answer: 'Go to Prayer Times, press the pencil next to today, change the Jama’ah time and press Save. People see it within a minute.',
+    answer: 'Go to Prayer Times, press Update times, change today’s Jama’ah time and press Save. People see it within a minute.',
     keywords: 'jamaah jamat salah prayer edit today',
   },
   {
@@ -59,7 +71,7 @@ export const HELP_FAQS: HelpFaq[] = [
   },
   {
     question: 'How do I put the timetable on a TV?',
-    answer: 'Open the Masjid Connect app on the TV. It shows a 6-letter code; enter it in My Masjid → Application, Pages & Screens → Screens.',
+    answer: 'Open the MG Screens app on the TV. It shows a 6-letter code; enter it in My Masjid → Application, Pages & Screens → Screens.',
     keywords: 'screen display pair code',
   },
   {

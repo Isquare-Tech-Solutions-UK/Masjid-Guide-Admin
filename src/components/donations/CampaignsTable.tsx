@@ -45,7 +45,7 @@ export default function CampaignsTable({ campaigns, now, onView, onEdit, onRemov
                     <span className="font-inter text-[12px] leading-[16px] text-[var(--color-text-tertiary)] truncate">{c.category}</span>
                   </button>
                 </td>
-                <td className={td}><ChannelPills channels={channelsOf(c)} /></td>
+                <td className={td}><ChannelPills compact channels={channelsOf(c)} /></td>
                 <td className={td}>
                   <RaisedBar raised={Number(c.raisedAmount ?? 0)} goal={Number(c.goalAmount)} percent={percentRaised(c)} />
                 </td>

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import WebModal from '@/components/ui/WebModal';
+import PasswordField from '@/components/ui/PasswordField';
 import WebField from '@/components/ui/WebField';
 import WebButton from '@/components/ui/WebButton';
 import { useAuth } from '@/contexts/AuthContext';
@@ -49,9 +50,8 @@ export default function SessionExpiredModal() {
     >
       <form onSubmit={submit} noValidate className="flex flex-col gap-[16px]">
         <WebField label="Email" type="email" value={user.email} readOnly autoComplete="username" />
-        <WebField
+        <PasswordField
           label="Password"
-          type="password"
           value={password}
           onChange={(e) => { setPassword(e.target.value); setError(undefined); }}
           error={error}

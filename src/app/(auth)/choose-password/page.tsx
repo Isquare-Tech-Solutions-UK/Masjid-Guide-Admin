@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import AccessLayout, { AccessHeading } from '@/components/auth/AccessLayout';
 import PasswordRules from '@/components/auth/PasswordRules';
-import WebField from '@/components/ui/WebField';
+import PasswordField from '@/components/ui/PasswordField';
 import WebButton from '@/components/ui/WebButton';
 import { useAuth } from '@/contexts/AuthContext';
 import { changePassword } from '@/lib/api/account';
@@ -14,7 +14,7 @@ import { afterPasswordPath } from '@/lib/onboarding';
 
 /**
  * First sign-in with the temporary password from the Masjid Guide team
- * (MG Dashboard 13.01): the admin sets their own before anything else, then
+ * : the admin sets their own before anything else, then
  * goes on to the set-up (13.02). The dashboard sends them here while
  * mustChangePassword is set.
  */
@@ -66,6 +66,8 @@ function ChoosePasswordForm({ firstName, onDone, onSignOut }: { firstName: strin
   const [isLoading, setIsLoading] = useState(false);
 
   const rules = [
+    // After a reload the temporary password is asked for again, so say it's still needed for the button.
+    ...(askTemporary ? [{ label: 'Temporary password entered', met: temporary.length > 0 }] : []),
     { label: 'At least 8 characters', met: password.length >= 8 },
     { label: 'Includes a number', met: /\d/.test(password) },
     { label: 'Both passwords match', met: confirm.length > 0 && password === confirm },
@@ -108,20 +110,22 @@ function ChoosePasswordForm({ firstName, onDone, onSignOut }: { firstName: strin
       )}
       <form onSubmit={submit} noValidate className="flex flex-col gap-[16px] w-full">
         {askTemporary && (
-          <WebField
+          <PasswordField
             label="Temporary password"
-            type="password"
             value={temporary}
             onChange={(e) => { setTemporary(e.target.value); setErrors((s) => ({ ...s, temporary: undefined })); }}
-            helper="The one our team gave you, e.g. Noor-4827-Kite"
+            helper={
+              remembered
+                ? 'The one our team gave you, e.g. Noor-4827-Kite'
+                : 'We ask for it again after the page reloads, to check it’s you. It’s the one our team gave you, e.g. Noor-4827-Kite'
+            }
             error={errors.temporary}
             autoComplete="current-password"
             autoFocus
           />
         )}
-        <WebField
+        <PasswordField
           label="New password"
-          type="password"
           value={password}
           onChange={(e) => { setPassword(e.target.value); setErrors((s) => ({ ...s, password: undefined })); }}
           helper="At least 8 characters"
@@ -129,9 +133,8 @@ function ChoosePasswordForm({ firstName, onDone, onSignOut }: { firstName: strin
           autoComplete="new-password"
           autoFocus={!askTemporary}
         />
-        <WebField
+        <PasswordField
           label="Type it again"
-          type="password"
           value={confirm}
           onChange={(e) => setConfirm(e.target.value)}
           error={mismatch ? 'The two passwords don’t match' : undefined}

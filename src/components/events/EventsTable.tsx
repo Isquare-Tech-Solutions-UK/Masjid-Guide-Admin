@@ -19,14 +19,14 @@ const td = 'h-[64px] px-[16px] border-b border-[var(--color-border-default)] ali
 export default function EventsTable({ events, now, onView, onEdit, onRemove }: EventsTableProps) {
   return (
     <div className="w-full overflow-x-auto">
-      <table className="w-full min-w-[960px] border-collapse">
+      <table className="w-full min-w-[720px] border-collapse">
         <thead>
           <tr>
             <th className={`${th} w-[40%]`}>Event</th>
             <th className={th}>Date &amp; time</th>
             <th className={th}>Shows on</th>
-            <th className={th}>Status</th>
-            <th className={th}><span className="sr-only">Actions</span></th>
+            <th className={`${th} w-[1%]`}>Status</th>
+            <th className={`${th} w-[1%]`}><span className="sr-only">Actions</span></th>
           </tr>
         </thead>
         <tbody>
@@ -50,8 +50,8 @@ export default function EventsTable({ events, now, onView, onEdit, onRemove }: E
                     {note && <span className="font-inter text-[12px] leading-[16px] text-[var(--color-text-tertiary)]">{note}</span>}
                   </div>
                 </td>
-                <td className={td}><ChannelPills channels={channelsOf(e)} /></td>
-                <td className={td}><StatusTag tone={STATUS_TAG[status].tone} label={STATUS_TAG[status].label} /></td>
+                <td className={td}><ChannelPills compact channels={channelsOf(e)} /></td>
+                <td className={`${td} whitespace-nowrap`}><StatusTag tone={STATUS_TAG[status].tone} label={STATUS_TAG[status].label} /></td>
                 <td className={td}>
                   <div className="flex items-center justify-end gap-[2px]">
                     <IconButton variant="plain" icon="/icons/line/eye.svg" label={`View ${e.title}`} onClick={() => onView(e)} />

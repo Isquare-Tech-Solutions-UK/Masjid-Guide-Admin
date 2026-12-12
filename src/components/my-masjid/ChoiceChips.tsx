@@ -16,7 +16,7 @@ interface ChoiceChipsProps {
 }
 
 const chip = 'inline-flex items-center gap-[6px] h-[36px] px-[16px] rounded-full font-urbanist font-semibold text-[14px] leading-[18px] whitespace-nowrap transition-colors';
-const on = 'bg-[var(--color-bg-brand)] text-[var(--color-text-on-brand)] hover:bg-[#065d29]';
+const on = 'bg-[var(--color-bg-brand)] text-[var(--color-text-on-brand)] hover:bg-[#0a3c41]';
 const off = 'bg-[var(--color-bg-surface)] border border-[var(--color-border-default)] text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-hover)]';
 
 /** Figma "Chip" row for services or facilities: tap to tick, plus a dashed Add chip for the masjid's own. */

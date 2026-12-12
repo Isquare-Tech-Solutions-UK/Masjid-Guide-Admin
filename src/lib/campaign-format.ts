@@ -2,7 +2,7 @@ import type { Campaign, Donation } from '@/types';
 import type { StatusTone } from '@/components/ui/StatusTag';
 
 export const MAX_NAME = 40;
-export const CATEGORIES = ['Masjid development', 'Charity & welfare', 'Education & Dawah', 'Ramadan & Eid', 'Zakat', 'General'] as const;
+export const CATEGORIES = ['Masjid development', 'Charity & welfare', "Education & Da'wah", 'Ramadan & Eid', 'Zakat', 'General'] as const;
 export const AMOUNT_CHOICES = [10, 25, 50, 100, 250] as const;
 export const DEFAULT_AMOUNTS = [25, 50, 100];
 

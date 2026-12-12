@@ -103,6 +103,23 @@ const fieldLabel = 'font-inter font-medium text-[13px] leading-[18px] text-[var(
 const helper = 'font-inter text-[12px] leading-[16px] text-[var(--color-text-tertiary)]';
 
 /** New event (Figma 04.03 / 04.04) and Update event (04.06), with the live phone preview. */
+type FieldKey = 'title' | 'speaker' | 'date' | 'start' | 'end' | 'venue' | 'description' | 'repeat';
+
+/** Server field names to the field that shows the message. */
+const SERVER_FIELDS: Record<string, FieldKey> = {
+  title: 'title', speaker: 'speaker', date: 'date', endDate: 'end', venue: 'venue', description: 'description',
+  repeat: 'repeat', repeatDays: 'repeat', repeatUntil: 'repeat', repeatCount: 'repeat',
+};
+
+/** Brings the first field with an error into view inside the dialog's scrolling body, without moving the dialog. */
+function revealFirstError() {
+  requestAnimationFrame(() => {
+    const field = document.querySelector<HTMLElement>('[role="dialog"] [aria-invalid="true"]');
+    field?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    field?.focus({ preventScroll: true });
+  });
+}
+
 export default function EventFormModal({ isOpen, event, onClose, onSaved, upcoming = [], venues = [] }: EventFormModalProps) {
   const { masjid } = useAuth();
   const editing = !!event;
@@ -111,7 +128,7 @@ export default function EventFormModal({ isOpen, event, onClose, onSaved, upcomi
   const [form, setForm] = useState<FormState>(() => initialState(event));
   const [types, setTypes] = useState<string[]>([]);
   const [image, setImage] = useState<File | null>(null);
-  const [errors, setErrors] = useState<Partial<Record<'title' | 'date' | 'start' | 'end' | 'venue' | 'repeat', string>>>({});
+  const [errors, setErrors] = useState<Partial<Record<FieldKey, string>>>({});
   const [saving, setSaving] = useState<null | 'draft' | 'publish'>(null);
   const [failure, setFailure] = useState<string | null>(null);
 
@@ -119,7 +136,11 @@ export default function EventFormModal({ isOpen, event, onClose, onSaved, upcomi
     getEventTypes().then(setTypes).catch(() => setTypes([]));
   }, []);
 
-  const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((f) => ({ ...f, [key]: value }));
+  const set = <K extends keyof FormState>(key: K, value: FormState[K]) => {
+    setForm((f) => ({ ...f, [key]: value }));
+    // Typing in a field clears its message.
+    setErrors((e) => (key in e ? { ...e, [key]: undefined } : e));
+  };
 
   const startTime = parseTime(form.start);
   const endTime = form.end.trim() ? parseTime(form.end) : null;
@@ -197,8 +218,8 @@ export default function EventFormModal({ isOpen, event, onClose, onSaved, upcomi
     if (!form.title.trim()) next.title = 'Give the event a title.';
     else if (form.title.trim().length > MAX_TITLE) next.title = `Keep it to ${MAX_TITLE} characters.`;
     if (!form.date) next.date = 'Pick a date.';
-    if (!startTime) next.start = form.start.trim() ? 'Use a time like 19:30.' : 'Add a start time.';
-    if (form.end.trim() && !endTime) next.end = 'Use a time like 21:00.';
+    if (!startTime) next.start = form.start.trim() ? 'Enter a real time, e.g. 19:30.' : 'Add a start time.';
+    if (form.end.trim() && !endTime) next.end = 'Enter a real time, e.g. 21:00.';
     else if (startTime && endTime && endTime <= startTime) next.end = 'Ends after it starts.';
     if (!form.venue.trim()) next.venue = 'Say where it is.';
     if (form.repeat) {
@@ -206,7 +227,9 @@ export default function EventFormModal({ isOpen, event, onClose, onSaved, upcomi
       if (rule.ends === 'after' && (!rule.count || rule.count < 2 || rule.count > 200)) next.repeat = 'Repeat between 2 and 200 times.';
     }
     setErrors(next);
-    return Object.keys(next).length === 0;
+    const ok = Object.keys(next).length === 0;
+    if (!ok) revealFirstError();
+    return ok;
   };
 
   const save = async (publish: boolean) => {
@@ -254,7 +277,20 @@ export default function EventFormModal({ isOpen, event, onClose, onSaved, upcomi
             : `“${title}” saved as a draft.`
       );
     } catch (e) {
-      setFailure(e instanceof ApiError ? e.message : 'Could not save the event. Check your connection and try again.');
+      // Field errors from the server go under their own fields; only the rest shows at the bottom.
+      const fields: Partial<Record<FieldKey, string>> = {};
+      if (e instanceof ApiError && e.details) {
+        for (const [key, value] of Object.entries(e.details)) {
+          const field = SERVER_FIELDS[key];
+          if (field && typeof value === 'string' && !fields[field]) fields[field] = value;
+        }
+      }
+      if (Object.keys(fields).length) {
+        setErrors(fields);
+        revealFirstError();
+      } else {
+        setFailure(e instanceof ApiError ? e.message : 'Could not save the event. Check your connection and try again.');
+      }
     } finally {
       setSaving(null);
     }
@@ -310,7 +346,14 @@ export default function EventFormModal({ isOpen, event, onClose, onSaved, upcomi
           <div className="flex flex-col sm:flex-row gap-[16px]">
             <TypeCombobox value={form.type} onChange={(t) => set('type', t)} types={types} onTypesChange={setTypes} />
             <div className="flex-1 min-w-0">
-              <WebField label="Speaker" value={form.speaker} placeholder="e.g. Shaykh Yusuf Ahmed" onChange={(e) => set('speaker', e.target.value)} />
+              <WebField
+                label="Speaker"
+                value={form.speaker}
+                placeholder="e.g. Shaykh Yusuf Ahmed"
+                onChange={(e) => set('speaker', e.target.value)}
+                helper="Needed to publish"
+                error={errors.speaker}
+              />
             </div>
           </div>
 
@@ -363,12 +406,16 @@ export default function EventFormModal({ isOpen, event, onClose, onSaved, upcomi
             <label htmlFor="event-description" className={fieldLabel}>Description</label>
             <textarea
               id="event-description"
-              className={textArea}
+              className={`${textArea} ${errors.description ? '!border-[var(--color-border-danger)]' : ''}`}
+              aria-invalid={errors.description ? true : undefined}
+              aria-describedby="event-description-note"
               value={form.description}
               placeholder="What is it about, and who is it for?"
               onChange={(e) => set('description', e.target.value)}
             />
-            <p className={helper}>Plain text. Keep it to two or three sentences.</p>
+            <p id="event-description-note" className={errors.description ? 'font-inter text-[12px] leading-[16px] text-[var(--color-text-danger)]' : helper}>
+              {errors.description ?? 'Needed to publish. Plain text; keep it to two or three sentences.'}
+            </p>
           </div>
 
           <WebField

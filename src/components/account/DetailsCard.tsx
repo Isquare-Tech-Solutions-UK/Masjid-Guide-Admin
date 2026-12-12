@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Card from '@/components/ui/Card';
 import WebField from '@/components/ui/WebField';
 import WebButton from '@/components/ui/WebButton';
+import { isUkPhone, PHONE_MESSAGE, phoneInput } from '@/lib/uk-formats';
 import type { AccountDetails, AccountMe } from '@/types/account';
 
 export type DetailErrors = Partial<Record<keyof AccountDetails, string>>;
@@ -21,7 +22,8 @@ export default function DetailsCard({ me, onSave }: DetailsCardProps) {
   const [saving, setSaving] = useState(false);
 
   const set = (key: keyof AccountDetails) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    setForm((f) => ({ ...f, [key]: e.target.value }));
+    const value = key === 'mobile' ? phoneInput(e.target.value) : e.target.value;
+    setForm((f) => ({ ...f, [key]: value }));
     setErrors((er) => ({ ...er, [key]: undefined }));
   };
 
@@ -29,6 +31,7 @@ export default function DetailsCard({ me, onSave }: DetailsCardProps) {
     e.preventDefault();
     const next: DetailErrors = {};
     if (!form.fullName.trim()) next.fullName = 'Enter your name';
+    if (!isUkPhone(form.mobile)) next.mobile = PHONE_MESSAGE;
     if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) next.email = 'Enter a valid email';
     if (Object.keys(next).length) return setErrors(next);
     setSaving(true);
@@ -56,8 +59,9 @@ export default function DetailsCard({ me, onSave }: DetailsCardProps) {
             error={errors.mobile}
             helper="For a text if we can’t reach you by email"
             type="tel"
+            inputMode="tel"
             autoComplete="tel"
-            maxLength={30}
+            maxLength={20}
           />
         </div>
         <WebField label="Email" type="email" value={form.email} onChange={set('email')} error={errors.email} helper={emailHelper} autoComplete="email" />

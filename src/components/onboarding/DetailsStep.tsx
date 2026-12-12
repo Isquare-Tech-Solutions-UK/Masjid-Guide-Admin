@@ -8,6 +8,7 @@ import { getSettings, updateSettings, uploadLogo } from '@/lib/api/settings';
 import { messageOf, withRequestRef } from '@/lib/api/errors';
 import { setMasjidLogo } from '@/lib/masjid-logo';
 import { checkLogo, formOf, locatePostcode, requestOf, sameForm, validate, type FormErrors, type MasjidDetailsForm } from '@/lib/masjid-details';
+import { phoneInput, postcodeInput } from '@/lib/uk-formats';
 import type { MasjidSettingsResponse } from '@/types/settings';
 import OnboardingCard from './OnboardingCard';
 import StepLoading from './StepLoading';
@@ -133,12 +134,12 @@ export default function DetailsStep({ onBack, onNext }: DetailsStepProps) {
           <div className="flex flex-col gap-[16px]">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-[16px] items-start">
               <WebField label="Masjid name" value={form.name} onChange={(e) => patch('name', e.target.value)} helper="As people know it" error={errors.name} />
-              <WebField label="Phone" type="tel" value={form.phone} onChange={(e) => patch('phone', e.target.value)} error={errors.phone} autoComplete="tel" />
+              <WebField label="Phone" type="tel" value={form.phone} onChange={(e) => patch('phone', phoneInput(e.target.value))} error={errors.phone} inputMode="tel" maxLength={20} autoComplete="tel" />
             </div>
             <WebField label="Address" value={form.address} onChange={(e) => patch('address', e.target.value)} helper="Shown on the website with a map" autoComplete="address-line1" />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-[16px] items-start">
               <WebField label="Town" value={form.town} onChange={(e) => patch('town', e.target.value)} autoComplete="address-level2" />
-              <WebField label="Postcode" value={form.postcode} onChange={(e) => patch('postcode', e.target.value)} error={errors.postcode} autoComplete="postal-code" />
+              <WebField label="Postcode" value={form.postcode} onChange={(e) => patch('postcode', postcodeInput(e.target.value))} error={errors.postcode} maxLength={8} autoComplete="postal-code" />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-[16px] items-start">
               <WebField label="Email" type="email" value={form.email} onChange={(e) => patch('email', e.target.value)} error={errors.email} autoComplete="email" />

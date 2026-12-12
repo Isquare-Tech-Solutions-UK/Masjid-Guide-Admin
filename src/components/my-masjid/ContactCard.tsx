@@ -1,6 +1,7 @@
 import Card from '@/components/ui/Card';
 import WebField from '@/components/ui/WebField';
 import type { FormErrors, MasjidDetailsForm } from '@/lib/masjid-details';
+import { phoneInput, postcodeInput } from '@/lib/uk-formats';
 
 type ContactKey = 'phone' | 'email' | 'website' | 'address' | 'town' | 'postcode';
 
@@ -17,7 +18,7 @@ export default function ContactCard({ form, errors, onChange }: ContactCardProps
   return (
     <Card title="Contact & location">
       <div className="flex flex-wrap items-start gap-[16px]">
-        <WebField className={field} label="Phone" type="tel" autoComplete="tel" value={form.phone} maxLength={30} error={errors.phone} onChange={(e) => onChange('phone', e.target.value)} />
+        <WebField className={field} label="Phone" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} maxLength={20} error={errors.phone} onChange={(e) => onChange('phone', phoneInput(e.target.value))} />
         <WebField className={field} label="Email" type="email" autoComplete="email" value={form.email} maxLength={120} error={errors.email} onChange={(e) => onChange('email', e.target.value)} />
         <WebField className={field} label="Website" value={form.website} maxLength={200} error={errors.website} onChange={(e) => onChange('website', e.target.value)} />
       </div>
@@ -29,10 +30,10 @@ export default function ContactCard({ form, errors, onChange }: ContactCardProps
           label="Postcode"
           autoComplete="postal-code"
           value={form.postcode}
-          maxLength={10}
+          maxLength={8}
           error={errors.postcode}
           helper="Used for directions and the Qibla"
-          onChange={(e) => onChange('postcode', e.target.value)}
+          onChange={(e) => onChange('postcode', postcodeInput(e.target.value))}
         />
       </div>
     </Card>

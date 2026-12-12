@@ -19,3 +19,13 @@ export function isUkPostcode(value: string): boolean {
   const v = value.trim().toUpperCase().replace(/\s+/g, ' ');
   return !v || UK_POSTCODE.test(v);
 }
+
+/** What a phone field lets you type: digits, spaces, +, brackets and dashes. Letters never go in. */
+export function phoneInput(value: string): string {
+  return value.replace(/[^\d\s+()-]/g, '').slice(0, 20);
+}
+
+/** What a postcode field lets you type: upper-case letters, digits and one space, at most 8 characters. */
+export function postcodeInput(value: string): string {
+  return value.toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/ +/g, ' ').replace(/^ /, '').slice(0, 8);
+}

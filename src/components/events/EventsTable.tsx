@@ -37,8 +37,9 @@ export default function EventsTable({ events, now, onView, onEdit, onRemove }: E
             const note = whenNote(e, now);
             return (
               <tr key={e.id} className="bg-[var(--color-bg-surface)] hover:bg-[var(--color-bg-hover)] transition-colors">
-                <td className={td}>
-                  <button type="button" onClick={() => onView(e)} className="flex flex-col gap-[2px] text-left min-w-0 max-w-full">
+                {/* max-w-0 keeps a long title or message from widening the table: it truncates to the 40% column instead. */}
+                <td className={`${td} max-w-0`}>
+                  <button type="button" onClick={() => onView(e)} className="flex flex-col gap-[2px] text-left w-full min-w-0">
                     <span className="font-inter font-medium text-[14px] leading-[20px] text-[var(--color-text-primary)] truncate max-w-full hover:underline">{e.title}</span>
                     {meta && <span className="font-inter text-[12px] leading-[16px] text-[var(--color-text-tertiary)] truncate max-w-full">{meta}</span>}
                   </button>

@@ -22,7 +22,7 @@ export function isUkPostcode(value: string): boolean {
 
 /** What a phone field lets you type: digits, spaces, +, brackets and dashes. Letters never go in. */
 export function phoneInput(value: string): string {
-  return value.replace(/[^\d\s+()-]/g, '').slice(0, 20);
+  return value.replace(/[^\d\s+()-]/g, '').replace(/^\s+/, '').slice(0, 20);
 }
 
 /** What a postcode field lets you type: upper-case letters, digits and one space, at most 8 characters. */

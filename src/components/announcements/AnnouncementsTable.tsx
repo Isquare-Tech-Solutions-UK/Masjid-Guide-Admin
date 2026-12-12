@@ -18,7 +18,7 @@ const td = 'h-[64px] px-[16px] border-b border-[var(--color-border-default)] ali
 /** Announcements list (Figma 05.01). Sent ones are read-only, so they only get the eye. */
 export default function AnnouncementsTable({ announcements, now, onView, onEdit, onDelete }: AnnouncementsTableProps) {
   return (
-    <div className="w-full overflow-x-auto">
+    <div className="relative w-full overflow-x-auto">
       <table className="w-full min-w-[720px] border-collapse">
         <thead>
           <tr>

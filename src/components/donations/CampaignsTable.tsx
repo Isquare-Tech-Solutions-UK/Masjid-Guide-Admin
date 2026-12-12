@@ -20,7 +20,7 @@ const td = 'h-[64px] px-[16px] border-b border-[var(--color-border-default)] ali
 /** Campaign list (Figma 06.01). Finished campaigns can only be viewed. */
 export default function CampaignsTable({ campaigns, now, onView, onEdit, onRemove }: CampaignsTableProps) {
   return (
-    <div className="w-full overflow-x-auto">
+    <div className="relative w-full overflow-x-auto">
       <table className="w-full min-w-[1040px] border-collapse">
         <thead>
           <tr>

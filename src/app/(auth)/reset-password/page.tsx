@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import AccessLayout, { AccessHeading, IconWell, TipCard } from '@/components/auth/AccessLayout';
 import PasswordRules from '@/components/auth/PasswordRules';
 import ResetEmailSent from '@/components/auth/ResetEmailSent';
-import WebField from '@/components/ui/WebField';
+import PasswordField from '@/components/ui/PasswordField';
 import WebButton, { WebLinkButton } from '@/components/ui/WebButton';
 import { checkResetLinkApi, forgotPasswordApi, resetPasswordApi, type ResetLinkInfo } from '@/lib/api/auth';
 import { ApiError } from '@/lib/api/client';
@@ -115,9 +115,8 @@ function NewPasswordForm({ token, link, onDone, onExpired }: { token: string; li
         {invite ? `For ${link.email}. You’ll use it to sign in to Admin.` : `For ${link.email}. Use something you haven’t used before.`}
       </AccessHeading>
       <form onSubmit={submit} noValidate className="flex flex-col gap-[16px] w-full">
-        <WebField
+        <PasswordField
           label="New password"
-          type="password"
           value={password}
           onChange={(e) => { setPassword(e.target.value); setError(undefined); }}
           helper="At least 8 characters"
@@ -125,9 +124,8 @@ function NewPasswordForm({ token, link, onDone, onExpired }: { token: string; li
           autoComplete="new-password"
           autoFocus
         />
-        <WebField
+        <PasswordField
           label="Type it again"
-          type="password"
           value={confirm}
           onChange={(e) => setConfirm(e.target.value)}
           error={mismatch ? 'The two passwords don’t match' : undefined}

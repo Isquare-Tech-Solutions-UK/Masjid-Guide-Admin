@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import MaskIcon from '@/components/ui/MaskIcon';
+import MasjidClock from './MasjidClock';
 
 export interface PreviewPush {
   title: string;
@@ -33,7 +34,7 @@ export default function PhoneFrame({ masjidName, push, noPushNote = 'No notifica
     <div className="mx-auto w-full max-w-[290px] rounded-[44px] bg-[#0d0d12] p-[8px] shadow-[0px_8px_24px_rgba(13,13,18,0.18)]" aria-label="Phone preview">
       <div className="relative flex flex-col rounded-[36px] bg-[var(--color-bg-canvas)] overflow-hidden aspect-[9/19]">
         <div className={`flex items-center justify-between px-[22px] pt-[12px] pb-[6px] ${brandTop ? 'bg-[var(--color-bg-brand)]' : ''}`}>
-          <span className={`font-inter font-semibold text-[12px] leading-[16px] ${brandTop ? 'text-white' : 'text-[var(--color-text-primary)]'}`}>17:45</span>
+          <MasjidClock className={`font-inter font-semibold text-[12px] leading-[16px] ${brandTop ? 'text-white' : 'text-[var(--color-text-primary)]'}`} />
           <span className="absolute left-1/2 top-[8px] -translate-x-1/2 w-[86px] h-[24px] rounded-full bg-[#0d0d12]" aria-hidden="true" />
           <span className="w-[24px]" aria-hidden="true" />
         </div>

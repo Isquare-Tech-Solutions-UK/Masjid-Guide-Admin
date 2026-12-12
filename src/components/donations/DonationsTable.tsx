@@ -8,7 +8,7 @@ const td = 'h-[64px] px-[16px] border-b border-[var(--color-border-default)] ali
 /** A campaign's donations, newest first (Figma 06.02). Anonymous donors are never named here either. */
 export default function DonationsTable({ donations, now }: { donations: Donation[]; now: Date }) {
   return (
-    <div className="w-full overflow-x-auto">
+    <div className="relative w-full overflow-x-auto">
       <table className="w-full min-w-[880px] border-collapse">
         <thead>
           <tr>

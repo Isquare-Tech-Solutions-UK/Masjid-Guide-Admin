@@ -82,7 +82,7 @@ export async function downloadReportPdf(report: DonationsReport, meta: ReportMet
       return [`${w.date} ${w.time}`, d.campaignTitle ?? '', donor(d), gbp(d.amount), d.coverFee ? 'Yes' : 'No', methodLabel(d.paymentMethod)];
     }),
     foot: [['', '', 'Total', gbp(report.total), '', '']],
-    headStyles: { fillColor: [7, 119, 52], textColor: 255, fontStyle: 'bold', fontSize: 9 },
+    headStyles: { fillColor: [14, 79, 85], textColor: 255, fontStyle: 'bold', fontSize: 9 },
     footStyles: { fillColor: [246, 247, 249], textColor: [13, 13, 18], fontStyle: 'bold', fontSize: 9 },
     bodyStyles: { fontSize: 9, textColor: [54, 57, 74] },
     alternateRowStyles: { fillColor: [246, 250, 247] },

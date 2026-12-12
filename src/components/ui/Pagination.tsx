@@ -4,8 +4,9 @@ interface PaginationProps {
   totalPages: number;
   totalElements: number;
   size: number;
-  /** "events", "announcements" … */
+  /** "events", "announcements" …: the plural. One item drops the final "s" unless `singular` is given. */
   noun: string;
+  singular?: string;
   onChange: (page: number) => void;
 }
 
@@ -26,13 +27,14 @@ function pageList(page: number, total: number): (number | 'gap')[] {
 }
 
 /** Figma "Pagination": sits under every table. */
-export default function Pagination({ page, totalPages, totalElements, size, noun, onChange }: PaginationProps) {
+export default function Pagination({ page, totalPages, totalElements, size, noun, singular, onChange }: PaginationProps) {
+  const word = totalElements === 1 ? (singular ?? noun.replace(/s$/, '')) : noun;
   const from = totalElements === 0 ? 0 : page * size + 1;
   const to = Math.min(totalElements, (page + 1) * size);
   return (
     <div className="flex flex-wrap items-center gap-[8px] px-[16px] py-[12px] bg-[var(--color-bg-surface)]">
       <p className="flex-1 min-w-[160px] font-inter text-[13px] leading-[18px] text-[var(--color-text-secondary)]">
-        Showing {from}–{to} of {totalElements} {noun}
+        {totalElements === 1 ? `Showing 1 ${word}` : `Showing ${from}–${to} of ${totalElements} ${word}`}
       </p>
       {totalPages > 1 && (
         <nav aria-label="Pages" className="flex items-center gap-[8px]">

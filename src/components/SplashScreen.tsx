@@ -10,7 +10,7 @@ interface SplashScreenProps {
 }
 
 /** Splash while the dashboard opens: white, the Masjid Guide logo, a loading line, and "Powered by Masjid Guide" at the foot. */
-export default function SplashScreen({ onComplete, duration = 2500 }: SplashScreenProps) {
+export default function SplashScreen({ onComplete, duration = 600 }: SplashScreenProps) {
   const { masjid } = useAuth();
   const [isVisible, setIsVisible] = useState(true);
   const [fadeOut, setFadeOut] = useState(false);
@@ -21,7 +21,7 @@ export default function SplashScreen({ onComplete, duration = 2500 }: SplashScre
       setTimeout(() => {
         setIsVisible(false);
         onComplete?.();
-      }, 500);
+      }, 200);
     }, duration);
 
     return () => clearTimeout(timer);
@@ -31,7 +31,7 @@ export default function SplashScreen({ onComplete, duration = 2500 }: SplashScre
 
   return (
     <div
-      className={`fixed inset-0 z-50 overflow-hidden flex flex-col items-center justify-center pb-[36px] bg-white transition-opacity duration-500 ${
+      className={`fixed inset-0 z-50 overflow-hidden flex flex-col items-center justify-center pb-[36px] bg-white transition-opacity duration-200 ${
         fadeOut ? 'opacity-0' : 'opacity-100'
       }`}
     >

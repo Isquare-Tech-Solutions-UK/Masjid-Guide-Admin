@@ -168,7 +168,8 @@ function DonationsPage() {
         }
       />
 
-      <div className="flex flex-wrap gap-[16px]">
+      {/* Four cards: 4 across, else 2 × 2, never 3 + 1 alone. */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-[16px]">
         <StatCard
           icon="/icons/line/wallet-2.svg"
           label={`Raised in ${month}`}

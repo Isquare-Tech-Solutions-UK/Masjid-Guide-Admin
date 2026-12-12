@@ -89,7 +89,7 @@ export default function ConfirmModal({
   // Confirm button styles
   const confirmBtnClass =
     confirmVariant === 'primary'
-      ? 'bg-[var(--brand)] hover:bg-[#065d29]'
+      ? 'bg-[var(--brand)] hover:bg-[#0a3c41]'
       : 'bg-[#ec2d30] hover:bg-[#d62629]';
 
   const handleConfirm = async () => {

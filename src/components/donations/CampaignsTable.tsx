@@ -20,7 +20,7 @@ const td = 'h-[64px] px-[16px] border-b border-[var(--color-border-default)] ali
 /** Campaign list (Figma 06.01). Finished campaigns can only be viewed. */
 export default function CampaignsTable({ campaigns, now, onView, onEdit, onRemove }: CampaignsTableProps) {
   return (
-    <div className="w-full overflow-x-auto">
+    <div className="relative w-full overflow-x-auto">
       <table className="w-full min-w-[1040px] border-collapse">
         <thead>
           <tr>
@@ -45,7 +45,7 @@ export default function CampaignsTable({ campaigns, now, onView, onEdit, onRemov
                     <span className="font-inter text-[12px] leading-[16px] text-[var(--color-text-tertiary)] truncate">{c.category}</span>
                   </button>
                 </td>
-                <td className={td}><ChannelPills channels={channelsOf(c)} /></td>
+                <td className={td}><ChannelPills compact channels={channelsOf(c)} /></td>
                 <td className={td}>
                   <RaisedBar raised={Number(c.raisedAmount ?? 0)} goal={Number(c.goalAmount)} percent={percentRaised(c)} />
                 </td>

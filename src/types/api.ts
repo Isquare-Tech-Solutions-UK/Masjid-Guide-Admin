@@ -93,6 +93,18 @@ export interface AdminUserResponse {
     createdAt: string;
     /** Still on the temporary password from the Masjid Guide team (MG Console). */
     mustChangePassword?: boolean;
+    /** The first-sign-in set-up (MG Dashboard 13); null for admins it was never offered to. */
+    onboarding?: OnboardingState | null;
+}
+
+/** Where an admin is in the first-sign-in set-up (MG Dashboard 13). */
+export interface OnboardingState {
+    /** pending until they finish (done) or leave it (skipped). */
+    status: 'pending' | 'done' | 'skipped';
+    /** The first unfinished step: 0 welcome, 1–4 the checks. */
+    step: number;
+    /** They chose "Do this later" on the donations step. */
+    donationsLater: boolean;
 }
 
 export interface MessageResponse {

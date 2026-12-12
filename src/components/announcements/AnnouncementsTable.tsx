@@ -35,8 +35,9 @@ export default function AnnouncementsTable({ announcements, now, onView, onEdit,
             const tag = ANNOUNCEMENT_TAG[a.status];
             return (
               <tr key={a.id} className="bg-[var(--color-bg-surface)] hover:bg-[var(--color-bg-hover)] transition-colors">
-                <td className={td}>
-                  <button type="button" onClick={() => onView(a)} className="flex flex-col gap-[2px] text-left min-w-0 max-w-full">
+                {/* max-w-0 keeps a long title or message from widening the table: it truncates to the 40% column instead. */}
+                <td className={`${td} max-w-0`}>
+                  <button type="button" onClick={() => onView(a)} className="flex flex-col gap-[2px] text-left w-full min-w-0">
                     <span className="flex items-center gap-[6px] min-w-0 max-w-full">
                       {a.important && <span className="shrink-0 size-[6px] rounded-full bg-[var(--color-text-danger)]" aria-label="Important" />}
                       <span className="font-inter font-medium text-[14px] leading-[20px] text-[var(--color-text-primary)] truncate hover:underline">{a.title}</span>

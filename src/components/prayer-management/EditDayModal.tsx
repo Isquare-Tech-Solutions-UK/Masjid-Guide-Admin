@@ -33,10 +33,10 @@ export default function EditDayModal({ day, onClose, onSaved }: EditDayModalProp
   const errors: Partial<Record<string, string>> = {};
   for (const { key, label } of PRAYERS) {
     const a = parseTime(form[key].athan);
-    if (!a) errors[`${key}.athan`] = form[key].athan.trim() ? 'Use HH:MM, e.g. 13:15' : 'Add the Begins time';
+    if (!a) errors[`${key}.athan`] = form[key].athan.trim() ? 'Enter a real time, e.g. 13:15' : 'Add the Begins time';
     if (key === 'sunrise') continue;
     const j = parseTime(form[key].jamah);
-    if (!j) errors[`${key}.jamah`] = form[key].jamah.trim() ? 'Use HH:MM, e.g. 13:15' : 'Add the Jama’ah time';
+    if (!j) errors[`${key}.jamah`] = form[key].jamah.trim() ? 'Enter a real time, e.g. 13:15' : 'Add the Jama’ah time';
     else if (a && isBefore(j, a)) errors[`${key}.jamah`] = `${label} Jama’ah is before Begins (${a})`;
   }
   const valid = Object.keys(errors).length === 0;

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Card from '@/components/ui/Card';
-import WebField from '@/components/ui/WebField';
+import PasswordField from '@/components/ui/PasswordField';
 import WebButton from '@/components/ui/WebButton';
 
 export interface PasswordErrors {
@@ -42,19 +42,17 @@ export default function PasswordCard({ onChange }: { onChange: (current: string,
     <Card title="Password" subtitle="Change it if you think someone else knows it.">
       <form onSubmit={submit} noValidate className="flex flex-col gap-[16px]">
         <div className="flex flex-wrap gap-[16px]">
-          <WebField
+          <PasswordField
             className="flex-1 min-w-[220px]"
             label="Current password"
-            type="password"
             value={current}
             onChange={(e) => { setCurrent(e.target.value); setErrors((er) => ({ ...er, currentPassword: undefined })); }}
             error={errors.currentPassword}
             autoComplete="current-password"
           />
-          <WebField
+          <PasswordField
             className="flex-1 min-w-[220px]"
             label="New password"
-            type="password"
             value={next}
             onChange={(e) => { setNext(e.target.value); setErrors((er) => ({ ...er, newPassword: undefined })); }}
             error={errors.newPassword}

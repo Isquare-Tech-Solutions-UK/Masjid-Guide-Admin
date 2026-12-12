@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import AccessLayout, { AccessHeading, AccessLegal, IconWell, TipCard } from '@/components/auth/AccessLayout';
+import PasswordField from '@/components/ui/PasswordField';
 import WebField from '@/components/ui/WebField';
 import WebButton, { WebLinkButton } from '@/components/ui/WebButton';
 import { useAuth } from '@/contexts/AuthContext';
@@ -139,9 +140,8 @@ export default function LoginPage() {
             spellCheck={false}
             autoFocus
           />
-          <WebField
+          <PasswordField
             label="Password"
-            type="password"
             value={formData.password}
             onChange={handleInputChange('password')}
             error={errors.password}

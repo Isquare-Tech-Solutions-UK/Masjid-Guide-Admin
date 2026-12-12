@@ -4,15 +4,17 @@ import { useState } from 'react';
 import MaskIcon from '@/components/ui/MaskIcon';
 import SearchField from '@/components/ui/SearchField';
 import { WebLinkButton } from '@/components/ui/WebButton';
-import { HELP_VIDEOS, searchFaqs } from '@/lib/help-topics';
-import { CALL_URL, SUPPORT_PHONE, SUPPORT_PHONE_HOURS, VIDEOS_URL } from '@/lib/support';
+import { HELP_VIDEOS, searchFaqs, type HelpVideo } from '@/lib/help-topics';
+import { CALL_URL, SUPPORT_PHONE, SUPPORT_PHONE_HOURS } from '@/lib/support';
 import FaqItem from './FaqItem';
+import VideoModal from './VideoModal';
 
 const label = 'font-inter font-semibold text-[12px] leading-[16px] tracking-[0.4px] uppercase text-[var(--color-text-tertiary)]';
 
 /** Help (Figma 11.02): search, short videos, common questions, and a call with our volunteers. */
 export default function HelpContent() {
   const [query, setQuery] = useState('');
+  const [playing, setPlaying] = useState<HelpVideo | null>(null);
   const faqs = searchFaqs(query);
   const searching = query.trim().length > 0;
 
@@ -24,27 +26,41 @@ export default function HelpContent() {
         <section className="flex flex-col gap-[10px]">
           <h3 className={label}>Watch how (1–2 minutes each)</h3>
           <ul className="flex flex-col gap-[10px]">
-            {HELP_VIDEOS.map((v) => (
-              <li key={v.title}>
-                <a
-                  href={VIDEOS_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-[12px] p-[10px] rounded-[16px] border border-[var(--color-border-default)] hover:bg-[var(--color-bg-hover)] transition-colors"
-                >
-                  <span className="w-[72px] h-[44px] shrink-0 rounded-[12px] bg-[var(--color-bg-brand)] text-[var(--color-text-on-brand)] flex items-center justify-center">
+            {HELP_VIDEOS.map((v) => {
+              const inner = (
+                <>
+                  <span
+                    className={`w-[72px] h-[44px] shrink-0 rounded-[12px] flex items-center justify-center ${
+                      v.url ? 'bg-[var(--color-bg-brand)] text-[var(--color-text-on-brand)]' : 'bg-[var(--color-bg-surface-subtle)] text-[var(--color-icon-secondary)]'
+                    }`}
+                  >
                     <MaskIcon src="/icons/filled/play.svg" size={18} />
                   </span>
                   <span className="flex-1 min-w-0 flex flex-col gap-[2px]">
                     <span className="font-inter font-medium text-[14px] leading-[20px] text-[var(--color-text-primary)]">{v.title}</span>
-                    <span className="font-inter text-[12px] leading-[16px] text-[var(--color-text-tertiary)]">{v.length} · video</span>
+                    <span className="font-inter text-[12px] leading-[16px] text-[var(--color-text-tertiary)]">{v.url ? `${v.length} · video` : 'Coming soon'}</span>
                   </span>
-                </a>
-              </li>
-            ))}
+                </>
+              );
+              const row = 'w-full text-left flex items-center gap-[12px] p-[10px] rounded-[16px] border border-[var(--color-border-default)]';
+              return (
+                <li key={v.title}>
+                  {v.url ? (
+                    <button type="button" onClick={() => setPlaying(v)} className={`${row} hover:bg-[var(--color-bg-hover)] transition-colors`}>
+                      {inner}
+                    </button>
+                  ) : (
+                    <div className={`${row} opacity-70`} aria-disabled="true">
+                      {inner}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}
+      <VideoModal video={playing} onClose={() => setPlaying(null)} />
 
       <section className="flex flex-col">
         <h3 className={label}>{searching ? `Answers for “${query.trim()}”` : 'Common questions'}</h3>

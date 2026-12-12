@@ -95,7 +95,7 @@ export default function UpdateTimesModal({ isOpen, onClose, onSaved, from: initi
   const first = dates.map((d) => saved.get(d)).find(Boolean) ?? null;
 
   /* ── Checks ── */
-  const fieldError = (raw: string) => (raw.trim() && !parseTime(raw) ? 'Use HH:MM, e.g. 13:15' : undefined);
+  const fieldError = (raw: string) => (raw.trim() && !parseTime(raw) ? 'Enter a real time, e.g. 13:15' : undefined);
 
   const dailyErrors: Partial<Record<`${PrayerKey}.${'athan' | 'jamah'}`, string>> = {};
   for (const { key } of PRAYERS) {
@@ -110,7 +110,7 @@ export default function UpdateTimesModal({ isOpen, onClose, onSaved, from: initi
     if (i === 0) out.khutbah = fieldError(s.khutbah);
     const j = parseTime(s.jamah);
     if (!s.jamah.trim()) out.jamah = 'Add the salah time';
-    else if (!j) out.jamah = 'Use HH:MM, e.g. 13:15';
+    else if (!j) out.jamah = 'Enter a real time, e.g. 13:15';
     else if (i > 0) {
       const prev = parseTime(slots[i - 1].jamah);
       if (prev && !isBefore(prev, j)) out.jamah = `Must be after Jumu’ah ${i} (${prev})`;

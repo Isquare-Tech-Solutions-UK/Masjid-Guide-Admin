@@ -98,6 +98,8 @@ export interface MasjidSettingsResponse {
     name: string;
     organisation?: string | null;
     about: string | null;
+    /** Registered charity number (from the MG Console set-up). */
+    charityNumber?: string | null;
     logoUrl?: string | null;
     address: MasjidAddress;
     contact: MasjidContact;
@@ -115,6 +117,8 @@ export interface UpdateMasjidSettingsRequest {
     name: string;
     organisation?: string | null;
     about?: string | null;
+    /** Left out keeps the saved number; '' clears it. */
+    charityNumber?: string;
     address?: MasjidAddress;
     contact?: MasjidContact;
     location?: MasjidLocation;

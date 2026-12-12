@@ -10,11 +10,13 @@ import { useAuth } from '@/contexts/AuthContext';
 import { changePassword } from '@/lib/api/account';
 import { fieldError, messageOf, withRequestRef } from '@/lib/api/errors';
 import { rememberTemporaryPassword, temporaryPasswordInMemory } from '@/lib/temporary-password';
+import { afterPasswordPath } from '@/lib/onboarding';
 
 /**
  * First sign-in with the temporary password from the Masjid Guide team
- * (MG Dashboard 13.01): the admin chooses their own before anything else.
- * The dashboard sends them here while mustChangePassword is set.
+ * (MG Dashboard 13.01): the admin sets their own before anything else, then
+ * goes on to the set-up (13.02). The dashboard sends them here while
+ * mustChangePassword is set.
  */
 export default function ChoosePasswordPage() {
   const router = useRouter();
@@ -23,8 +25,8 @@ export default function ChoosePasswordPage() {
   useEffect(() => {
     if (isLoading) return;
     if (!isAuthenticated) router.replace('/login');
-    else if (!user?.mustChangePassword) router.replace('/dashboard');
-  }, [isLoading, isAuthenticated, user?.mustChangePassword, router]);
+    else if (!user?.mustChangePassword) router.replace(afterPasswordPath(user));
+  }, [isLoading, isAuthenticated, user, router]);
 
   if (isLoading || !isAuthenticated || !user?.mustChangePassword) {
     return (
@@ -41,7 +43,8 @@ export default function ChoosePasswordPage() {
         onDone={() => {
           rememberTemporaryPassword(null);
           updateUser({ mustChangePassword: false });
-          router.replace('/dashboard');
+          // A new masjid's admin goes on to our team's set-up (13.02).
+          router.replace(afterPasswordPath(user));
         }}
         onSignOut={() => {
           rememberTemporaryPassword(null);
@@ -95,8 +98,8 @@ function ChoosePasswordForm({ firstName, onDone, onSignOut }: { firstName: strin
 
   return (
     <>
-      <AccessHeading title="Choose your password">
-        {`${firstName ? `Welcome, ${firstName}. ` : ''}You signed in with a temporary password from the Masjid Guide team. Choose your own to carry on; the temporary one then stops working.`}
+      <AccessHeading title="Set your own password">
+        {`${firstName ? `Welcome, ${firstName}. ` : ''}You signed in with the temporary password our team sent you — choose your own to carry on.`}
       </AccessHeading>
       {errors.general && (
         <p role="alert" className="w-full p-[12px] rounded-[8px] bg-red-50 border border-red-200 font-inter text-[13px] leading-[18px] text-[var(--color-text-danger)]">
@@ -136,7 +139,7 @@ function ChoosePasswordForm({ firstName, onDone, onSignOut }: { firstName: strin
         />
         <PasswordRules rules={rules} />
         <WebButton type="submit" fullWidth disabled={!allMet} isLoading={isLoading}>
-          Save password and continue
+          Save and continue
         </WebButton>
         <WebButton variant="ghost" fullWidth onClick={onSignOut}>
           Sign out

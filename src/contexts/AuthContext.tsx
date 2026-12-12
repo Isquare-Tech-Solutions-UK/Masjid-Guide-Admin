@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { useRouter } from 'next/navigation';
 import { rememberTemporaryPassword } from '@/lib/temporary-password';
+import { afterPasswordPath } from '@/lib/onboarding';
 import { loginApi, logoutApi, getCurrentUserApi, refreshTokenApi } from '@/lib/api/auth';
 import { resetMasjidLogo } from '@/lib/masjid-logo';
 import { rememberSignIn, shouldEndSessionOnStart } from '@/lib/session-preference';
@@ -124,7 +125,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 rememberTemporaryPassword(password);
                 router.push('/choose-password');
             } else {
-                router.push('/dashboard');
+                // Our team's set-up waits until they finish or skip it (13.02).
+                router.push(afterPasswordPath(user));
             }
         },
         [router]

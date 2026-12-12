@@ -1,0 +1,127 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import WebButton from '@/components/ui/WebButton';
+import WebField from '@/components/ui/WebField';
+import MaskIcon from '@/components/ui/MaskIcon';
+import SecretField from '@/components/bank/SecretField';
+import { getStripeStatus, saveStripeKeys } from '@/lib/api/settings';
+import { fieldError, messageOf, withRequestRef } from '@/lib/api/errors';
+import { checkKeys, maskedKey, type KeyErrors } from '@/lib/stripe-keys';
+import { VIDEOS_URL } from '@/lib/support';
+import type { StripeSettingsResponse } from '@/types/settings';
+import OnboardingCard from './OnboardingCard';
+import StepLoading from './StepLoading';
+
+interface DonationsStepProps {
+  onBack: () => void;
+  /** Keys saved (or already there): the step is done. */
+  onNext: () => Promise<void> | void;
+  /** "Do this later": it stays on the Home checklist. */
+  onLater: () => Promise<void> | void;
+}
+
+/** 13.05 · Step 3: connect Stripe so people can give in the app, or leave it for later. Same key checks as 08.01 / 08.05. */
+export default function DonationsStep({ onBack, onNext, onLater }: DonationsStepProps) {
+  const [status, setStatus] = useState<StripeSettingsResponse | null>(null);
+  const [loadError, setLoadError] = useState<string>();
+  const [publishableKey, setPublishableKey] = useState('');
+  const [secretKey, setSecretKey] = useState('');
+  const [errors, setErrors] = useState<KeyErrors>({});
+  const [formError, setFormError] = useState<string>();
+  const [busy, setBusy] = useState<'save' | 'later' | null>(null);
+
+  const load = useCallback(() => {
+    setLoadError(undefined);
+    getStripeStatus()
+      .then((s) => { setStatus(s); setPublishableKey(s.publishableKey ?? ''); })
+      .catch((err: unknown) => setLoadError(withRequestRef(messageOf(err, 'Your donation settings couldn’t be loaded.'), err)));
+  }, []);
+  useEffect(load, [load]);
+
+  const connected = !!status?.connected;
+  const unchanged = connected && !secretKey.trim() && publishableKey.trim() === (status?.publishableKey ?? '');
+
+  const save = async () => {
+    if (!status) return;
+    setFormError(undefined);
+    if (!unchanged) {
+      const problems = checkKeys({ publishableKey, secretKey, webhookSecret: '' }, connected);
+      setErrors(problems);
+      if (Object.values(problems).some(Boolean)) return;
+    }
+    setBusy('save');
+    try {
+      if (!unchanged) {
+        const next = await saveStripeKeys({ publishableKey: publishableKey.trim(), secretKey: secretKey.trim() || undefined });
+        setStatus(next);
+        setSecretKey('');
+      }
+      await onNext();
+    } catch (err) {
+      const byField: KeyErrors = { publishableKey: fieldError(err, 'publishableKey'), secretKey: fieldError(err, 'secretKey') };
+      if (byField.publishableKey || byField.secretKey) setErrors(byField);
+      else setFormError(withRequestRef(messageOf(err, 'The keys couldn’t be saved. Try again.'), err));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const later = async () => {
+    setBusy('later');
+    setFormError(undefined);
+    try { await onLater(); } catch (err) {
+      setFormError(withRequestRef(messageOf(err, 'That didn’t work. Try again.'), err));
+    } finally { setBusy(null); }
+  };
+
+  return (
+    <OnboardingCard
+      eyebrow="Step 3 of 4"
+      title="Let people give in the app"
+      intro="Add your Stripe keys and donations go straight to your masjid’s bank account. Not ready? Do it later from My Masjid → Donations & bank."
+      footerLeft={<WebButton variant="secondary" onClick={onBack} disabled={!!busy}>Back</WebButton>}
+      footerRight={
+        <>
+          {!connected && <WebButton variant="ghost" onClick={later} isLoading={busy === 'later'} disabled={!!busy}>Do this later</WebButton>}
+          <WebButton onClick={save} isLoading={busy === 'save'} disabled={!status || !!busy}>Save and continue</WebButton>
+        </>
+      }
+    >
+      {!status ? (
+        <StepLoading error={loadError} onRetry={load} />
+      ) : (
+        <>
+          <WebField
+            label="Publishable key"
+            value={publishableKey}
+            placeholder="pk_live_…"
+            autoComplete="off"
+            spellCheck={false}
+            onChange={(e) => { setPublishableKey(e.target.value); setErrors((x) => ({ ...x, publishableKey: undefined })); }}
+            helper="Starts with pk_live_"
+            error={errors.publishableKey}
+          />
+          <SecretField
+            label="Secret key"
+            value={secretKey}
+            onChange={(v) => { setSecretKey(v); setErrors((x) => ({ ...x, secretKey: undefined })); }}
+            placeholder={connected ? maskedKey(status.keyMode === 'test' ? 'sk_test_' : 'sk_live_', status.secretKeyLast4) : 'sk_live_…'}
+            helper={connected ? 'Saved and hidden · paste a new one only to replace it' : 'Starts with sk_live_ · kept private, never shown again'}
+            error={errors.secretKey}
+          />
+          <a
+            href={VIDEOS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-[12px] px-[16px] py-[12px] rounded-[12px] bg-[var(--color-bg-info-subtle)] text-[var(--color-text-info)] hover:underline"
+          >
+            <MaskIcon src="/icons/line/info-circle.svg" size={20} className="shrink-0" />
+            <span className="flex-1 min-w-0 font-inter text-[14px] leading-[20px]">Not sure where to find your keys? Watch the 2-minute video ↗</span>
+          </a>
+          {formError && <p role="alert" className="font-inter text-[13px] leading-[18px] text-[var(--color-text-danger)]">{formError}</p>}
+        </>
+      )}
+    </OnboardingCard>
+  );
+}

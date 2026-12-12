@@ -109,7 +109,7 @@ export default function Header({ activeNav = 'home' }: HeaderProps) {
 
           <div className="flex-1 min-w-[8px]" />
 
-          <nav aria-label="Main" className="flex items-center overflow-x-auto scrollbar-hide min-w-0">
+          <nav aria-label="Main" data-tour="main-menu" className="flex items-center overflow-x-auto scrollbar-hide min-w-0">
             {NAV.map((entry) => (
               <NavItem key={entry.key} entry={entry} isActive={entry.key === activeNav} />
             ))}

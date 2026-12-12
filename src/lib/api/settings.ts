@@ -3,6 +3,7 @@ import type { ApiResponse } from '@/types/api';
 import type {
     MasjidSettingsResponse,
     StripeSettingsResponse,
+    StripeKeysUpdateRequest,
     DonationOptions,
     UpdateMasjidSettingsRequest,
     UpdatePaymentSettingsRequest,
@@ -36,20 +37,14 @@ export async function getStripeStatus(): Promise<StripeSettingsResponse> {
     return response.data;
 }
 
-/** Owners only: the Stripe page to send the admin to (Stripe Connect). */
-export async function startStripeConnect(): Promise<string> {
-    const response = await post<ApiResponse<{ url: string }>>('/admin/settings/stripe/connect');
-    return response.data.url;
-}
-
-/** Owners only: finishes the connection with what Stripe sent back to /stripe/callback. */
-export async function completeStripeConnect(code: string, state: string): Promise<StripeSettingsResponse> {
-    const response = await post<ApiResponse<StripeSettingsResponse>>('/admin/settings/stripe/connect/complete', { code, state });
+/** Owners only: saves the masjid's Stripe keys. An empty secret keeps the saved one. */
+export async function saveStripeKeys(data: StripeKeysUpdateRequest): Promise<StripeSettingsResponse> {
+    const response = await put<ApiResponse<StripeSettingsResponse>>('/admin/settings/stripe/keys', data);
     return response.data;
 }
 
-/** Owners only: disconnects the masjid's Stripe account. Donations stop. */
-export async function disconnectStripe(): Promise<StripeSettingsResponse> {
+/** Owners only: removes the masjid's Stripe keys. Donations stop. */
+export async function clearStripeKeys(): Promise<StripeSettingsResponse> {
     const response = await del<ApiResponse<StripeSettingsResponse>>('/admin/settings/stripe');
     return response.data;
 }

@@ -109,7 +109,7 @@ export default function HomePage() {
     const list: SetupStep[] = [
       { key: 'details', title: 'Add your masjid details', todo: 'Name, address, contact details and services.', done: detailsDone, href: '/settings', action: 'Add details' },
       { key: 'timetable', title: 'Upload your prayer timetable', todo: 'Upload a file or type the times, and they show in the app straight away.', doneText: 'Today’s times are ready in the app.', done: timetableDone, href: '/prayer-management', action: 'Upload timetable', doneAction: 'View' },
-      { key: 'donations', title: 'Connect donations', todo: 'Connect the masjid’s Stripe account so people can give in the app. Funds go straight to your bank.', done: stripeDone, href: '/settings?tab=bank', action: 'Connect Stripe' },
+      { key: 'donations', title: 'Connect donations', todo: 'Add your Stripe keys so people can give in the app. Funds go straight to your bank.', done: stripeDone, href: '/settings?tab=bank', action: 'Add Stripe keys' },
       { key: 'app', title: 'Set up your own app', todo: 'Connect your Apple and Google developer accounts — we do the rest.', done: false, href: '/settings', action: 'Start set-up' },
       {
         key: 'share', title: 'Share your website', todo: 'Get a QR code and link for your notice board and WhatsApp groups.', done: sharedQr, href: '/settings', action: 'Get QR code', doneAction: 'View',

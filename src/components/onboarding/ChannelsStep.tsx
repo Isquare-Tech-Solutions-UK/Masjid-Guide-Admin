@@ -6,7 +6,8 @@ import ShareAppModal from '@/components/channels/ShareAppModal';
 import ConnectScreenModal from '@/components/tv-settings/ConnectScreenModal';
 import { getChannels } from '@/lib/api/channels';
 import { messageOf, withRequestRef } from '@/lib/api/errors';
-import { APPLICATION_PLAN, hasPlan, planOf } from '@/lib/plans';
+import { hasApp as planHasApp, planOf } from '@/lib/plans';
+import { usePlanCatalogue } from '@/lib/plan-catalogue';
 import { siteTheme } from '@/lib/site-themes';
 import { useMasjidLogo } from '@/lib/masjid-logo';
 import type { ChannelsOverview } from '@/types/channels';
@@ -16,6 +17,7 @@ import StepLoading from './StepLoading';
 
 /** 13.06 · Step 4: the app, website and TV are ready, and how to share them. Same data as 09.02. */
 export default function ChannelsStep({ onBack, onFinish }: { onBack: () => void; onFinish: () => Promise<void> | void }) {
+  usePlanCatalogue();
   const logoUrl = useMasjidLogo();
   const [data, setData] = useState<ChannelsOverview | null>(null);
   const [loadError, setLoadError] = useState<string>();
@@ -40,7 +42,7 @@ export default function ChannelsStep({ onBack, onFinish }: { onBack: () => void;
   };
 
   const app = data?.app;
-  const hasApp = data ? hasPlan(planOf(data.plan), APPLICATION_PLAN) : false;
+  const hasApp = data ? planHasApp(planOf(data.plan)) : false;
   const screens = data?.tv.screens.length ?? 0;
 
   return (

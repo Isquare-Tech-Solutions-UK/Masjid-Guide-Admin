@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import WebModal from '@/components/ui/WebModal';
 import WebButton from '@/components/ui/WebButton';
-import { PLAN_LABEL, PLAN_PHONE, PLAN_PHONE_URL, hasPlan, lookPlan, themesOnPlan, type Plan } from '@/lib/plans';
+import { PLAN_LABEL, PLAN_PHONE, PLAN_PHONE_URL, lookAllowed, lookPlan, themesOnPlan, type Plan } from '@/lib/plans';
+import { usePlanCatalogue } from '@/lib/plan-catalogue';
 import MaskIcon from '@/components/ui/MaskIcon';
 import { SITE_THEMES, siteTheme, type SiteTheme } from '@/lib/site-themes';
 import type { PreviewContent } from '@/lib/preview-content';
@@ -35,6 +36,7 @@ interface ChangeLookModalProps {
  * A look that isn't on the masjid's plan can be previewed but not used.
  */
 export default function ChangeLookModal({ current, preview, onClose, onSave, plan }: ChangeLookModalProps) {
+  usePlanCatalogue();
   const [picked, setPicked] = useState(current);
   const [filter, setFilter] = useState<Filter>('all');
   const [busy, setBusy] = useState(false);
@@ -43,7 +45,7 @@ export default function ChangeLookModal({ current, preview, onClose, onSave, pla
   const looks = SITE_THEMES.filter(FILTERS.find((f) => f.key === filter)!.match);
   const chosen = siteTheme(picked);
   const needs = lookPlan(picked);
-  const locked = !hasPlan(plan, needs);
+  const locked = !lookAllowed(plan, picked);
   const lower = (text: string) => (text.charAt(0).toLowerCase() + text.slice(1)).replace(' — ', ', ');
 
   const save = async () => {
@@ -65,7 +67,7 @@ export default function ChangeLookModal({ current, preview, onClose, onSave, pla
       title="Change the look"
       subtitle={plan === 'pro'
         ? `Pick a theme for ${preview.address}. Your plan: Pro — all 10 themes. Your pages, sections and content stay exactly the same.`
-        : `Pick a theme for ${preview.address}. Your plan: ${PLAN_LABEL[plan]} — ${themesOnPlan(plan)}. ${plan === 'free' ? 'Starter and Pro' : 'Pro'} themes are locked, but you can preview them.`}
+        : `Pick a theme for ${preview.address}. Your plan: ${PLAN_LABEL[plan]} — ${themesOnPlan(plan)}. Themes that aren’t on your plan are locked, but you can preview them.`}
       footerNote={locked ? 'Plans are a draft and may change.' : 'Visitors see the new look straight away. You can switch back any time.'}
       actions={
         <>

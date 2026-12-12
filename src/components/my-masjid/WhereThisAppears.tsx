@@ -1,6 +1,6 @@
 import Badge, { type BadgeTone } from '@/components/ui/Badge';
 import MaskIcon from '@/components/ui/MaskIcon';
-import { APPLICATION_PLAN, hasPlan, planOf } from '@/lib/plans';
+import { hasApp, planOf } from '@/lib/plans';
 import type { ChannelsOverview } from '@/types/channels';
 
 interface Row {
@@ -13,7 +13,7 @@ interface Row {
 /** The channels this masjid's plan includes, each with its real state. */
 export function channelRows(data: ChannelsOverview): Row[] {
   const rows: Row[] = [];
-  if (hasPlan(planOf(data.plan), APPLICATION_PLAN)) {
+  if (hasApp(planOf(data.plan))) {
     const s = data.app.status;
     rows.push({
       label: 'Mobile app',

@@ -1,7 +1,9 @@
+import { featuresOf, type Features } from './plan-catalogue';
+
 /**
- * Masjid Guide plans (Figma "Plan Badge" and 09.27 Compare plans).
- * DRAFT: plans, prices and limits are not final. Change them here and every
- * screen follows.
+ * Masjid Guide plans (Figma "Plan Badge" and 09.27 Compare plans). What each
+ * plan includes comes from the MG Console (see plan-catalogue.ts); prices are
+ * still set here.
  */
 export type Plan = 'free' | 'starter' | 'pro';
 
@@ -25,55 +27,67 @@ export function plansFrom(from: Plan): Plan[] {
   return PLANS.filter((p) => hasPlan(p, from));
 }
 
-/** The first plan with each website look (Figma 09.06/09.10). */
-export const WEBSITE_LOOK_PLAN: Record<string, Plan> = {
-  classic: 'free',
-  simple: 'free',
-  modern: 'starter',
-  heritage: 'starter',
-  midnight: 'starter',
-  andalus: 'pro',
-  sand: 'pro',
-  ocean: 'pro',
-  bloom: 'pro',
-  mono: 'pro',
+/** Website looks in the order plans unlock them: a plan with N themes gets the first N. */
+export const WEBSITE_LOOKS: readonly string[] = ['classic', 'simple', 'modern', 'heritage', 'midnight', 'andalus', 'sand', 'ocean', 'bloom', 'mono'];
+
+/** Masjid TV colour sets in the order plans unlock them. */
+export const TV_THEME_ORDER: readonly string[] = ['emerald', 'daylight', 'midnight', 'maroon', 'teal'];
+
+const limitOf = (plan: Plan, key: string): number | null => {
+  const v = featuresOf(plan)[key];
+  return typeof v === 'number' ? v : null;
 };
 
-/** The first plan with each Masjid TV colour set (Figma 09.18). */
-export const TV_THEME_PLAN: Record<string, Plan> = {
-  emerald: 'free',
-  daylight: 'free',
-  midnight: 'starter',
-  maroon: 'starter',
-  teal: 'starter',
+const within = (order: readonly string[], limit: number | null, key: string) => {
+  const i = order.indexOf(key);
+  return limit === null || i < 0 || i < limit;
 };
 
+/** The plan's own setting for an on/off feature, from the MG Console. */
+export function planHas(plan: Plan, key: string): boolean {
+  return featuresOf(plan)[key] === true;
+}
+
+/** The plans that include an on/off feature. */
+export function plansWith(key: string): Plan[] {
+  return PLANS.filter((p) => planHas(p, key));
+}
+
+/** The masjid's own app (MG App) is on the plan. */
+export const hasApp = (plan: Plan) => planHas(plan, 'product.app');
+
+export function lookAllowed(plan: Plan, key: string): boolean {
+  return within(WEBSITE_LOOKS, limitOf(plan, 'website.themes'), key);
+}
+
+export function tvThemeAllowed(plan: Plan, key: string): boolean {
+  return within(TV_THEME_ORDER, limitOf(plan, 'tv.colour_sets'), key);
+}
+
+/** The first plan (Free, Starter, Pro) that includes a look, for its badge. */
 export function lookPlan(key: string): Plan {
-  return WEBSITE_LOOK_PLAN[key] ?? 'free';
+  return PLANS.find((p) => lookAllowed(p, key)) ?? 'pro';
 }
 
 export function tvThemePlan(key: string): Plan {
-  return TV_THEME_PLAN[key] ?? 'free';
+  return PLANS.find((p) => tvThemeAllowed(p, key)) ?? 'pro';
 }
 
-const countOn = (map: Record<string, Plan>, plan: Plan) => Object.values(map).filter((p) => hasPlan(plan, p)).length;
+const countOn = (order: readonly string[], limit: number | null) => (limit === null ? order.length : Math.min(limit, order.length));
 
 /** "5 of 10 themes" */
 export function themesOnPlan(plan: Plan): string {
-  const all = Object.keys(WEBSITE_LOOK_PLAN).length;
-  const n = countOn(WEBSITE_LOOK_PLAN, plan);
+  const all = WEBSITE_LOOKS.length;
+  const n = countOn(WEBSITE_LOOKS, limitOf(plan, 'website.themes'));
   return n === all ? `all ${all} themes` : `${n} of ${all} themes`;
 }
 
 /** "all 5 colour sets" or "2 of 5 colour sets" */
 export function colourSetsOnPlan(plan: Plan): string {
-  const all = Object.keys(TV_THEME_PLAN).length;
-  const n = countOn(TV_THEME_PLAN, plan);
+  const all = TV_THEME_ORDER.length;
+  const n = countOn(TV_THEME_ORDER, limitOf(plan, 'tv.colour_sets'));
   return n === all ? `all ${all} colour sets` : `${n} of ${all} colour sets`;
 }
-
-/** The Application (the masjid's own app) comes with Starter and Pro. */
-export const APPLICATION_PLAN: Plan = 'starter';
 
 /** Our team changes a masjid's plan: admins call us (placeholder number until the real line is confirmed). */
 export const PLAN_PHONE = '0800 000 0000';
@@ -103,7 +117,8 @@ export type PlanCell = boolean | string;
 export interface PlanRow {
   label: string;
   hint?: string;
-  cells: [PlanCell, PlanCell, PlanCell];
+  /** The cell for one plan, from its features. */
+  cell: (f: Features) => PlanCell;
 }
 
 export interface PlanGroup {
@@ -112,80 +127,88 @@ export interface PlanGroup {
   rows: PlanRow[];
 }
 
-/** What each plan includes (Figma 09.27), in the order Free, Starter, Pro. */
+const on = (key: string) => (f: Features) => f[key] === true;
+const always = () => true;
+const limit = (key: string, unit: (n: number) => string, unlimited = 'Unlimited') => (f: Features) => {
+  const v = f[key];
+  if (typeof v !== 'number') return unlimited;
+  return v === 0 ? false : unit(v);
+};
+
+/** What each plan includes (Figma 09.27), with cells from the plans set in the MG Console. */
 export const PLAN_FEATURES: PlanGroup[] = [
   {
     title: 'Prayer times',
     icon: '/icons/line/clock.svg',
     rows: [
-      { label: 'Prayer and Jama’ah times', cells: [true, true, true] },
-      { label: 'Jumu’ah times and monthly timetable', cells: [true, true, true] },
+      { label: 'Prayer and Jama’ah times', cell: always },
+      { label: 'Jumu’ah times and monthly timetable', cell: always },
     ],
   },
   {
     title: 'Announcements & events',
     icon: '/icons/line/notification.svg',
     rows: [
-      { label: 'Announcements', cells: ['30 a month', 'Unlimited', 'Unlimited'] },
-      { label: 'Events', cells: ['10 a month', 'Unlimited', 'Unlimited'] },
-      { label: 'Urgent notices', hint: 'Closures and other urgent news — always allowed', cells: [true, true, true] },
-      { label: 'Push notifications to phones', cells: [false, true, true] },
-      { label: 'Scheduled and repeating posts', cells: [false, true, true] },
+      { label: 'Announcements', cell: limit('announcements.per_month', (n) => `${n} a month`) },
+      { label: 'Events', cell: limit('events.per_month', (n) => `${n} a month`) },
+      { label: 'Urgent notices', hint: 'Closures and other urgent news — always allowed', cell: always },
+      { label: 'Push notifications to phones', cell: on('push.notifications') },
+      { label: 'Scheduled and repeating posts', cell: on('posts.scheduling') },
     ],
   },
   {
     title: 'Donations & campaigns',
     icon: '/icons/line/heart.svg',
     rows: [
-      { label: 'Campaigns and online giving', hint: '100% goes to your bank — we take 0%', cells: [true, true, true] },
-      { label: 'Giving in the app', cells: [false, true, true] },
-      { label: 'Campaign tools', cells: [false, false, true] },
+      { label: 'Campaigns and online giving', hint: '100% goes to your bank — we take 0%', cell: on('donations.online') },
+      { label: 'Giving in the app', cell: on('donations.in_app') },
+      { label: 'Campaign tools', cell: on('donations.campaign_tools') },
     ],
   },
   {
     title: 'Application — your own app',
     icon: '/icons/line/mobile.svg',
     rows: [
-      { label: 'Your own app in your masjid’s name', hint: 'We publish it on the App Store and Google Play', cells: [false, true, true] },
-      { label: 'Brand colour', cells: [false, '5 colours', 'Any colour'] },
+      { label: 'Your own app in your masjid’s name', hint: 'We publish it on the App Store and Google Play', cell: on('product.app') },
+      { label: 'Brand colour', cell: (f) => (f['product.app'] !== true ? false : f['app.any_colour'] === true ? 'Any colour' : '5 colours') },
     ],
   },
   {
     title: 'Pages — your website',
     icon: '/icons/access/global.svg',
     rows: [
-      { label: 'Free web address', hint: 'yourmasjid.masjidguide.com', cells: [true, true, true] },
-      { label: '9 ready-made pages', cells: [true, true, true] },
-      { label: 'Website themes', cells: ['2', '5', 'All 10'] },
-      { label: 'Your own domain', cells: [false, 'One you own', 'Own or new'] },
+      { label: 'Free web address', hint: 'yourmasjid.masjidguide.com', cell: on('product.pages') },
+      { label: '9 ready-made pages', cell: on('product.pages') },
+      { label: 'Website themes', cell: limit('website.themes', (n) => (n >= WEBSITE_LOOKS.length ? `All ${WEBSITE_LOOKS.length}` : String(n)), `All ${WEBSITE_LOOKS.length}`) },
+      { label: 'Your own domain', cell: on('website.custom_domain') },
     ],
   },
   {
     title: 'Screens — prayer times on TVs',
     icon: '/icons/line/monitor-mobbile.svg',
     rows: [
-      { label: 'TV screens', cells: ['2', '3', 'Unlimited'] },
-      { label: 'Screen colour sets', cells: ['2', 'All 5', 'All 5 + new'] },
-      { label: 'Emergency message', hint: 'Takes over every screen at once', cells: [true, true, true] },
-      { label: 'Custom slides and per-screen content', cells: [false, false, true] },
+      { label: 'TV screens', cell: (f) => (f['product.screens'] !== true ? false : limit('tv.screens', String)(f)) },
+      { label: 'Screen colour sets', cell: limit('tv.colour_sets', (n) => (n >= TV_THEME_ORDER.length ? `All ${TV_THEME_ORDER.length}` : String(n)), `All ${TV_THEME_ORDER.length}`) },
+      { label: 'Emergency message', hint: 'Takes over every screen at once', cell: on('product.screens') },
+      { label: 'Custom slides and per-screen content', cell: on('tv.custom_slides') },
     ],
   },
   {
     title: 'Ramadan Mode',
     icon: '/icons/line/moon.svg',
     rows: [
-      { label: 'Ramadan on your website and TVs', cells: [true, true, true] },
-      { label: 'Ramadan in the app and sponsor an iftar', cells: [false, true, true] },
-      { label: 'Nightly giving and Ramadan report', cells: [false, false, true] },
+      { label: 'Ramadan on your website and TVs', cell: on('ramadan.web_tv') },
+      { label: 'Ramadan in the app and sponsor an iftar', cell: on('ramadan.app') },
+      { label: 'Nightly giving and Ramadan report', cell: on('ramadan.giving_reports') },
     ],
   },
   {
     title: 'Storage & support',
     icon: '/icons/line/call.svg',
     rows: [
-      { label: 'Storage for images', cells: ['1 GB', '5 GB', '20 GB'] },
-      { label: 'Help by phone', cells: [true, true, 'Priority'] },
-      { label: 'Insights and reports', cells: [false, false, true] },
+      { label: 'Storage for images', cell: limit('storage.gb', (n) => `${n} GB`) },
+      { label: 'Help by phone', cell: (f) => (f['support.priority'] === true ? 'Priority' : true) },
+      { label: 'Insights and reports', cell: on('insights.reports') },
     ],
   },
 ];

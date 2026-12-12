@@ -1,11 +1,13 @@
 import WebButton from '@/components/ui/WebButton';
 import { DEFAULT_TV_THEME, type TvTheme } from '@/lib/tv-themes';
 import { PLAN_LABEL, colourSetsOnPlan, type Plan } from '@/lib/plans';
+import { usePlanCatalogue } from '@/lib/plan-catalogue';
 import SettingsCard from './SettingsCard';
 import ThemeDots from './ThemeDots';
 
 /** Screen colours (Figma 09.16): the chosen theme and Change colours. */
 export default function ColoursCard({ theme, plan, onChange }: { theme: TvTheme; plan: Plan; onChange: () => void }) {
+  usePlanCatalogue();
   return (
     <SettingsCard title="Screen colours" subtitle="One look for all your screens. Prayer times stay large and clear in every colour.">
       <div className="flex items-center gap-[12px]">

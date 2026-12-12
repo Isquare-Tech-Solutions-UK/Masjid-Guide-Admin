@@ -5,7 +5,8 @@ import WebModal from '@/components/ui/WebModal';
 import WebButton from '@/components/ui/WebButton';
 import Badge from '@/components/ui/Badge';
 import PlanBadge from '@/components/ui/PlanBadge';
-import { PLAN_LABEL, colourSetsOnPlan, hasPlan, tvThemePlan, type Plan } from '@/lib/plans';
+import { PLAN_LABEL, colourSetsOnPlan, tvThemeAllowed, tvThemePlan, type Plan } from '@/lib/plans';
+import { usePlanCatalogue } from '@/lib/plan-catalogue';
 import { DEFAULT_TV_THEME, TV_THEMES } from '@/lib/tv-themes';
 import type { PreviewContent } from '@/lib/preview-content';
 import type { TvDisplay } from '@/types/channels';
@@ -23,11 +24,12 @@ interface ScreenColoursModalProps {
 
 /** Screen colours (Figma 09.18, 09.19): the five themes with a preview of each and the plan each comes with. */
 export default function ScreenColoursModal({ current, screenNames, content, display, onClose, onSave, plan }: ScreenColoursModalProps) {
+  usePlanCatalogue();
   const [picked, setPicked] = useState(current);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const count = screenNames.length;
-  const locked = !hasPlan(plan, tvThemePlan(picked));
+  const locked = !tvThemeAllowed(plan, picked);
   const sets = colourSetsOnPlan(plan);
 
   const save = async () => {
@@ -75,7 +77,7 @@ export default function ScreenColoursModal({ current, screenNames, content, disp
                 </span>
                 <span className="font-urbanist font-semibold text-[16px] leading-[24px] text-[var(--color-text-primary)]">{t.name}</span>
                 {t.key === DEFAULT_TV_THEME && <Badge label="Default" tone="neutral" />}
-                <PlanBadge plan={tvThemePlan(t.key)} locked={!hasPlan(plan, tvThemePlan(t.key))} />
+                <PlanBadge plan={tvThemePlan(t.key)} locked={!tvThemeAllowed(plan, t.key)} />
               </span>
               <span className="px-[4px] font-inter text-[12px] leading-[16px] text-[var(--color-text-tertiary)]">{t.description}{t.key === DEFAULT_TV_THEME ? ' · default' : ''}</span>
             </button>

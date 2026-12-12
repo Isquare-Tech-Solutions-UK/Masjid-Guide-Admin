@@ -4,7 +4,7 @@ import PlanBadge from '@/components/ui/PlanBadge';
 import StatusTag, { type StatusTone } from '@/components/ui/StatusTag';
 import WebButton, { WebLinkButton } from '@/components/ui/WebButton';
 import { SETUP_CALL_URL, TV_ADDRESS, brandColourName, screenLineShort, screensBadge, themeName, websitePublished } from '@/lib/channels';
-import { APPLICATION_PLAN, colourSetsOnPlan, plansFrom, themesOnPlan, type Plan } from '@/lib/plans';
+import { colourSetsOnPlan, plansWith, themesOnPlan, type Plan } from '@/lib/plans';
 import { siteTheme } from '@/lib/site-themes';
 import type { ChannelsApp, ChannelsWebsite, TvScreen } from '@/types/channels';
 
@@ -96,7 +96,7 @@ export function ApplicationCard({ app, plan, onManage, onShare }: { app: Channel
       subtitle="Your masjid’s own app"
       status={APP_STATUS[app.status]}
       facts={facts}
-      includedIn={plansFrom(APPLICATION_PLAN)}
+      includedIn={plansWith('product.app')}
       plan={plan}
       actions={app.status === 'not_started' ? (
         <WebLinkButton href={SETUP_CALL_URL} external>Book a set-up call</WebLinkButton>
@@ -129,7 +129,7 @@ export function PagesCard({ website, plan, onManage }: { website: ChannelsWebsit
           { text: `Pick a look — ${themesOnPlan(plan)} on your plan` },
           { text: 'Switch it on when you’re happy' },
         ]}
-      includedIn={plansFrom('free')}
+      includedIn={plansWith('product.pages')}
       plan={plan}
       actions={website.enabled ? (
         <>
@@ -164,7 +164,7 @@ export function ScreensCard({ theme, screens, plan, onManage, onConnect }: { the
           ...screens.map((s) => ({ text: screenLineShort(s), warning: !s.online })),
           { text: `${themeName(theme)} colours · ${colourSetsOnPlan(plan).replace(' colour sets', '')} on your plan` },
         ]}
-      includedIn={plansFrom('free')}
+      includedIn={plansWith('product.screens')}
       plan={plan}
       actions={none ? (
         <WebButton onClick={onConnect}>Connect a screen</WebButton>

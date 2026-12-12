@@ -7,11 +7,13 @@ import Badge from '@/components/ui/Badge';
 import PlanBadge from '@/components/ui/PlanBadge';
 import WebButton, { webButtonClass } from '@/components/ui/WebButton';
 import { PLANS, PLAN_FEATURES, PLAN_LABEL, PLAN_PHONE, PLAN_PHONE_URL, PLAN_PRICES, type Plan, type PlanCell } from '@/lib/plans';
+import { usePlanCatalogue } from '@/lib/plan-catalogue';
 
 const COLUMNS = 'grid-cols-[minmax(200px,400px)_repeat(3,minmax(120px,1fr))]';
 
 /** Compare plans (Figma 09.27): what Free, Starter and Pro include, with the masjid's own plan highlighted. */
 export default function ComparePlansModal({ plan, onClose }: { plan: Plan; onClose: () => void }) {
+  const catalogue = usePlanCatalogue();
   const mine = (p: Plan) => (p === plan ? 'bg-[var(--color-bg-brand-subtle)]' : '');
 
   return (
@@ -78,9 +80,9 @@ export default function ComparePlansModal({ plan, onClose }: { plan: Plan; onClo
                       <span className="font-inter text-[13px] leading-[18px] text-[var(--color-text-primary)]">{row.label}</span>
                       {row.hint && <span className="font-inter text-[12px] leading-[16px] text-[var(--color-text-tertiary)]">{row.hint}</span>}
                     </div>
-                    {row.cells.map((cell, i) => (
-                      <div role="cell" key={PLANS[i]} className={`flex items-center justify-center px-[8px] ${mine(PLANS[i])}`}>
-                        <Cell value={cell} />
+                    {PLANS.map((p) => (
+                      <div role="cell" key={p} className={`flex items-center justify-center px-[8px] ${mine(p)}`}>
+                        <Cell value={row.cell(catalogue[p])} />
                       </div>
                     ))}
                   </div>

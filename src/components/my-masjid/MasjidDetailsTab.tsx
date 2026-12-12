@@ -8,7 +8,8 @@ import Toast from '@/components/ui/Toast';
 import { getSettings, updateSettings, uploadLogo } from '@/lib/api/settings';
 import { setMasjidLogo } from '@/lib/masjid-logo';
 import { getChannels } from '@/lib/api/channels';
-import { APPLICATION_PLAN, hasPlan, planOf } from '@/lib/plans';
+import { hasApp as planHasApp, planOf } from '@/lib/plans';
+import { usePlanCatalogue } from '@/lib/plan-catalogue';
 import type { ChannelsOverview } from '@/types/channels';
 import { messageOf, withRequestRef } from '@/lib/api/errors';
 import type { MasjidSettingsResponse } from '@/types/settings';
@@ -29,6 +30,7 @@ import { useLeaveGuard } from '@/lib/use-leave-guard';
 
 /** My Masjid → Masjid details (Figma 07.01): what people see under "Masjid information" in the app. */
 export default function MasjidDetailsTab({ onTab }: { onTab: (tab: MyMasjidTab) => void }) {
+  usePlanCatalogue();
   const [saved, setSaved] = useState<MasjidSettingsResponse | null>(null);
   const [form, setForm] = useState<MasjidDetailsForm | null>(null);
   const [loadError, setLoadError] = useState<string>();
@@ -56,7 +58,7 @@ export default function MasjidDetailsTab({ onTab }: { onTab: (tab: MyMasjidTab) 
   }, []);
 
   // The app preview shows only when the masjid's plan has its own app.
-  const hasApp = !channels || hasPlan(planOf(channels.plan), APPLICATION_PLAN);
+  const hasApp = !channels || planHasApp(planOf(channels.plan));
 
   const dirty = useMemo(() => !!saved && !!form && !sameForm(form, formOf(saved)), [saved, form]);
 

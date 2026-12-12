@@ -89,6 +89,15 @@ export function colourSetsOnPlan(plan: Plan): string {
   return n === all ? `all ${all} colour sets` : `${n} of ${all} colour sets`;
 }
 
+/**
+ * Whether the masjid has the Application. The server sends the products its plan includes
+ * (set in the MG Console); an older server without them falls back to the plan's features.
+ */
+export function hasApplication(o: { plan?: string; products?: { app: boolean } } | null | undefined): boolean {
+  if (!o) return false;
+  return o.products ? o.products.app : hasApp(planOf(o.plan));
+}
+
 /** Our team changes a masjid's plan: admins call us (placeholder number until the real line is confirmed). */
 export const PLAN_PHONE = '0800 000 0000';
 export const PLAN_PHONE_URL = `tel:${PLAN_PHONE.replace(/\s/g, '')}`;

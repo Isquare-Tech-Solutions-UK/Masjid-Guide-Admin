@@ -1,4 +1,5 @@
 'use client';
+import { parseServerTime, zoneLabel } from '@/lib/masjid-time';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import PageHeader from '@/components/ui/PageHeader';
@@ -117,7 +118,7 @@ export default function PrayerTimesPage() {
   const isToday = selected === todayIso;
   const { current, next } = currentAndNext(day?.prayers, now);
   const updatedLine = day?.updatedAt
-    ? `Last updated${day.updatedByName ? ` by ${day.updatedByName}` : ''} · ${new Date(day.updatedAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`
+    ? `Last updated${day.updatedByName ? ` by ${day.updatedByName}` : ''} · ${parseServerTime(day.updatedAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} ${zoneLabel()}`
     : null;
 
   const saved = (message: string) => {

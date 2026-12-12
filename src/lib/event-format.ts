@@ -1,3 +1,4 @@
+import { hasZone, parseServerTime } from './masjid-time';
 import type { Event, EventRepeat } from '@/types';
 import type { StatusTone } from '@/components/ui/StatusTag';
 
@@ -15,7 +16,9 @@ export const DAY_SHORT: Record<Weekday, string> = {
 };
 
 /** Backend dates are local ISO strings without a zone ("2026-10-14T18:30:00"). */
+/** An API date-time as masjid wall-clock time; moments with a zone (updatedAt...) are converted (MG-218). */
 export function parseLocal(iso: string): Date {
+  if (hasZone(iso)) return parseServerTime(iso);
   const [d, t = '00:00'] = iso.split('T');
   const [y, m, day] = d.split('-').map(Number);
   const [h, min] = t.split(':').map(Number);

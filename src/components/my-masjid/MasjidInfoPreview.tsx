@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import MaskIcon from '@/components/ui/MaskIcon';
 import { FACILITIES, SERVICES, type MasjidDetailsForm } from '@/lib/masjid-details';
+import MasjidClock from '@/components/preview/MasjidClock';
 
 /** Icons for each service and facility (Figma MG App 06.05). Ones the masjid adds itself get the mosque. */
 const ICON: Record<string, string> = {
@@ -51,7 +52,7 @@ export default function MasjidInfoPreview({ form }: { form: MasjidDetailsForm; l
         <div className="absolute left-0 top-0 origin-top-left flex flex-col bg-[var(--color-bg-canvas)]" style={{ width: SCREEN_W, height: SCREEN_H, transform: `scale(${SCALE})` }}>
           {/* Status bar */}
           <div className="relative h-[54px] shrink-0 flex items-center pl-[32px] pr-[24px]">
-            <span className="flex-1 font-inter font-semibold text-[17px] leading-[20px] text-[var(--color-text-primary)]">17:45</span>
+            <MasjidClock className="flex-1 font-inter font-semibold text-[17px] leading-[20px] text-[var(--color-text-primary)]" />
             <span className="absolute left-1/2 top-[11px] -translate-x-1/2 w-[124px] h-[36px] rounded-full bg-[#0d0d12]" aria-hidden="true" />
           </div>
           {/* Nav bar */}
@@ -72,7 +73,7 @@ export default function MasjidInfoPreview({ form }: { form: MasjidDetailsForm; l
               {[52, 96, 140].map((y) => (
                 <span key={y} className="absolute left-[-20px] w-[420px] h-[10px] bg-white/80 rotate-12" style={{ top: y + 40 }} />
               ))}
-              <span className="relative p-[10px] rounded-full bg-[var(--color-bg-brand)] text-white shadow-[0_8px_20px_-4px_rgba(7,119,52,0.32)]">
+              <span className="relative p-[10px] rounded-full bg-[var(--color-bg-brand)] text-white shadow-[0_8px_20px_-4px_rgba(14,79,85,0.32)]">
                 <MaskIcon src="/icons/islamic/mosque-01.svg" size={22} />
               </span>
               <span className="relative h-[36px] px-[16px] rounded-full bg-[var(--color-bg-surface)] flex items-center font-urbanist font-semibold text-[12px] leading-[16px] text-[var(--color-text-brand)]">

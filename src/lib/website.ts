@@ -1,3 +1,4 @@
+import { parseServerTime } from '@/lib/masjid-time';
 import type { ChannelsWebsite, WebsiteSections } from '@/types/channels';
 import { siteTheme } from './site-themes';
 
@@ -34,7 +35,7 @@ export function sameSections(a: WebsiteSections, b: WebsiteSections): boolean {
 }
 
 function shortDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  return parseServerTime(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 /** "Classic look · Switched on 7 Oct 2026". */

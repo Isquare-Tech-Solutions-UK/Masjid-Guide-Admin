@@ -1,4 +1,5 @@
 'use client';
+import { percentRaised } from '@/lib/campaign-format';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -108,7 +109,7 @@ export default function HomePage() {
     const list: SetupStep[] = [
       { key: 'details', title: 'Add your masjid details', todo: 'Name, address, contact details and services.', done: detailsDone, href: '/settings', action: 'Add details' },
       { key: 'timetable', title: 'Upload your prayer timetable', todo: 'Upload a file or type the times, and they show in the app straight away.', doneText: 'Today’s times are ready in the app.', done: timetableDone, href: '/prayer-management', action: 'Upload timetable', doneAction: 'View' },
-      { key: 'donations', title: 'Connect donations', todo: 'Add your Stripe keys so people can give in the app. Funds go straight to your bank.', done: stripeDone, href: '/settings', action: 'Add Stripe keys' },
+      { key: 'donations', title: 'Connect donations', todo: 'Connect the masjid’s Stripe account so people can give in the app. Funds go straight to your bank.', done: stripeDone, href: '/settings?tab=bank', action: 'Connect Stripe' },
       { key: 'app', title: 'Set up your own app', todo: 'Connect your Apple and Google developer accounts — we do the rest.', done: false, href: '/settings', action: 'Start set-up' },
       {
         key: 'share', title: 'Share your website', todo: 'Get a QR code and link for your notice board and WhatsApp groups.', done: sharedQr, href: '/settings', action: 'Get QR code', doneAction: 'View',
@@ -323,7 +324,7 @@ export default function HomePage() {
         ) : (
           <div className="flex flex-wrap gap-[16px]">
             {campaigns.slice(0, 3).map((c) => {
-              const pct = c.goalAmount > 0 ? Math.min(100, Math.round((c.raisedAmount / c.goalAmount) * 100)) : 0;
+              const pct = percentRaised(c);
               const end = c.endDate ? new Date(c.endDate) : null;
               const daysLeft = end ? Math.ceil((end.getTime() - now.getTime()) / 86_400_000) : null;
               return (

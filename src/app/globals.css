@@ -5,10 +5,10 @@
 
 :root {
   /* Brand Colors */
-  --brand: #077734;
-  --brand-50: rgba(7, 119, 52, 0.5);
-  --brand-10: rgba(7, 119, 52, 0.1);
-  --brand-05: rgba(7, 119, 52, 0.05);
+  --brand: #0e4f55; /* Masjid Guide brand teal */
+  --brand-50: rgba(14, 79, 85, 0.5);
+  --brand-10: rgba(14, 79, 85, 0.1);
+  --brand-05: rgba(14, 79, 85, 0.05);
 
   /* Text Colors */
   --grey-800: #36394a;
@@ -42,12 +42,12 @@
   --color-text-primary: #1a1b25;
   --color-text-secondary: #666d80;
   --color-text-tertiary: #818898;
-  --color-text-brand: #077734;
+  --color-text-brand: #0e4f55;
   --color-text-on-brand: #ffffff;
   --color-icon-secondary: #818898;
   --color-bg-surface: #ffffff;
-  --color-bg-brand: #077734;
-  --color-bg-brand-subtle: #eef8f1;
+  --color-bg-brand: #0e4f55;
+  --color-bg-brand-subtle: #ecf1f1;
   --color-bg-hover: #f6f8fa;
   --color-border-default: #eceff3;
   --color-border-strong: #dfe1e7;
@@ -56,14 +56,14 @@
   --color-text-disabled: #a4abb8;
   --color-bg-canvas: #f6f7f9;
   --color-bg-disabled: #eceff3;
-  --color-border-brand: #077734;
+  --color-border-brand: #0e4f55;
   --color-border-danger: #ec2d30;
   --color-text-on-brand-muted: rgba(255, 255, 255, 0.72);
   --color-bg-on-brand-subtle: rgba(255, 255, 255, 0.12);
   --color-border-on-brand: rgba(255, 255, 255, 0.2);
-  --color-bg-brand-muted: #d5eedd;
-  --color-chart-1: #077734;
-  --color-chart-4: #abdcbb;
+  --color-bg-brand-muted: #d2e1e2;
+  --color-chart-1: #0e4f55;
+  --color-chart-4: #a3c4c7;
   --color-chart-grid: #eceff3;
   --color-bg-surface-subtle: #f0f2f5;
   --color-bg-gold-subtle: #fdf8ec;

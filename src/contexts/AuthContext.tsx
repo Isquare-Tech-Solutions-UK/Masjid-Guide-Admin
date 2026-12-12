@@ -17,6 +17,7 @@ import { rememberSignIn, shouldEndSessionOnStart } from '@/lib/session-preferenc
 import { onSessionExpired, setAccessToken } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/client';
 import type { AdminUserResponse, MasjidRef } from '@/types/api';
+import { setMasjidZone } from '@/lib/masjid-time';
 
 // ============================================
 // Auth Context Types
@@ -60,6 +61,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isLoading: true, // true while checking existing session
         sessionExpired: false,
     });
+    // Before the children render, so every time they show is in the masjid's zone (MG-218).
+    setMasjidZone(state.masjid?.timezone);
 
     /**
      * Try to restore session on mount using the refresh token cookie

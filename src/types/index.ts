@@ -94,6 +94,8 @@ export interface Campaign {
   category: string;
   goalAmount: number;
   raisedAmount: number;
+  /** Raised as a whole % of the goal, rounded down and capped at 100: the one figure to show (MG-218). */
+  percentRaised?: number | null;
   donorCount?: number;
   startDate: string;
   endDate?: string;

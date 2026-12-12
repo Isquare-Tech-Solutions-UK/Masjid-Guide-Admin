@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import MaskIcon from '@/components/ui/MaskIcon';
 import { useAuth } from '@/contexts/AuthContext';
@@ -31,9 +31,10 @@ const NAV: NavEntry[] = [
   { key: 'masjid', label: 'My Masjid', href: '/settings', icon: '/icons/islamic/mosque-01.svg', activeIcon: '/icons/filled/mosque-01.svg' },
 ];
 
-const NavItem = ({ entry, isActive }: { entry: NavEntry; isActive: boolean }) => (
+const NavItem = ({ entry, isActive, tabIndex }: { entry: NavEntry; isActive: boolean; tabIndex?: number }) => (
   <Link
     href={entry.href}
+    tabIndex={tabIndex}
     aria-current={isActive ? 'page' : undefined}
     className={`flex items-center gap-[8px] px-[14px] py-[10px] rounded-[12px] shrink-0 transition-colors
       ${isActive
@@ -49,6 +50,115 @@ const NavItem = ({ entry, isActive }: { entry: NavEntry; isActive: boolean }) =>
     <span className="font-inter font-medium text-[14px] leading-[20px] whitespace-nowrap">{entry.label}</span>
   </Link>
 );
+
+/** Room kept for the More button when some items don't fit. */
+const MORE_WIDTH = 104;
+
+/**
+ * The top nav. Items that don't fit the space between the masjid name and the
+ * buttons on the right go into a "More" menu, so none is ever hidden behind
+ * them at any width. Widths come from an invisible copy of the full row.
+ */
+function MainNav({ activeNav }: { activeNav: NavKey | null }) {
+  const navRef = useRef<HTMLElement>(null);
+  const measureRef = useRef<HTMLDivElement>(null);
+  const moreRef = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(NAV.length);
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    const measure = measureRef.current;
+    if (!nav || !measure) return;
+    const fit = () => {
+      const widths = Array.from(measure.children).map((c) => (c as HTMLElement).offsetWidth);
+      const room = nav.clientWidth;
+      const total = widths.reduce((a, b) => a + b, 0);
+      if (total <= room) {
+        setVisible(NAV.length);
+        return;
+      }
+      let used = MORE_WIDTH;
+      let count = 0;
+      while (count < widths.length && used + widths[count] <= room) used += widths[count++];
+      setVisible(count);
+    };
+    const observer = new ResizeObserver(fit);
+    observer.observe(nav);
+    observer.observe(measure);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const close = (e: MouseEvent) => {
+      if (!moreRef.current?.contains(e.target as Node)) setMoreOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setMoreOpen(false);
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [moreOpen]);
+
+  const shown = NAV.slice(0, visible);
+  const hidden = NAV.slice(visible);
+  const activeHidden = hidden.some((e) => e.key === activeNav);
+
+  return (
+    <nav ref={navRef} aria-label="Main" data-tour="main-menu" className="relative flex-1 min-w-0 flex items-center justify-center mx-[8px]">
+      {/* Invisible full row, only for measuring. */}
+      <div ref={measureRef} aria-hidden="true" className="absolute left-0 top-0 flex invisible pointer-events-none">
+        {NAV.map((entry) => (
+          <NavItem key={entry.key} entry={entry} isActive={entry.key === activeNav} tabIndex={-1} />
+        ))}
+      </div>
+      {shown.map((entry) => (
+        <NavItem key={entry.key} entry={entry} isActive={entry.key === activeNav} />
+      ))}
+      {hidden.length > 0 && (
+        <div ref={moreRef} className="relative shrink-0">
+          <button
+            type="button"
+            onClick={() => setMoreOpen((o) => !o)}
+            aria-haspopup="menu"
+            aria-expanded={moreOpen}
+            className={`flex items-center gap-[6px] px-[14px] py-[10px] rounded-[12px] transition-colors ${
+              activeHidden ? 'bg-[var(--color-bg-brand-subtle)] text-[var(--color-text-brand)]' : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-hover)]'
+            }`}
+          >
+            <span className="font-inter font-medium text-[14px] leading-[20px] whitespace-nowrap">More</span>
+            <MaskIcon src="/icons/ui/chevron-down.svg" size={16} />
+          </button>
+          {moreOpen && (
+            <div role="menu" className="absolute right-0 top-full mt-2 min-w-[200px] bg-white rounded-[12px] border border-[var(--color-border-default)] shadow-[0_4px_21px_rgba(0,0,0,0.1)] p-[6px] z-50 flex flex-col">
+              {hidden.map((entry) => {
+                const isActive = entry.key === activeNav;
+                return (
+                  <Link
+                    key={entry.key}
+                    href={entry.href}
+                    role="menuitem"
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={() => setMoreOpen(false)}
+                    className={`flex items-center gap-[10px] px-[10px] py-[8px] rounded-[8px] font-inter font-medium text-[14px] leading-[20px] whitespace-nowrap ${
+                      isActive ? 'bg-[var(--color-bg-brand-subtle)] text-[var(--color-text-brand)]' : 'text-[var(--color-text-primary)] hover:bg-[var(--color-bg-hover)]'
+                    }`}
+                  >
+                    <MaskIcon src={isActive ? entry.activeIcon : entry.icon} size={18} />
+                    {entry.label}
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+    </nav>
+  );
+}
 
 interface HeaderProps {
   /** null when the page isn't in the main nav (e.g. My account). */
@@ -107,15 +217,7 @@ export default function Header({ activeNav = 'home' }: HeaderProps) {
             </span>
           </Link>
 
-          <div className="flex-1 min-w-[8px]" />
-
-          <nav aria-label="Main" data-tour="main-menu" className="flex items-center overflow-x-auto scrollbar-hide min-w-0">
-            {NAV.map((entry) => (
-              <NavItem key={entry.key} entry={entry} isActive={entry.key === activeNav} />
-            ))}
-          </nav>
-
-          <div className="flex-1 min-w-[8px]" />
+          <MainNav activeNav={activeNav} />
 
           <button
             type="button"

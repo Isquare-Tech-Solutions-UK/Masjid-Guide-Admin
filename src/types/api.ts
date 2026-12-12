@@ -45,6 +45,8 @@ export interface MasjidRef {
     id: string;
     slug: string;
     name: string;
+    /** IANA zone, e.g. Europe/London; times are shown in it (MG-218). An older server leaves it out. */
+    timezone?: string;
 }
 
 /** Sent with 409 MASJID_CHOICE_REQUIRED, under error.details.masjids. */
@@ -89,6 +91,8 @@ export interface AdminUserResponse {
     email: string;
     fullName: string;
     role: 'super_admin' | 'admin';
+    /** Owner or admin of the masjid this session is for (MG-223). */
+    masjidRole?: 'owner' | 'admin' | null;
     lastLoginAt: string | null;
     createdAt: string;
     /** Still on the temporary password from the Masjid Guide team (MG Console). */

@@ -1,3 +1,4 @@
+import { parseServerTime } from '@/lib/masjid-time';
 import type { ChannelsApp, ChannelsWebsite, TvLayout, TvScreen } from '@/types/channels';
 import { tvTheme } from '@/lib/tv-themes';
 
@@ -73,7 +74,7 @@ export function websitePublished(w: ChannelsWebsite): string | null {
 export function screenLineShort(s: TvScreen): string {
   if (s.online) return `${s.name} — online`;
   if (!s.lastSeenAt) return `${s.name} — hasn’t checked in yet`;
-  const since = new Date(s.lastSeenAt).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  const since = parseServerTime(s.lastSeenAt).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
   return `${s.name} — offline since ${since}`;
 }
 
@@ -98,6 +99,6 @@ export function screenStatus(s: TvScreen, now = new Date()): string {
     return `Online · checked ${mins < 1 ? 'just now' : `${mins} min ago`}`;
   }
   if (!s.lastSeenAt) return 'Hasn’t checked in yet — check the TV is on and connected to Wi-Fi';
-  const since = new Date(s.lastSeenAt).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  const since = parseServerTime(s.lastSeenAt).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
   return `Offline since ${since} — check the TV is on and connected to Wi-Fi`;
 }

@@ -57,6 +57,10 @@ export type TvLayout = 'classic' | 'big';
 export interface ChannelsOverview {
   /** The masjid's plan: free, starter or pro (an older server leaves it out, which counts as free). */
   plan?: string;
+  /** Which products the masjid has (the console's flags); an older server leaves it out. */
+  products?: { app: boolean; pages: boolean; screens: boolean };
+  /** The set-up steps 1–4 with their labels, shared with the MG Console (MG-218, B11). */
+  setupSteps?: { key: string; step: number; label: string; optional: boolean }[];
   app: ChannelsApp;
   website: ChannelsWebsite;
   tv: { theme: string; screens: TvScreen[] };

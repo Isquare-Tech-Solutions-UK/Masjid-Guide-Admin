@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import SplashScreen from '@/components/SplashScreen';
 import { useAuth } from '@/contexts/AuthContext';
@@ -10,21 +10,15 @@ export default function HomePage() {
   const { isAuthenticated, isLoading } = useAuth();
   const [showSplash, setShowSplash] = useState(true);
 
-  const handleSplashComplete = () => {
-    setShowSplash(false);
-
-    // Wait for auth check to finish
-    if (isLoading) return;
-
-    if (isAuthenticated) {
-      router.push('/dashboard');
-    } else {
-      router.push('/login');
-    }
-  };
+  // Go on once the splash has shown and the sign-in check is done, whichever is last.
+  useEffect(() => {
+    if (showSplash || isLoading) return;
+    router.replace(isAuthenticated ? '/dashboard' : '/login');
+  }, [showSplash, isLoading, isAuthenticated, router]);
 
   if (showSplash) {
-    return <SplashScreen onComplete={handleSplashComplete} duration={2500} />;
+    // A short brand moment, not a wait: the sign-in check runs at the same time.
+    return <SplashScreen onComplete={() => setShowSplash(false)} duration={600} />;
   }
 
   // If splash is done but auth is still loading, show a minimal loading state

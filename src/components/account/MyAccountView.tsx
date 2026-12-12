@@ -5,10 +5,10 @@ import PageHeader from '@/components/ui/PageHeader';
 import WebButton from '@/components/ui/WebButton';
 import Toast from '@/components/ui/Toast';
 import { useAuth } from '@/contexts/AuthContext';
-import { changePassword, getAccount, inviteAdmin, removeAdmin, resendInvite, restoreInvite, saveDetails } from '@/lib/api/account';
+import { changeAdminRole, changePassword, getAccount, inviteAdmin, removeAdmin, resendInvite, restoreInvite, saveDetails } from '@/lib/api/account';
 import { fieldError, messageOf, withRequestRef } from '@/lib/api/errors';
 import { signedInAt } from '@/lib/session-preference';
-import type { Account, AccountAdmin, AccountDetails } from '@/types/account';
+import type { Account, AccountAdmin, AccountDetails, MasjidRole } from '@/types/account';
 import DetailsCard, { type DetailErrors } from './DetailsCard';
 import PasswordCard from './PasswordCard';
 import AdminLoginsCard from './AdminLoginsCard';
@@ -67,9 +67,9 @@ export default function MyAccountView() {
     }
   };
 
-  const onInvite = async (fullName: string, email: string) => {
+  const onInvite = async (fullName: string, email: string, role: MasjidRole) => {
     try {
-      setAccount(await inviteAdmin(fullName, email));
+      setAccount(await inviteAdmin(fullName, email, role));
       setToast({ message: `Invite sent to ${email}` });
     } catch (err) {
       const errors = { fullName: fieldError(err, 'fullName'), email: fieldError(err, 'email') };
@@ -85,6 +85,20 @@ export default function MyAccountView() {
       setToast({ message: `Invite sent again to ${a.email} · The new link works for 7 days` });
     } catch (err) {
       fail(err, 'The invite couldn’t be sent. Try again.');
+    } finally {
+      setBusyId(undefined);
+    }
+  };
+
+  const onRole = async (a: AccountAdmin, role: MasjidRole) => {
+    setBusyId(a.id);
+    try {
+      const next = await changeAdminRole(a.id, role);
+      setAccount(next);
+      if (a.you) updateUser({ masjidRole: next.me.role });
+      setToast({ message: role === 'owner' ? `${a.fullName} is now an owner` : a.you ? 'You’re now an admin' : `${a.fullName} is now an admin` });
+    } catch (err) {
+      setToast({ message: fieldError(err, 'role') ?? withRequestRef(messageOf(err, 'That role couldn’t be changed. Try again.'), err), tone: 'error' });
     } finally {
       setBusyId(undefined);
     }
@@ -135,10 +149,12 @@ export default function MyAccountView() {
             <PasswordCard onChange={onChangePassword} />
             <AdminLoginsCard
               admins={account.admins}
+              canManage={account.me.role === 'owner'}
               busyId={busyId}
               onInvite={() => setInviting(true)}
               onRemove={(a) => (a.status === 'active' ? setRemoving(a) : remove(a))}
               onResend={onResend}
+              onRole={onRole}
             />
           </div>
           <div className="flex-[1_1_320px] max-w-full lg:max-w-[420px] flex flex-col gap-[24px]">

@@ -1,12 +1,12 @@
 import MaskIcon from '@/components/ui/MaskIcon';
 
 const ITEMS = [
-  'A Stripe account in the masjid’s name',
-  'API keys from Stripe → Developers → API keys',
-  'The webhook URL added in Stripe → Developers → Webhooks',
+  'The email and password of the masjid’s Stripe account, or a few minutes to create one',
+  'The masjid’s charity number and bank details, if Stripe asks for them',
+  'An owner of the masjid on Masjid Guide to press Connect',
 ];
 
-/** Side card next to the Stripe keys form: what the admin needs before starting. */
+/** Side card next to Connect with Stripe: what the owner needs before starting. */
 export default function HaveTheseReady() {
   return (
     <section className="flex flex-col gap-[12px] p-[20px] rounded-[20px] border border-[var(--color-border-default)] bg-[var(--color-bg-surface)]">

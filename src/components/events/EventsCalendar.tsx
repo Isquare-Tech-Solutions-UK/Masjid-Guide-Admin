@@ -55,7 +55,7 @@ export default function EventsCalendar({ month, events, now, onMonthChange, onOp
         <WebButton variant="secondary" size="sm" onClick={() => onMonthChange(new Date(now.getFullYear(), now.getMonth(), 1))}>Today</WebButton>
         <IconButton icon="/icons/ui/chevron-left.svg" label="Next month" flip onClick={() => shift(1)} />
       </div>
-      <div className="w-full overflow-x-auto">
+      <div className="relative w-full overflow-x-auto">
         <div className="grid grid-cols-7 min-w-[840px]">
           {HEAD.map((h) => (
             <div key={h} className="h-[36px] px-[12px] flex items-center bg-[var(--color-bg-surface-subtle)] font-inter font-semibold text-[12px] leading-[16px] tracking-[0.4px] uppercase text-[var(--color-text-tertiary)]">

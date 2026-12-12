@@ -1,4 +1,5 @@
 'use client';
+import { parseServerTime } from '@/lib/masjid-time';
 
 import { useState } from 'react';
 import WebModal from '@/components/ui/WebModal';
@@ -20,7 +21,7 @@ export default function RenameScreenModal({ screen, onClose, onSaved }: {
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
-  const connected = new Date(screen.pairedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const connected = parseServerTime(screen.pairedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
   const save = async () => {
     if (!name.trim()) { setError('Give the screen a name'); return; }

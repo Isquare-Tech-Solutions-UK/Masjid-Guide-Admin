@@ -2,7 +2,7 @@ import type { Campaign, Donation } from '@/types';
 import type { StatusTone } from '@/components/ui/StatusTag';
 
 export const MAX_NAME = 40;
-export const CATEGORIES = ['Masjid development', 'Charity & welfare', 'Education & Dawah', 'Ramadan & Eid', 'Zakat', 'General'] as const;
+export const CATEGORIES = ['Masjid development', 'Charity & welfare', "Education & Da'wah", 'Ramadan & Eid', 'Zakat', 'General'] as const;
 export const AMOUNT_CHOICES = [10, 25, 50, 100, 250] as const;
 export const DEFAULT_AMOUNTS = [25, 50, 100];
 
@@ -48,7 +48,9 @@ export function count(n: number | null | undefined): string {
   return new Intl.NumberFormat('en-GB').format(Number(n ?? 0));
 }
 
-export function percentRaised(c: Pick<Campaign, 'raisedAmount' | 'goalAmount'>): number {
+/** The API's figure (rounded down, at most 100) so every screen agrees (MG-218, B8); worked out the same way for an older server. */
+export function percentRaised(c: Pick<Campaign, 'raisedAmount' | 'goalAmount'> & { percentRaised?: number | null }): number {
+  if (c.percentRaised != null) return c.percentRaised;
   if (!c.goalAmount) return 0;
   return Math.max(0, Math.floor((Number(c.raisedAmount ?? 0) / Number(c.goalAmount)) * 100));
 }

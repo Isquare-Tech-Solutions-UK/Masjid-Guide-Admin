@@ -110,6 +110,12 @@ export default function StripeKeysForm({ status, onSaved, onCancel }: StripeKeys
         {status.webhookUrl && <CopyField label="Webhook URL — add this in Stripe" value={status.webhookUrl} />}
       </div>
 
+      {status.method === 'connect' && (
+        <p className="font-inter text-[13px] leading-[18px] text-[var(--color-text-warning)]">
+          This masjid is connected with Stripe Connect{status.accountName ? ` (${status.accountName})` : ''}. Saving keys replaces that connection, and donations then use these keys.
+        </p>
+      )}
+
       {formError && <p role="alert" className="font-inter text-[13px] leading-[18px] text-[var(--color-text-danger)]">{formError}</p>}
 
       <div className="flex items-center gap-[8px]">

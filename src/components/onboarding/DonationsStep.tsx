@@ -5,6 +5,7 @@ import WebButton from '@/components/ui/WebButton';
 import WebField from '@/components/ui/WebField';
 import MaskIcon from '@/components/ui/MaskIcon';
 import SecretField from '@/components/bank/SecretField';
+import CopyField from '@/components/bank/CopyField';
 import OwnerOnlyNote from '@/components/bank/OwnerOnlyNote';
 import { getStripeStatus, saveStripeKeys } from '@/lib/api/settings';
 import { fieldError, messageOf, withRequestRef } from '@/lib/api/errors';
@@ -32,6 +33,7 @@ export default function DonationsStep({ onBack, onNext, onLater }: DonationsStep
   const [loadError, setLoadError] = useState<string>();
   const [publishableKey, setPublishableKey] = useState('');
   const [secretKey, setSecretKey] = useState('');
+  const [webhookSecret, setWebhookSecret] = useState('');
   const [errors, setErrors] = useState<KeyErrors>({});
   const [formError, setFormError] = useState<string>();
   const [busy, setBusy] = useState<'save' | 'later' | null>(null);
@@ -46,27 +48,28 @@ export default function DonationsStep({ onBack, onNext, onLater }: DonationsStep
 
   const connected = !!status?.connected;
   const canManage = status?.canManage !== false;
-  const unchanged = connected && !secretKey.trim() && publishableKey.trim() === (status?.publishableKey ?? '');
+  const unchanged = connected && !secretKey.trim() && !webhookSecret.trim() && publishableKey.trim() === (status?.publishableKey ?? '');
 
   const save = async () => {
     if (!status) return;
     setFormError(undefined);
     if (!unchanged) {
-      const problems = checkKeys({ publishableKey, secretKey, webhookSecret: '' }, connected);
+      const problems = checkKeys({ publishableKey, secretKey, webhookSecret }, connected && status.method !== 'connect');
       setErrors(problems);
       if (Object.values(problems).some(Boolean)) return;
     }
     setBusy('save');
     try {
       if (!unchanged) {
-        const next = await saveStripeKeys({ publishableKey: publishableKey.trim(), secretKey: secretKey.trim() || undefined });
+        const next = await saveStripeKeys({ publishableKey: publishableKey.trim(), secretKey: secretKey.trim() || undefined, webhookSecret: webhookSecret.trim() || undefined });
         setStatus(next);
         setSecretKey('');
+        setWebhookSecret('');
       }
       await onNext();
     } catch (err) {
-      const byField: KeyErrors = { publishableKey: fieldError(err, 'publishableKey'), secretKey: fieldError(err, 'secretKey') };
-      if (byField.publishableKey || byField.secretKey) setErrors(byField);
+      const byField: KeyErrors = { publishableKey: fieldError(err, 'publishableKey'), secretKey: fieldError(err, 'secretKey'), webhookSecret: fieldError(err, 'webhookSecret') };
+      if (byField.publishableKey || byField.secretKey || byField.webhookSecret) setErrors(byField);
       else setFormError(withRequestRef(messageOf(err, 'The keys couldn’t be saved. Try again.'), err));
     } finally {
       setBusy(null);
@@ -136,6 +139,22 @@ export default function DonationsStep({ onBack, onNext, onLater }: DonationsStep
             helper={connected ? 'Saved and hidden · paste a new one only to replace it' : 'Starts with sk_live_ · kept private, never shown again'}
             error={errors.secretKey}
           />
+          <SecretField
+            label="Webhook signing secret"
+            value={webhookSecret}
+            onChange={(v) => { setWebhookSecret(v); setErrors((x) => ({ ...x, webhookSecret: undefined })); }}
+            placeholder={status.webhookConfigured ? maskedKey('whsec_', status.webhookSecretLast4) : 'whsec_…'}
+            helper={status.webhookConfigured
+              ? 'Saved and hidden · paste a new one only to replace it'
+              : 'Add the webhook URL below in Stripe → Developers → Webhooks, then paste its signing secret. Without it, finished donations can’t be confirmed.'}
+            error={errors.webhookSecret}
+          />
+          {status.webhookUrl && <CopyField label="Webhook URL — add this in Stripe" value={status.webhookUrl} />}
+          {status.method === 'connect' && (
+            <p className="font-inter text-[13px] leading-[18px] text-[var(--color-text-warning)]">
+              This masjid is connected with Stripe Connect. Saving keys replaces that connection, and donations then use these keys.
+            </p>
+          )}
           <a
             href={VIDEOS_URL}
             target="_blank"

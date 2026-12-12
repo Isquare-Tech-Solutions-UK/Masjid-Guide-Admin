@@ -10,7 +10,11 @@ const PROTECTED_PATHS = [
     '/events',
     '/campaigns',
     '/settings',
+    '/tv',
     '/profile',
+    '/help',
+    '/account',
+    '/choose-password',
 ];
 
 /**

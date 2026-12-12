@@ -23,6 +23,8 @@ export interface GetEventsParams {
     startDate?: string;
     endDate?: string;
     search?: string;
+    /** List a repeating event once, by its next occurrence that matches the filters. */
+    collapseSeries?: boolean;
     page?: number;
     size?: number;
 }
@@ -74,16 +76,52 @@ export async function changeEventStatus(id: string, status: string): Promise<Eve
     return response.data;
 }
 
-/**
- * Cancel an event (soft-cancel — marks status as cancelled, preserves data).
- */
-export async function cancelEvent(id: string): Promise<void> {
-    await patch<void>(`/admin/events/${id}/status`, { status: 'cancelled' });
+export type EventCounts = Record<'all' | 'draft' | 'published' | 'completed' | 'cancelled', number>;
+
+/** Counts for the filter tabs, with the same search as the list. */
+/** Filter tab counts; a repeating event counts once in each status, as the grouped list shows it. */
+export async function getEventCounts(search?: string): Promise<EventCounts> {
+    const q = new URLSearchParams({ collapseSeries: 'true' });
+    if (search) q.set('search', search);
+    const response = await get<ApiResponse<EventCounts>>(`/admin/events/counts?${q}`);
+    return response.data;
 }
 
-/**
- * Permanently delete a cancelled event.
- */
-export async function deleteEvent(id: string): Promise<void> {
-    await del<void>(`/admin/events/${id}`);
+export async function getEvent(id: string): Promise<Event> {
+    const response = await get<ApiResponse<Event>>(`/admin/events/${id}`);
+    return response.data;
+}
+
+export interface CancelEventOptions {
+    reason?: string;
+    notifyMembers?: boolean;
+    andFollowing?: boolean;
+}
+
+/** Cancel an event: it stays visible as cancelled, with an optional reason and one push. */
+export async function cancelEvent(id: string, options: CancelEventOptions = {}): Promise<Event> {
+    const response = await post<ApiResponse<Event>>(`/admin/events/${id}/cancel`, options);
+    return response.data;
+}
+
+/** Delete an event (a draft). With andFollowing, later dates of its series go too. */
+export async function deleteEvent(id: string, andFollowing = false): Promise<void> {
+    await del<void>(`/admin/events/${id}${andFollowing ? '?andFollowing=true' : ''}`);
+}
+
+/** The masjid's event types (My Masjid → Quick settings → Event types). */
+export async function getEventTypes(): Promise<string[]> {
+    const response = await get<ApiResponse<{ types: string[] }>>('/admin/settings/event-types');
+    return response.data.types;
+}
+
+/** Add one type; fails at the 10-type limit. Returns the new list. */
+export async function addEventType(name: string): Promise<string[]> {
+    const response = await post<ApiResponse<{ types: string[] }>>('/admin/settings/event-types', { name });
+    return response.data.types;
+}
+
+export async function saveEventTypes(types: string[]): Promise<string[]> {
+    const response = await put<ApiResponse<{ types: string[] }>>('/admin/settings/event-types', { types });
+    return response.data.types;
 }

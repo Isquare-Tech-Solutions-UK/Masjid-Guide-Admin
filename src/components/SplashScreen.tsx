@@ -1,14 +1,17 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
+import MasjidGuideLogo from '@/components/brand/MasjidGuideLogo';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface SplashScreenProps {
   onComplete?: () => void;
   duration?: number;
 }
 
+/** Splash while the dashboard opens: white, the Masjid Guide logo, a loading line, and "Powered by Masjid Guide" at the foot. */
 export default function SplashScreen({ onComplete, duration = 2500 }: SplashScreenProps) {
+  const { masjid } = useAuth();
   const [isVisible, setIsVisible] = useState(true);
   const [fadeOut, setFadeOut] = useState(false);
 
@@ -28,71 +31,32 @@ export default function SplashScreen({ onComplete, duration = 2500 }: SplashScre
 
   return (
     <div
-      className={`fixed inset-0 z-50 overflow-hidden transition-opacity duration-500 ${
+      className={`fixed inset-0 z-50 overflow-hidden flex flex-col items-center justify-center pb-[36px] bg-white transition-opacity duration-500 ${
         fadeOut ? 'opacity-0' : 'opacity-100'
       }`}
-      style={{ backgroundColor: '#fafbfb' }}
     >
-      {/* Center content: logo + title + loading dots */}
-      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-6">
-        {/* Logo + Title */}
-        <div className="flex flex-col items-center gap-3">
-          {/* NWK Logo */}
-          <div className="relative w-[100px] h-[100px]">
-            <Image
-              src="/images/nwk-logo.png"
-              alt="NWK Muslim Association"
-              fill
-              className="object-contain"
-              priority
-            />
-          </div>
-
-          {/* Title */}
-          <p
-            className="text-[40px] leading-normal whitespace-nowrap"
-            style={{
-              fontFamily: "'Inter', sans-serif",
-              fontWeight: 800,
-              color: '#36394a',
-            }}
-          >
-            NWK Muslim Association
-          </p>
-        </div>
-
-        {/* Bouncing dots loading animation */}
-        <div className="flex items-center gap-2">
-          {[0, 1, 2].map((i) => (
-            <span
-              key={i}
-              className="block w-2 h-2 rounded-full"
-              style={{
-                backgroundColor: '#077734',
-                animation: `splashBounce 1.2s ease-in-out infinite`,
-                animationDelay: `${i * 0.2}s`,
-              }}
-            />
-          ))}
-        </div>
-      </div>
-
-      {/* iSquare logo pinned at bottom */}
-      <div className="absolute bottom-[40px] left-1/2 -translate-x-1/2">
-        <div className="relative w-[120px] h-[38px]">
-          <Image
-            src="/images/isquare-logo.png"
-            alt="iSquare Tech Solutions"
-            fill
-            className="object-contain"
+      <div className="relative flex flex-col items-center">
+        <MasjidGuideLogo height={64} priority />
+        <p className="mt-[20px] font-inter font-medium text-[18px] leading-[24px] text-[var(--color-text-secondary)] text-center">
+          {masjid?.name ? `${masjid.name} · Admin dashboard` : 'Admin dashboard'}
+        </p>
+        <div className="mt-[40px] h-[4px] w-[240px] rounded-[2px] bg-[var(--color-bg-brand-subtle)] overflow-hidden" role="progressbar" aria-label="Opening the dashboard">
+          <div
+            className="h-full rounded-[2px] bg-[var(--color-bg-brand)]"
+            style={{ animation: `splashFill ${duration}ms ease-out forwards` }}
           />
         </div>
       </div>
 
+      <div className="absolute bottom-[40px] left-1/2 -translate-x-1/2 flex items-center gap-[10px] px-[20px] py-[10px]">
+        <span className="font-inter font-medium text-[15px] tracking-[0.3px] text-[var(--color-text-tertiary)] whitespace-nowrap">Powered by</span>
+        <MasjidGuideLogo height={25} priority />
+      </div>
+
       <style>{`
-        @keyframes splashBounce {
-          0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
-          40%            { transform: translateY(-8px); opacity: 1; }
+        @keyframes splashFill {
+          from { width: 8%; }
+          to   { width: 100%; }
         }
       `}</style>
     </div>

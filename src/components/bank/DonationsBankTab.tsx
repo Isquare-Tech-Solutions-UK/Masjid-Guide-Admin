@@ -1,0 +1,128 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import PageHeader from '@/components/ui/PageHeader';
+import WebButton from '@/components/ui/WebButton';
+import Toast from '@/components/ui/Toast';
+import MyMasjidTabs, { type MyMasjidTab } from '@/components/my-masjid/MyMasjidTabs';
+import { getDonationOptions, getStripeStatus, updateDonationOptions } from '@/lib/api/settings';
+import { messageOf, withRequestRef } from '@/lib/api/errors';
+import type { DonationOptions, StripeSettingsResponse } from '@/types/settings';
+import WarningBanner from './WarningBanner';
+import HaveTheseReady from './HaveTheseReady';
+import StripeKeysForm from './StripeKeysForm';
+import StripeStatusCard from './StripeStatusCard';
+import DonationOptionsCard from './DonationOptionsCard';
+import RemoveKeysModal from './RemoveKeysModal';
+
+const NOT_CONNECTED: StripeSettingsResponse = { connected: false, publishableKey: null, keyMode: null, webhookConfigured: false, keysUpdatedAt: null };
+
+/** My Masjid → Donations & bank (Figma 08.01–08.06): the masjid's Stripe keys and donation options. */
+export default function DonationsBankTab({ onTab }: { onTab: (tab: MyMasjidTab) => void }) {
+  const [status, setStatus] = useState<StripeSettingsResponse | null>(null);
+  const [options, setOptions] = useState<DonationOptions | null>(null);
+  const [loadError, setLoadError] = useState<string>();
+  const [optionsError, setOptionsError] = useState<string>();
+  const [editing, setEditing] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const load = useCallback(() => {
+    Promise.all([getStripeStatus(), getDonationOptions()])
+      .then(([s, o]) => { setStatus(s); setOptions(o); })
+      .catch((err: unknown) => setLoadError(withRequestRef(messageOf(err, 'Donations & bank couldn’t be loaded.'), err)));
+  }, []);
+
+  useEffect(load, [load]);
+
+  const retry = () => {
+    setLoadError(undefined);
+    load();
+  };
+
+  const clearToast = useCallback(() => setToast(null), []);
+
+  const changeOption = async (key: keyof DonationOptions, value: boolean) => {
+    if (!options) return;
+    const before = options;
+    setOptions({ ...options, [key]: value });
+    setOptionsError(undefined);
+    try {
+      setOptions(await updateDonationOptions({ [key]: value }));
+    } catch (err) {
+      setOptions(before);
+      setOptionsError(withRequestRef(messageOf(err, 'That change couldn’t be saved. Try again.'), err));
+    }
+  };
+
+  const connected = !!status?.connected;
+  const showForm = !!status && (!connected || editing);
+
+  return (
+    <div className="flex flex-col gap-[24px]">
+      <PageHeader
+        eyebrow="Home  /  My Masjid"
+        title="My Masjid"
+        subtitle="How donations reach your masjid’s bank. Most masjids set this up once and never change it."
+      />
+      <MyMasjidTabs active="bank" onChange={onTab} />
+
+      {loadError ? (
+        <div className="flex flex-col items-start gap-[12px] p-[24px] rounded-[20px] border border-[var(--color-border-default)] bg-[var(--color-bg-surface)]">
+          <p className="font-inter text-[14px] leading-[20px] text-[var(--color-text-secondary)]">{loadError}</p>
+          <WebButton variant="secondary" size="sm" onClick={retry}>Try again</WebButton>
+        </div>
+      ) : !status || !options ? (
+        <div className="flex flex-col gap-[24px]" aria-busy="true" aria-label="Loading">
+          {[96, 220].map((h) => (
+            <div key={h} className="rounded-[20px] bg-[var(--color-bg-surface)] border border-[var(--color-border-default)] animate-pulse" style={{ height: h }} />
+          ))}
+        </div>
+      ) : showForm ? (
+        <>
+          <WarningBanner
+            message={connected
+              ? `You’re changing ${status.keyMode === 'test' ? 'test' : 'live'} keys. Donations keep using the current keys until the new ones are saved.`
+              : 'Donations are switched off until you connect the masjid’s bank account.'}
+          />
+          <div className="flex flex-wrap items-start gap-[24px]">
+            <div className="flex-[2_1_560px] min-w-0">
+              <StripeKeysForm
+                status={status}
+                onCancel={connected ? () => setEditing(false) : undefined}
+                onSaved={(next) => {
+                  setToast(connected ? 'Stripe keys updated · Donations are on again' : 'Stripe keys saved · Donations are on');
+                  setStatus(next);
+                  setEditing(false);
+                }}
+              />
+            </div>
+            <div className="flex-[1_1_280px] max-w-[420px] min-w-0">
+              <HaveTheseReady />
+            </div>
+          </div>
+        </>
+      ) : (
+        <>
+          <StripeStatusCard status={status} onUpdate={() => setEditing(true)} onRemove={() => setRemoving(true)} />
+          {optionsError && <p role="alert" className="font-inter text-[13px] leading-[18px] text-[var(--color-text-danger)]">{optionsError}</p>}
+          <DonationOptionsCard options={options} onChange={changeOption} />
+        </>
+      )}
+
+      {removing && status && (
+        <RemoveKeysModal
+          status={status}
+          onClose={() => setRemoving(false)}
+          onRemoved={() => {
+            setRemoving(false);
+            setStatus({ ...NOT_CONNECTED, webhookUrl: status.webhookUrl, webhookEvents: status.webhookEvents });
+            setToast('Stripe keys removed · Donations are off');
+          }}
+        />
+      )}
+
+      <Toast message={toast} onDone={clearToast} />
+    </div>
+  );
+}

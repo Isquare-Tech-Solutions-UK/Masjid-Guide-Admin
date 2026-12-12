@@ -4,11 +4,12 @@ import type { ApiResponse, ApiErrorResponse } from '@/types/api';
 // API Client — fetch-based, no extra deps
 // ============================================
 
-// Always same-origin. In production nginx routes /api/* on each masjid's
-// hostname to that masjid's backend; locally, src/proxy.ts proxies it to
-// BACKEND_API_URL. Never make this a NEXT_PUBLIC_* value: those are inlined at
-// build time, and one image has to serve every masjid.
-const API_BASE_URL = '/api/v1';
+// Always same-origin. In production the console is one shared address
+// (admin.masjidguide.com) and nginx routes its /api/* to the platform
+// backend; the masjid comes from the admin's login, not from the hostname.
+// Locally, src/proxy.ts proxies it to BACKEND_API_URL. Never make this a
+// NEXT_PUBLIC_* value: those are inlined at build time.
+export const API_BASE_URL = '/api/v1';
 
 /**
  * Correlation id header. The backend reads this into its logging MDC, so every
@@ -22,7 +23,7 @@ const API_BASE_URL = '/api/v1';
  */
 export const REQUEST_ID_HEADER = 'X-Request-Id';
 
-function newRequestId(): string {
+export function newRequestId(): string {
     // randomUUID needs a secure context; fall back for plain-http local setups.
     if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
         return crypto.randomUUID();
@@ -36,7 +37,7 @@ function newRequestId(): string {
 export class ApiError extends Error {
     code: string;
     status: number;
-    details?: Record<string, string>;
+    details?: Record<string, unknown>;
     /** Correlation id of the failed request — quote this when reporting a bug. */
     requestId?: string;
 
@@ -44,7 +45,7 @@ export class ApiError extends Error {
         status: number,
         code: string,
         message: string,
-        details?: Record<string, string>,
+        details?: Record<string, unknown>,
         requestId?: string
     ) {
         super(message);
@@ -74,6 +75,13 @@ export function getAccessToken(): string | null {
  */
 let isRefreshing = false;
 let refreshPromise: Promise<string | null> | null = null;
+
+/** Told when a signed-in session runs out, so the page can ask to sign in again over itself (Figma 12.10). */
+let sessionExpiredListener: (() => void) | null = null;
+
+export function onSessionExpired(listener: (() => void) | null) {
+    sessionExpiredListener = listener;
+}
 
 /**
  * Attempt to refresh the access token using the HttpOnly refresh cookie
@@ -157,8 +165,9 @@ async function request<T>(
             // Retry the original request with the new token
             return request<T>(endpoint, options, false);
         }
-        // Refresh failed — clear state, redirect will be handled by AuthContext
+        // Refresh failed: the session is over. The page stays as it is and asks to sign in again.
         setAccessToken(null);
+        if (token !== null && !endpoint.startsWith('/admin/auth/')) sessionExpiredListener?.();
     }
 
     // Parse response body
@@ -283,3 +292,40 @@ export function putFormData<T>(endpoint: string, formData: FormData): Promise<T>
     return requestFormData<T>(endpoint, 'PUT', formData);
 }
 
+/**
+ * Downloads a file (CSV, PDF…) from an authenticated endpoint and hands it to
+ * the browser as a download. Refreshes the token once on 401, like request().
+ */
+export async function downloadFile(endpoint: string, filename: string, retry = true): Promise<void> {
+    const requestId = newRequestId();
+    const headers: Record<string, string> = { [REQUEST_ID_HEADER]: requestId };
+    const token = getAccessToken();
+    if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+    }
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, { headers, credentials: 'include' });
+    if (response.status === 401 && retry) {
+        if (await refreshAccessToken()) {
+            return downloadFile(endpoint, filename, false);
+        }
+        setAccessToken(null);
+    }
+    if (!response.ok) {
+        const errorBody = (await response.json().catch(() => null)) as ApiErrorResponse | null;
+        throw new ApiError(
+            response.status,
+            errorBody?.error?.code || 'UNKNOWN_ERROR',
+            errorBody?.error?.message || 'The download failed',
+            errorBody?.error?.details,
+            response.headers.get(REQUEST_ID_HEADER) ?? requestId
+        );
+    }
+    const url = URL.createObjectURL(await response.blob());
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+}

@@ -7,6 +7,18 @@ export interface PrayerTime {
 }
 
 // Event Types
+export interface EventRepeat {
+  seriesId: string;
+  frequency: 'daily' | 'weekly' | 'monthly';
+  interval: number;
+  /** Weekly: MON, TUE, … */
+  days?: string[] | null;
+  /** Monthly: 'date' (the 15th) or 'weekday' (the 2nd Friday). */
+  monthlyBy?: 'date' | 'weekday' | null;
+  until?: string | null;
+  count?: number | null;
+}
+
 export interface Event {
   id: string;
   title: string;
@@ -24,7 +36,18 @@ export interface Event {
   publishedAt?: string;
   createdAt?: string;
   updatedAt?: string;
-  
+  showOnApp?: boolean | null;
+  showOnWebsite?: boolean | null;
+  showOnTv?: boolean | null;
+  cancelledAt?: string | null;
+  cancelReason?: string | null;
+  repeat?: EventRepeat | null;
+  /** Event type, e.g. "Talk". */
+  type?: string | null;
+  /** Admin responses only. */
+  createdByName?: string | null;
+  cancelledByName?: string | null;
+
   // UI Specific helper fields (not always from backend)
   category?: string; 
   isoDate?: string; // Raw backend date, kept when `date` is overwritten with a display string
@@ -43,7 +66,20 @@ export interface Announcement {
   createdBy?: string;
   createdAt?: string;
   updatedAt?: string;
-  
+  showOnApp?: boolean | null;
+  showOnWebsite?: boolean | null;
+  showOnTv?: boolean | null;
+  important?: boolean;
+  link?: string | null;
+  sentAt?: string | null;
+  notificationSent?: boolean;
+  /** Admin only: phones with the app when the push went out. */
+  recipientCount?: number | null;
+  createdByName?: string | null;
+  sentByName?: string | null;
+  /** App installs that opened it. */
+  readCount?: number | null;
+
   // UI Specific helper fields
   description?: string; // Legacy UI mapping
   date?: string;
@@ -67,6 +103,18 @@ export interface Campaign {
   updatedAt?: string;
   publishedAt?: string;
   endedAt?: string;
+  showOnApp?: boolean;
+  showOnWebsite?: boolean;
+  showOnTv?: boolean;
+  /** Stop taking gifts once the goal is reached. */
+  closeOnGoal?: boolean;
+  /** Amount buttons in the app, whole pounds. */
+  suggestedAmounts?: number[];
+  showRecentDonors?: boolean;
+  /** Shown on the campaign in the app after it ends. */
+  thankYouMessage?: string | null;
+  /** Share of gifts whose donor covered the fee, 0-100. */
+  feeCoveredPercent?: number | null;
 }
 
 // Donation Types

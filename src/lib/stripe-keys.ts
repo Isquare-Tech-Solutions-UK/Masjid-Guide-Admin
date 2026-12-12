@@ -1,3 +1,4 @@
+import { parseServerTime } from '@/lib/masjid-time';
 export interface StripeKeyInput {
   publishableKey: string;
   secretKey: string;
@@ -41,7 +42,7 @@ export function maskedKey(prefix: string, last4: string | null | undefined) {
 export function keysSummary(mode: string | null, updatedAt: string | null, by: string | null | undefined) {
   const parts = [mode === 'test' ? 'Test keys' : 'Live keys'];
   if (updatedAt) {
-    const date = new Date(updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    const date = parseServerTime(updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
     parts.push(by ? `last updated ${date} by ${by}` : `last updated ${date}`);
   }
   return parts.join(' · ');

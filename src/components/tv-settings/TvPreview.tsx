@@ -1,3 +1,4 @@
+import { parseServerTime } from '@/lib/masjid-time';
 import type { CSSProperties, ReactNode } from 'react';
 import type { TvTheme } from '@/lib/tv-themes';
 import { jumuahTvLine, type PreviewContent } from '@/lib/preview-content';
@@ -44,7 +45,7 @@ export default function TvPreview({ theme: t, content: c, display, emergency, co
   const inner = compact ? '' : 'rounded-[10px]';
 
   if (emergency) {
-    const at = emergency.startedAt ? new Date(emergency.startedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : undefined;
+    const at = emergency.startedAt ? parseServerTime(emergency.startedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : undefined;
     return (
       <div className={frame}>
         <div className={`aspect-video ${inner} overflow-hidden flex flex-col items-center justify-center text-center text-white`} style={{ backgroundColor: '#a8181b', padding: `${q(80)} ${q(180)}`, gap: q(32), fontFamily: URBANIST }} role="img" aria-label={`Emergency message on the screens: ${emergency.message}`}>

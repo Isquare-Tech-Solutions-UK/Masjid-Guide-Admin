@@ -111,7 +111,7 @@ export default function EventFormModal({ isOpen, event, onClose, onSaved, upcomi
   const [form, setForm] = useState<FormState>(() => initialState(event));
   const [types, setTypes] = useState<string[]>([]);
   const [image, setImage] = useState<File | null>(null);
-  const [errors, setErrors] = useState<Partial<Record<'title' | 'date' | 'start' | 'end' | 'venue' | 'repeat', string>>>({});
+  const [errors, setErrors] = useState<Partial<Record<'title' | 'speaker' | 'date' | 'start' | 'end' | 'venue' | 'description' | 'repeat', string>>>({});
   const [saving, setSaving] = useState<null | 'draft' | 'publish'>(null);
   const [failure, setFailure] = useState<string | null>(null);
 
@@ -192,15 +192,19 @@ export default function EventFormModal({ isOpen, event, onClose, onSaved, upcomi
       }
     : null;
 
-  const validate = (): boolean => {
+  /** A draft needs a title and a time; publishing (or a live event) needs the rest too, as the API checks (MG-218, B12). */
+  const validate = (publish: boolean): boolean => {
     const next: typeof errors = {};
+    const complete = publish || live;
     if (!form.title.trim()) next.title = 'Give the event a title.';
     else if (form.title.trim().length > MAX_TITLE) next.title = `Keep it to ${MAX_TITLE} characters.`;
     if (!form.date) next.date = 'Pick a date.';
     if (!startTime) next.start = form.start.trim() ? 'Use a time like 19:30.' : 'Add a start time.';
     if (form.end.trim() && !endTime) next.end = 'Use a time like 21:00.';
     else if (startTime && endTime && endTime <= startTime) next.end = 'Ends after it starts.';
-    if (!form.venue.trim()) next.venue = 'Say where it is.';
+    if (complete && !form.speaker.trim()) next.speaker = 'Add the speaker.';
+    if (complete && !form.venue.trim()) next.venue = 'Say where it is.';
+    if (complete && !form.description.trim()) next.description = 'Add a description.';
     if (form.repeat) {
       if (rule.ends === 'on' && (!rule.until || rule.until <= form.date)) next.repeat = 'Pick an end date after the first date.';
       if (rule.ends === 'after' && (!rule.count || rule.count < 2 || rule.count > 200)) next.repeat = 'Repeat between 2 and 200 times.';
@@ -210,7 +214,7 @@ export default function EventFormModal({ isOpen, event, onClose, onSaved, upcomi
   };
 
   const save = async (publish: boolean) => {
-    if (!validate() || !startTime) return;
+    if (!validate(publish) || !startTime) return;
     setSaving(publish ? 'publish' : 'draft');
     setFailure(null);
     const fd = new FormData();
@@ -310,7 +314,7 @@ export default function EventFormModal({ isOpen, event, onClose, onSaved, upcomi
           <div className="flex flex-col sm:flex-row gap-[16px]">
             <TypeCombobox value={form.type} onChange={(t) => set('type', t)} types={types} onTypesChange={setTypes} />
             <div className="flex-1 min-w-0">
-              <WebField label="Speaker" value={form.speaker} placeholder="e.g. Shaykh Yusuf Ahmed" onChange={(e) => set('speaker', e.target.value)} />
+              <WebField label="Speaker" value={form.speaker} placeholder="e.g. Shaykh Yusuf Ahmed" onChange={(e) => set('speaker', e.target.value)} error={errors.speaker} />
             </div>
           </div>
 
@@ -368,7 +372,9 @@ export default function EventFormModal({ isOpen, event, onClose, onSaved, upcomi
               placeholder="What is it about, and who is it for?"
               onChange={(e) => set('description', e.target.value)}
             />
-            <p className={helper}>Plain text. Keep it to two or three sentences.</p>
+            {errors.description
+              ? <p role="alert" className="font-inter text-[12px] leading-[16px] text-[var(--color-text-danger)]">{errors.description}</p>
+              : <p className={helper}>Plain text. Keep it to two or three sentences.</p>}
           </div>
 
           <WebField

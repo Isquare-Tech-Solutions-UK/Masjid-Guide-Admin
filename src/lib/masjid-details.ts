@@ -1,3 +1,4 @@
+import { isUkPhone, isUkPostcode, PHONE_MESSAGE, POSTCODE_MESSAGE } from './uk-formats';
 import type { MasjidFacilities, MasjidServices, MasjidSettingsResponse, UpdateMasjidSettingsRequest } from '@/types/settings';
 
 export const MAX_NAME = 24;
@@ -106,9 +107,7 @@ export function requestOf(
   };
 }
 
-export type FormErrors = Partial<Record<'name' | 'email' | 'website' | 'postcode' | 'about' | 'mainHall' | 'sistersHall', string>>;
-
-const UK_POSTCODE = /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i;
+export type FormErrors = Partial<Record<'name' | 'phone' | 'email' | 'website' | 'postcode' | 'about' | 'mainHall' | 'sistersHall', string>>;
 
 export function validate(f: MasjidDetailsForm): FormErrors {
   const e: FormErrors = {};
@@ -116,7 +115,8 @@ export function validate(f: MasjidDetailsForm): FormErrors {
   else if (f.name.trim().length > MAX_NAME) e.name = `Keep it to ${MAX_NAME} characters so it fits under the app icon`;
   if (f.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = 'Enter an email like name@example.org';
   if (f.website.trim() && !/^(https?:\/\/)?[^\s/]+\.[^\s]+$/i.test(f.website.trim())) e.website = 'Enter a web address like nwkma.org';
-  if (f.postcode.trim() && !UK_POSTCODE.test(f.postcode.trim())) e.postcode = 'Enter a UK postcode like DA1 4EF';
+  if (!isUkPhone(f.phone)) e.phone = PHONE_MESSAGE;
+  if (!isUkPostcode(f.postcode)) e.postcode = POSTCODE_MESSAGE;
   if (f.about.length > MAX_ABOUT) e.about = `Keep it to ${MAX_ABOUT} characters`;
   for (const k of ['mainHall', 'sistersHall'] as const) {
     const v = f[k].trim();

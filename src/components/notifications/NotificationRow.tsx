@@ -1,3 +1,4 @@
+import { masjidNow, parseServerTime } from '@/lib/masjid-time';
 import Link from 'next/link';
 import MaskIcon from '@/components/ui/MaskIcon';
 import type { AdminNotification } from '@/lib/api/notifications';
@@ -21,8 +22,9 @@ function hrefOf(n: AdminNotification): string | null {
 }
 
 /** "10 min ago", "3 h ago", "Today", "08:30", "Yesterday", "12 Nov". */
-export function timeAgo(iso: string, now = new Date()): string {
-  const then = new Date(iso);
+export function timeAgo(iso: string, now = masjidNow()): string {
+  // Both in masjid time (MG-218): the line reads the same for an admin abroad.
+  const then = parseServerTime(iso);
   const mins = Math.floor((now.getTime() - then.getTime()) / 60000);
   if (mins < 1) return 'Just now';
   if (mins < 60) return `${mins} min ago`;

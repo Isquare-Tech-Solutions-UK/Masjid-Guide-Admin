@@ -6,7 +6,7 @@ import ShareAppModal from '@/components/channels/ShareAppModal';
 import ConnectScreenModal from '@/components/tv-settings/ConnectScreenModal';
 import { getChannels } from '@/lib/api/channels';
 import { messageOf, withRequestRef } from '@/lib/api/errors';
-import { APPLICATION_PLAN, hasPlan, planOf } from '@/lib/plans';
+import { hasApplication } from '@/lib/plans';
 import { siteTheme } from '@/lib/site-themes';
 import { useMasjidLogo } from '@/lib/masjid-logo';
 import type { ChannelsOverview } from '@/types/channels';
@@ -40,7 +40,7 @@ export default function ChannelsStep({ onBack, onFinish }: { onBack: () => void;
   };
 
   const app = data?.app;
-  const hasApp = data ? hasPlan(planOf(data.plan), APPLICATION_PLAN) : false;
+  const hasApp = hasApplication(data);
   const screens = data?.tv.screens.length ?? 0;
 
   return (

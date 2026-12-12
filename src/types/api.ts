@@ -45,6 +45,8 @@ export interface MasjidRef {
     id: string;
     slug: string;
     name: string;
+    /** IANA zone, e.g. Europe/London; times are shown in it (MG-218). An older server leaves it out. */
+    timezone?: string;
 }
 
 /** Sent with 409 MASJID_CHOICE_REQUIRED, under error.details.masjids. */

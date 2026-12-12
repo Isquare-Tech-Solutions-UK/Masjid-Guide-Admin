@@ -80,6 +80,9 @@ export interface DonationOptions {
     coverFee: boolean;
     anonymous: boolean;
     recentDonors: boolean;
+    /** Read only: the card fee checkout charges, as a fraction (0.015) and in pounds (0.2). */
+    feePercent?: number;
+    feeFixed?: number;
 }
 
 // Backwards-compatible alias so existing imports keep working.

@@ -1,15 +1,16 @@
+import { masjidNow, parseServerTime } from '@/lib/masjid-time';
 import Badge from '@/components/ui/Badge';
 import WebButton from '@/components/ui/WebButton';
 import type { AccountAdmin } from '@/types/account';
 
 /** "2 days ago", "yesterday", "today". */
-export function daysAgo(iso: string, now = new Date()): string {
+export function daysAgo(iso: string, now = masjidNow()): string {
   const day = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
-  const days = Math.round((day(now) - day(new Date(iso))) / 86_400_000);
+  const days = Math.round((day(now) - day(parseServerTime(iso))) / 86_400_000);
   if (days <= 0) return 'today';
   if (days === 1) return 'yesterday';
   if (days < 60) return `${days} days ago`;
-  return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  return parseServerTime(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 function initials(name: string): string {

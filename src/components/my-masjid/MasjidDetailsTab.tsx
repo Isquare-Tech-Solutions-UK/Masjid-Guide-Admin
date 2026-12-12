@@ -8,7 +8,7 @@ import Toast from '@/components/ui/Toast';
 import { getSettings, updateSettings, uploadLogo } from '@/lib/api/settings';
 import { setMasjidLogo } from '@/lib/masjid-logo';
 import { getChannels } from '@/lib/api/channels';
-import { APPLICATION_PLAN, hasPlan, planOf } from '@/lib/plans';
+import { hasApplication } from '@/lib/plans';
 import type { ChannelsOverview } from '@/types/channels';
 import { messageOf, withRequestRef } from '@/lib/api/errors';
 import type { MasjidSettingsResponse } from '@/types/settings';
@@ -56,7 +56,7 @@ export default function MasjidDetailsTab({ onTab }: { onTab: (tab: MyMasjidTab) 
   }, []);
 
   // The app preview shows only when the masjid's plan has its own app.
-  const hasApp = !channels || hasPlan(planOf(channels.plan), APPLICATION_PLAN);
+  const hasApp = !channels || hasApplication(channels);
 
   const dirty = useMemo(() => !!saved && !!form && !sameForm(form, formOf(saved)), [saved, form]);
 

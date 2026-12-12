@@ -17,7 +17,7 @@ export default function ContactCard({ form, errors, onChange }: ContactCardProps
   return (
     <Card title="Contact & location">
       <div className="flex flex-wrap items-start gap-[16px]">
-        <WebField className={field} label="Phone" type="tel" autoComplete="tel" value={form.phone} maxLength={30} onChange={(e) => onChange('phone', e.target.value)} />
+        <WebField className={field} label="Phone" type="tel" autoComplete="tel" value={form.phone} maxLength={30} error={errors.phone} onChange={(e) => onChange('phone', e.target.value)} />
         <WebField className={field} label="Email" type="email" autoComplete="email" value={form.email} maxLength={120} error={errors.email} onChange={(e) => onChange('email', e.target.value)} />
         <WebField className={field} label="Website" value={form.website} maxLength={200} error={errors.website} onChange={(e) => onChange('website', e.target.value)} />
       </div>

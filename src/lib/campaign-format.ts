@@ -48,7 +48,9 @@ export function count(n: number | null | undefined): string {
   return new Intl.NumberFormat('en-GB').format(Number(n ?? 0));
 }
 
-export function percentRaised(c: Pick<Campaign, 'raisedAmount' | 'goalAmount'>): number {
+/** The API's figure (rounded down, at most 100) so every screen agrees (MG-218, B8); worked out the same way for an older server. */
+export function percentRaised(c: Pick<Campaign, 'raisedAmount' | 'goalAmount'> & { percentRaised?: number | null }): number {
+  if (c.percentRaised != null) return c.percentRaised;
   if (!c.goalAmount) return 0;
   return Math.max(0, Math.floor((Number(c.raisedAmount ?? 0) / Number(c.goalAmount)) * 100));
 }

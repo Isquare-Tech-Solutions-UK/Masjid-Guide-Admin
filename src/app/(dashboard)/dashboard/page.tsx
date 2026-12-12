@@ -1,4 +1,5 @@
 'use client';
+import { percentRaised } from '@/lib/campaign-format';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -323,7 +324,7 @@ export default function HomePage() {
         ) : (
           <div className="flex flex-wrap gap-[16px]">
             {campaigns.slice(0, 3).map((c) => {
-              const pct = c.goalAmount > 0 ? Math.min(100, Math.round((c.raisedAmount / c.goalAmount) * 100)) : 0;
+              const pct = percentRaised(c);
               const end = c.endDate ? new Date(c.endDate) : null;
               const daysLeft = end ? Math.ceil((end.getTime() - now.getTime()) / 86_400_000) : null;
               return (

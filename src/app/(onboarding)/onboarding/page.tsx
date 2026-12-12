@@ -17,7 +17,10 @@ import SkipSetupModal from '@/components/onboarding/SkipSetupModal';
 import { saveOnboarding, type OnboardingUpdate } from '@/lib/api/onboarding';
 import { messageOf, withRequestRef } from '@/lib/api/errors';
 import { useMasjidLogo } from '@/lib/masjid-logo';
-import { ALL_SET, LAST_STEP, TOUR_PATH, firstNameOf, onboardingPending } from '@/lib/onboarding';
+import { ALL_SET, LAST_STEP, TOUR_PATH, firstNameOf, onboardingPending, onboardingStepsFor } from '@/lib/onboarding';
+import { getChannels } from '@/lib/api/channels';
+import { hasApplication } from '@/lib/plans';
+import type { ChannelsOverview } from '@/types/channels';
 
 /**
  * MG Dashboard 13 · Admin onboarding: a one-time set-up on an admin's first
@@ -38,6 +41,13 @@ export default function OnboardingPage() {
   const [askSkip, setAskSkip] = useState(false);
   const [skipping, setSkipping] = useState(false);
   const [skipError, setSkipError] = useState<string>();
+  const [channels, setChannels] = useState<ChannelsOverview | null>(null);
+  useEffect(() => {
+    let live = true;
+    getChannels().then((c) => { if (live) setChannels(c); }).catch(() => undefined);
+    return () => { live = false; };
+  }, []);
+  const steps = onboardingStepsFor(channels?.setupSteps, channels ? hasApplication(channels) : true);
   const closeHelp = useCallback(() => setShowHelp(false), []);
 
   const pending = onboardingPending(user);
@@ -105,9 +115,9 @@ export default function OnboardingPage() {
         onSkip={finished ? undefined : () => setAskSkip(true)}
       />
       <main className="flex flex-col items-center gap-[28px] px-[16px] pt-[48px] pb-[64px]">
-        {step > 0 && <OnboardingSteps current={step} />}
+        {step > 0 && <OnboardingSteps current={step} steps={steps} />}
         {step === 0 && (
-          <WelcomeStep firstName={firstName} masjidName={name} onSkip={() => setAskSkip(true)} onStart={() => goTo(1)} />
+          <WelcomeStep firstName={firstName} masjidName={name} onSkip={() => setAskSkip(true)} onStart={() => goTo(1)} steps={steps} />
         )}
         {step === 1 && (
           <DetailsStep

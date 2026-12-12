@@ -7,7 +7,7 @@ import { getEvents } from '@/lib/api/events';
 import { getAnnouncements } from '@/lib/api/announcements';
 import { getCampaigns } from '@/lib/api/campaigns';
 import { getChannels } from '@/lib/api/channels';
-import { money } from '@/lib/campaign-format';
+import { money, percentRaised } from '@/lib/campaign-format';
 import { computedHijri, isoDay, savedHijri } from '@/lib/prayer-day';
 import { previewRows, type PreviewNext, type PreviewRow } from '@/lib/tv-preview';
 import type { MasjidSettingsResponse } from '@/types/settings';
@@ -120,7 +120,7 @@ function toCampaign(c: Campaign): PreviewCampaign {
     description: c.description?.trim() || '',
     raised: money(raised),
     goal: goal > 0 ? money(goal) : null,
-    percent: goal > 0 ? Math.min(100, Math.round((raised / goal) * 100)) : 0,
+    percent: Math.min(100, percentRaised(c)),
   };
 }
 

@@ -14,6 +14,20 @@ export const ONBOARDING_STEPS = [
   { step: 4, label: 'Application, Pages & Screens', icon: '/icons/line/monitor-mobbile.svg', hint: 'See what’s ready and share your app' },
 ] as const;
 
+export type OnboardingStepInfo = { step: number; label: string; icon: string; hint: string };
+
+/**
+ * The steps with the server's labels (MG-218, B11): the same list the MG Console tracks, and the
+ * last step names only the masjid's products ("Pages & Screens" on Free, which has no app).
+ */
+export function onboardingStepsFor(server: { step: number; label: string }[] | null | undefined, hasApp = true): OnboardingStepInfo[] {
+  return ONBOARDING_STEPS.map((s) => {
+    const label = server?.find((x) => x.step === s.step)?.label ?? s.label;
+    const hint = s.step === 4 && !hasApp ? 'See what’s ready on your website and screens' : s.hint;
+    return { ...s, label, hint };
+  });
+}
+
 export const LAST_STEP = 4;
 /** The "all set" screen (13.07) comes after the last step. */
 export const ALL_SET = LAST_STEP + 1;

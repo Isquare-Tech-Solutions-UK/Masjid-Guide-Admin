@@ -16,7 +16,7 @@ export default function AllSetCard({ firstName, masjidName, donationsLater, onTo
     { label: 'Masjid details', chip: { label: 'Checked', tone: 'brand' } },
     { label: 'Prayer times', chip: { label: 'Checked', tone: 'brand' } },
     donationsLater
-      ? { label: 'Donations', note: 'Connect Stripe any time in My Masjid → Donations & bank', chip: { label: 'Later', tone: 'neutral' } }
+      ? { label: 'Donations', note: 'Add your Stripe keys any time in My Masjid → Donations & bank', chip: { label: 'Later', tone: 'neutral' } }
       : { label: 'Donations', chip: { label: 'Connected', tone: 'brand' } },
     { label: 'Application, Pages & Screens', chip: { label: 'Ready', tone: 'brand' } },
   ];

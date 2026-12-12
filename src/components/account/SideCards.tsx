@@ -8,7 +8,7 @@ export function HandoverCard() {
   return (
     <Card
       title="Handing over to someone else?"
-      subtitle="Invite the new person in Admin logins, then they can remove you. Or ask our support team to move your login after checking with your committee. Nothing is lost."
+      subtitle="An owner invites the new person in Admin logins and makes them an owner, then they can remove you. Or ask our support team to move your login after checking with your committee. Nothing is lost."
     >
       <div>
         <WebLinkButton href={HELP_CENTRE} external variant="secondary" size="sm">Contact support</WebLinkButton>

@@ -213,15 +213,19 @@ export default function EventFormModal({ isOpen, event, onClose, onSaved, upcomi
       }
     : null;
 
-  const validate = (): boolean => {
+  /** A draft needs a title and a time; publishing (or a live event) needs the rest too, as the API checks (MG-218, B12). */
+  const validate = (publish: boolean): boolean => {
     const next: typeof errors = {};
+    const complete = publish || live;
     if (!form.title.trim()) next.title = 'Give the event a title.';
     else if (form.title.trim().length > MAX_TITLE) next.title = `Keep it to ${MAX_TITLE} characters.`;
     if (!form.date) next.date = 'Pick a date.';
     if (!startTime) next.start = form.start.trim() ? 'Enter a real time, e.g. 19:30.' : 'Add a start time.';
     if (form.end.trim() && !endTime) next.end = 'Enter a real time, e.g. 21:00.';
     else if (startTime && endTime && endTime <= startTime) next.end = 'Ends after it starts.';
-    if (!form.venue.trim()) next.venue = 'Say where it is.';
+    if (complete && !form.speaker.trim()) next.speaker = 'Add the speaker.';
+    if (complete && !form.venue.trim()) next.venue = 'Say where it is.';
+    if (complete && !form.description.trim()) next.description = 'Add a description.';
     if (form.repeat) {
       if (rule.ends === 'on' && (!rule.until || rule.until <= form.date)) next.repeat = 'Pick an end date after the first date.';
       if (rule.ends === 'after' && (!rule.count || rule.count < 2 || rule.count > 200)) next.repeat = 'Repeat between 2 and 200 times.';
@@ -233,7 +237,7 @@ export default function EventFormModal({ isOpen, event, onClose, onSaved, upcomi
   };
 
   const save = async (publish: boolean) => {
-    if (!validate() || !startTime) return;
+    if (!validate(publish) || !startTime) return;
     setSaving(publish ? 'publish' : 'draft');
     setFailure(null);
     const fd = new FormData();

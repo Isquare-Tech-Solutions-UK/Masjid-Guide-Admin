@@ -1,4 +1,5 @@
 'use client';
+import { parseServerTime } from '@/lib/masjid-time';
 
 import { useEffect, useState } from 'react';
 import type { Campaign } from '@/types';
@@ -159,7 +160,7 @@ export default function CampaignFormModal({ campaign, others = [], raisedSoFar =
   const lastChanged = campaign?.updatedAt ?? campaign?.createdAt;
   const footerNote = editing
     ? lastChanged
-      ? `Last changed${campaign?.createdBy?.email === user?.email ? ' by you' : ''} on ${new Date(lastChanged).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}.`
+      ? `Last changed${campaign?.createdBy?.email === user?.email ? ' by you' : ''} on ${parseServerTime(lastChanged).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}.`
       : undefined
     : 'Funds go straight to your connected bank account.';
 

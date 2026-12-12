@@ -1,9 +1,10 @@
+import { parseServerTime, zoneLabel } from '@/lib/masjid-time';
 import WebButton from '@/components/ui/WebButton';
 import MaskIcon from '@/components/ui/MaskIcon';
 import type { TvEmergency } from '@/types/channels';
 
 function timeOf(iso: string) {
-  return new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  return `${parseServerTime(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} ${zoneLabel()}`;
 }
 
 /**

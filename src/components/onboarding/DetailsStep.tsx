@@ -133,7 +133,7 @@ export default function DetailsStep({ onBack, onNext }: DetailsStepProps) {
           <div className="flex flex-col gap-[16px]">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-[16px] items-start">
               <WebField label="Masjid name" value={form.name} onChange={(e) => patch('name', e.target.value)} helper="As people know it" error={errors.name} />
-              <WebField label="Phone" type="tel" value={form.phone} onChange={(e) => patch('phone', e.target.value)} autoComplete="tel" />
+              <WebField label="Phone" type="tel" value={form.phone} onChange={(e) => patch('phone', e.target.value)} error={errors.phone} autoComplete="tel" />
             </div>
             <WebField label="Address" value={form.address} onChange={(e) => patch('address', e.target.value)} helper="Shown on the website with a map" autoComplete="address-line1" />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-[16px] items-start">

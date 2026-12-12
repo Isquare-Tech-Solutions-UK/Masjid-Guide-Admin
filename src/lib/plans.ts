@@ -75,6 +75,15 @@ export function colourSetsOnPlan(plan: Plan): string {
 /** The Application (the masjid's own app) comes with Starter and Pro. */
 export const APPLICATION_PLAN: Plan = 'starter';
 
+/**
+ * Whether the masjid has the Application. The server's product flags are the one source (the
+ * MG Console shows and sets the same ones, MG-218 B5); an older server without them falls back to the plan.
+ */
+export function hasApplication(o: { plan?: string; products?: { app: boolean } } | null | undefined): boolean {
+  if (!o) return false;
+  return o.products ? o.products.app : hasPlan(planOf(o.plan), APPLICATION_PLAN);
+}
+
 /** Our team changes a masjid's plan: admins call us (placeholder number until the real line is confirmed). */
 export const PLAN_PHONE = '0800 000 0000';
 export const PLAN_PHONE_URL = `tel:${PLAN_PHONE.replace(/\s/g, '')}`;

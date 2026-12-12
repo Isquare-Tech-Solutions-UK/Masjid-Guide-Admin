@@ -1,5 +1,5 @@
 import WebButton from '@/components/ui/WebButton';
-import { ONBOARDING_STEPS } from '@/lib/onboarding';
+import { ONBOARDING_STEPS, type OnboardingStepInfo } from '@/lib/onboarding';
 import OnboardingCard from './OnboardingCard';
 import IconTile from './IconTile';
 
@@ -8,10 +8,11 @@ interface WelcomeStepProps {
   masjidName: string;
   onSkip: () => void;
   onStart: () => void;
+  steps?: readonly OnboardingStepInfo[];
 }
 
 /** 13.02 · Welcome: the 4 quick checks before the dashboard. */
-export default function WelcomeStep({ firstName, masjidName, onSkip, onStart }: WelcomeStepProps) {
+export default function WelcomeStep({ firstName, masjidName, onSkip, onStart, steps = ONBOARDING_STEPS }: WelcomeStepProps) {
   return (
     <OnboardingCard
       eyebrow="Welcome to Masjid Guide"
@@ -26,7 +27,7 @@ export default function WelcomeStep({ firstName, masjidName, onSkip, onStart }: 
       }
     >
       <ul className="flex flex-col gap-[12px]">
-        {ONBOARDING_STEPS.map((s) => (
+        {steps.map((s) => (
           <li key={s.step} className="flex items-center gap-[16px] px-[16px] py-[12px] rounded-[12px] border border-[var(--color-border-default)]">
             <IconTile icon={s.icon} />
             <span className="flex-1 min-w-0 flex flex-col gap-[2px]">

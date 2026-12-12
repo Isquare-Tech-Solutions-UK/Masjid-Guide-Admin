@@ -1,5 +1,6 @@
 'use client';
 
+import { masjidNow } from '@/lib/masjid-time';
 import { useEffect, useMemo, useState } from 'react';
 import type { Announcement } from '@/types';
 import WebModal from '@/components/ui/WebModal';
@@ -141,7 +142,7 @@ export default function AnnouncementFormModal({ draft, followUpOf, onClose, onSa
     const next = validateFields(values);
     if (!asDraft && when === 'schedule') {
       if (!scheduledIso) next.when = 'Pick a date and a time like 18:00.';
-      else if (parseLocal(scheduledIso) <= new Date()) next.when = 'That time has passed. Pick a later one or send it now.';
+      else if (parseLocal(scheduledIso) <= masjidNow()) next.when = 'That time has passed. Pick a later one or send it now.';
     }
     setErrors(next);
     if (Object.keys(next).length) return;

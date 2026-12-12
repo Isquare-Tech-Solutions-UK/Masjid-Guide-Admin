@@ -1,4 +1,5 @@
 import { startStripeConnect } from '@/lib/api/settings';
+import { masjidZone, parseServerTime } from '@/lib/masjid-time';
 
 /** Where to come back to after Stripe: My Masjid → Donations & bank, or the onboarding step. */
 export type StripeReturn = 'bank' | 'onboarding';
@@ -33,7 +34,7 @@ export function clearStripeReturn() {
 export function connectionSummary(mode: string | null, at: string | null, by: string | null | undefined) {
   const parts = [mode === 'test' ? 'Test mode' : 'Live'];
   if (at) {
-    const date = new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    const date = parseServerTime(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: masjidZone() });
     parts.push(by ? `connected ${date} by ${by}` : `connected ${date}`);
   }
   return parts.join(' · ');

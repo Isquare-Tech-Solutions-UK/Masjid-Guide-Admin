@@ -47,7 +47,7 @@ export default function DonationsBankTab({ onTab }: { onTab: (tab: MyMasjidTab) 
 
   const clearToast = useCallback(() => setToast(null), []);
 
-  const changeOption = async (key: keyof DonationOptions, value: boolean) => {
+  const changeOption = async (key: 'coverFee' | 'anonymous' | 'recentDonors', value: boolean) => {
     if (!options) return;
     const before = options;
     setOptions({ ...options, [key]: value });

@@ -43,8 +43,8 @@ export default function SessionExpiredModal() {
       onClose={() => undefined}
       hideClose
       size="sm"
-      title="You’ve been signed out"
-      subtitle="For safety, we sign you out after 2 hours without activity. Sign in again to carry on where you were. Nothing you typed is lost."
+      title="Your session has expired"
+      subtitle="Sign in again to continue where you left off. If you were saving changes, check them before trying again."
       footerNote={<button type="button" onClick={() => logout()} className="font-inter text-[12px] leading-[16px] text-[var(--color-text-brand)] hover:underline">Use a different account</button>}
       actions={<WebButton onClick={() => submit()} isLoading={busy}>Sign in again</WebButton>}
     >

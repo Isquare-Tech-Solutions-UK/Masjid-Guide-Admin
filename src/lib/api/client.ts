@@ -62,66 +62,106 @@ export class ApiError extends Error {
  */
 let accessToken: string | null = null;
 
+// Explicit login/logout starts a new session. Never retry a late response
+// under another account, even if a previous refresh finishes afterwards.
+let session = 0;
+let signIn = 0;
+let refreshing: Promise<void> | null = null;
+let pendingSignIn: Promise<boolean> | null = null;
+let finishSignIn: ((resumed: boolean) => void) | null = null;
+let sessionExpiredListener: (() => void) | null = null;
+
 export function setAccessToken(token: string | null) {
+    session++;
+    refreshing = null;
     accessToken = token;
+    finishSignIn?.(false);
+    pendingSignIn = finishSignIn = null;
+}
+
+export function resumeAccessToken(token: string) {
+    signIn++;
+    accessToken = token;
+    finishSignIn?.(true);
+    pendingSignIn = finishSignIn = null;
 }
 
 export function getAccessToken(): string | null {
     return accessToken;
 }
 
-/**
- * Flag to prevent multiple simultaneous refresh attempts
- */
-let isRefreshing = false;
-let refreshPromise: Promise<string | null> | null = null;
-
-/** Told when a signed-in session runs out, so the page can ask to sign in again over itself (Figma 12.10). */
-let sessionExpiredListener: (() => void) | null = null;
-
 export function onSessionExpired(listener: (() => void) | null) {
     sessionExpiredListener = listener;
 }
 
-/**
- * Attempt to refresh the access token using the HttpOnly refresh cookie
- */
-async function refreshAccessToken(): Promise<string | null> {
-    // If already refreshing, wait for the existing promise
-    if (isRefreshing && refreshPromise) {
-        return refreshPromise;
+function expireSession() {
+    accessToken = null;
+    if (!pendingSignIn && sessionExpiredListener) {
+        pendingSignIn = new Promise<boolean>((resolve) => { finishSignIn = resolve; });
+        sessionExpiredListener();
     }
+}
 
-    isRefreshing = true;
-    refreshPromise = (async () => {
-        try {
-            const response = await fetch(`${API_BASE_URL}/admin/auth/refresh`, {
-                method: 'POST',
-                credentials: 'include',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-            });
+// The refresh cookie is shared by tabs. Compare the two server-issued
+// identities before replaying a request, including an upload or a save.
+function identity(token: string) {
+    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const { sub, masjid_id } = JSON.parse(atob(payload));
+    if (!sub || !masjid_id) throw new Error('Missing admin identity');
+    return JSON.stringify([sub, masjid_id]);
+}
 
-            if (!response.ok) {
-                setAccessToken(null);
-                return null;
-            }
+async function refreshAccessToken(token: string, started: number) {
+    try {
+        const response = await fetch(API_BASE_URL + '/admin/auth/refresh', {
+            method: 'POST', credentials: 'include',
+        });
+        if (started !== session) return;
+        if (response.status === 401) return expireSession();
+        if (!response.ok) throw new Error('Refresh unavailable');
+        const data: ApiResponse<{ accessToken: string }> = await response.json();
+        if (started !== session) return;
+        const next = data.data.accessToken;
+        if (identity(next) !== identity(token)) return expireSession();
+        accessToken = next;
+    } catch {
+        // Keep the token so Try again can attempt recovery after an outage.
+        throw new ApiError(503, 'SESSION_UNAVAILABLE', 'Couldn’t reconnect. Please try again.');
+    } finally {
+        if (started === session) refreshing = null;
+    }
+}
 
-            const data: ApiResponse<{ accessToken: string }> = await response.json();
-            const newToken = data.data.accessToken;
-            setAccessToken(newToken);
-            return newToken;
-        } catch {
-            setAccessToken(null);
-            return null;
-        } finally {
-            isRefreshing = false;
-            refreshPromise = null;
-        }
-    })();
+async function shouldRetry(response: Response, endpoint: string, token: string | null,
+    started: { session: number; signIn: number }, retry: boolean, read = false): Promise<boolean> {
+    if (!endpoint.startsWith('/admin/') ||
+        (endpoint.startsWith('/admin/auth/') && !['/admin/auth/me', '/admin/auth/change-password', '/admin/auth/switch-masjid'].includes(endpoint))) return false;
 
-    return refreshPromise;
+    // Older API versions resolve the missing tenant before checking auth.
+    const legacy = response.status === 400 && token &&
+        (await response.clone().json().catch(() => null))?.error?.code === 'MASJID_REQUIRED';
+    if ((!legacy && response.status !== 401) || started.session !== session) return false;
+    // A delayed failure can arrive after the user completed the dialog.
+    if (!read && started.signIn !== signIn) {
+        throw new ApiError(401, 'SESSION_CHANGED', 'Check your changes and retry this action.');
+    }
+    if (!retry) {
+        if (legacy) throw new ApiError(400, 'MASJID_REQUIRED', 'Couldn’t load your masjid. Please try again.');
+        if (!legacy && token && token === accessToken) expireSession();
+        return false;
+    }
+    if (token && token === accessToken) {
+        refreshing ??= refreshAccessToken(token, started.session);
+        await refreshing;
+    }
+    if (started.session !== session) return false;
+    if (accessToken && token) return true;
+    // Only reads can continue after an interactive sign-in.
+    if (pendingSignIn) {
+        if (read && await pendingSignIn && started.session === session) return true;
+        throw new ApiError(401, 'SESSION_EXPIRED', 'Sign in again, then retry this action.');
+    }
+    return false;
 }
 
 /**
@@ -143,6 +183,7 @@ async function request<T>(
     };
 
     // Attach access token if available
+    const started = { session, signIn };
     const token = getAccessToken();
     if (token) {
         headers['Authorization'] = `Bearer ${token}`;
@@ -158,19 +199,10 @@ async function request<T>(
 
     console.log(`[API Response] ${options.method || 'GET'} ${endpoint} -> ${response.status} [${requestId}]`);
 
-    // Handle 401 — try refreshing the token once
-    if (response.status === 401 && retry) {
-        const newToken = await refreshAccessToken();
-        if (newToken) {
-            // Retry the original request with the new token
-            return request<T>(endpoint, options, false);
-        }
-        // Refresh failed: the session is over. The page stays as it is and asks to sign in again.
-        setAccessToken(null);
-        if (token !== null && !endpoint.startsWith('/admin/auth/')) sessionExpiredListener?.();
+    if (await shouldRetry(response, endpoint, token, started, retry, options.method === 'GET')) {
+        return request<T>(endpoint, options, false);
     }
 
-    // Parse response body
     const body = await response.json().catch(() => null);
 
     if (!response.ok) {
@@ -243,6 +275,7 @@ async function requestFormData<T>(
     };
 
     // Attach access token if available
+    const started = { session, signIn };
     const token = getAccessToken();
     if (token) {
         headers['Authorization'] = `Bearer ${token}`;
@@ -259,13 +292,8 @@ async function requestFormData<T>(
 
     console.log(`[API Response FormData] ${method} ${endpoint} -> ${response.status} [${requestId}]`);
 
-    // Handle 401 — try refreshing the token once
-    if (response.status === 401 && retry) {
-        const newToken = await refreshAccessToken();
-        if (newToken) {
-            return requestFormData<T>(endpoint, method, formData, false);
-        }
-        setAccessToken(null);
+    if (await shouldRetry(response, endpoint, token, started, retry)) {
+        return requestFormData<T>(endpoint, method, formData, false);
     }
 
     const body = await response.json().catch(() => null);
@@ -299,17 +327,16 @@ export function putFormData<T>(endpoint: string, formData: FormData): Promise<T>
 export async function downloadFile(endpoint: string, filename: string, retry = true): Promise<void> {
     const requestId = newRequestId();
     const headers: Record<string, string> = { [REQUEST_ID_HEADER]: requestId };
+    const started = { session, signIn };
     const token = getAccessToken();
     if (token) {
         headers['Authorization'] = `Bearer ${token}`;
     }
     const response = await fetch(`${API_BASE_URL}${endpoint}`, { headers, credentials: 'include' });
-    if (response.status === 401 && retry) {
-        if (await refreshAccessToken()) {
-            return downloadFile(endpoint, filename, false);
-        }
-        setAccessToken(null);
+    if (await shouldRetry(response, endpoint, token, started, retry)) {
+        return downloadFile(endpoint, filename, false);
     }
+
     if (!response.ok) {
         const errorBody = (await response.json().catch(() => null)) as ApiErrorResponse | null;
         throw new ApiError(

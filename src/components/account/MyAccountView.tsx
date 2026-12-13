@@ -5,7 +5,7 @@ import PageHeader from '@/components/ui/PageHeader';
 import WebButton from '@/components/ui/WebButton';
 import Toast from '@/components/ui/Toast';
 import { useAuth } from '@/contexts/AuthContext';
-import { changeAdminRole, changePassword, getAccount, inviteAdmin, removeAdmin, resendInvite, restoreInvite, saveDetails } from '@/lib/api/account';
+import { cancelEmailChange, changeAdminRole, changePassword, getAccount, inviteAdmin, removeAdmin, resendEmailConfirmation, resendInvite, restoreInvite, saveDetails } from '@/lib/api/account';
 import { fieldError, messageOf, withRequestRef } from '@/lib/api/errors';
 import { signedInAt } from '@/lib/session-preference';
 import type { Account, AccountAdmin, AccountDetails, MasjidRole } from '@/types/account';
@@ -46,13 +46,34 @@ export default function MyAccountView() {
     try {
       const next = await saveDetails(d);
       const emailChanged = next.me.pendingEmail !== null && next.me.pendingEmail !== account?.me.pendingEmail;
+      const changeDropped = next.me.pendingEmail === null && !!account?.me.pendingEmail;
       setAccount(next);
       updateUser({ fullName: next.me.fullName, email: next.me.email });
-      setToast({ message: emailChanged ? 'Details saved · Check your new email to confirm it' : 'Details saved' });
+      setToast({ message: emailChanged ? `Details saved · Check ${next.me.pendingEmail} to confirm it` : changeDropped ? 'Details saved · Email change cancelled' : 'Details saved' });
     } catch (err) {
       const errors: DetailErrors = { fullName: fieldError(err, 'fullName'), mobile: fieldError(err, 'mobile'), email: fieldError(err, 'email') };
       if (errors.fullName || errors.mobile || errors.email) return errors;
       fail(err, 'Your details couldn’t be saved. Try again.');
+    }
+  };
+
+  const onResendEmail = async () => {
+    try {
+      const next = await resendEmailConfirmation();
+      setAccount(next);
+      setToast({ message: `Link sent again to ${next.me.pendingEmail ?? 'your new email'} · The old link no longer works` });
+    } catch (err) {
+      fail(err, 'The link couldn’t be sent. Try again.');
+    }
+  };
+
+  const onCancelEmail = async () => {
+    try {
+      const next = await cancelEmailChange();
+      setAccount(next);
+      setToast({ message: `Email change cancelled · You still sign in with ${next.me.email}` });
+    } catch (err) {
+      fail(err, 'The change couldn’t be cancelled. Try again.');
     }
   };
 
@@ -69,8 +90,12 @@ export default function MyAccountView() {
 
   const onInvite = async (fullName: string, email: string, role: MasjidRole) => {
     try {
-      setAccount(await inviteAdmin(fullName, email, role));
-      setToast({ message: `Invite sent to ${email}` });
+      const next = await inviteAdmin(fullName, email, role);
+      setAccount(next);
+      const added = next.invited;
+      setToast(added?.existingLogin
+        ? { message: `${added.fullName} added · They already have a login, so they can sign in and switch to ${masjidName}` }
+        : { message: `Invite sent to ${email} · The link works for 7 days` });
     } catch (err) {
       const errors = { fullName: fieldError(err, 'fullName'), email: fieldError(err, 'email') };
       if (errors.fullName || errors.email) return errors;
@@ -145,7 +170,13 @@ export default function MyAccountView() {
       ) : (
         <div className="flex flex-wrap items-start gap-[24px]">
           <div className="flex-[2_1_560px] min-w-0 flex flex-col gap-[24px]">
-            <DetailsCard key={`${account.me.email}|${account.me.pendingEmail ?? ''}`} me={account.me} onSave={onSaveDetails} />
+            <DetailsCard
+              key={`${account.me.email}|${account.me.pendingEmail ?? ''}`}
+              me={account.me}
+              onSave={onSaveDetails}
+              onResendEmail={onResendEmail}
+              onCancelEmail={onCancelEmail}
+            />
             <PasswordCard onChange={onChangePassword} />
             <AdminLoginsCard
               admins={account.admins}

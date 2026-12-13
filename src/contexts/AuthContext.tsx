@@ -11,7 +11,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { rememberTemporaryPassword } from '@/lib/temporary-password';
 import { afterPasswordPath } from '@/lib/onboarding';
-import { loginApi, logoutApi, getCurrentUserApi, refreshTokenApi } from '@/lib/api/auth';
+import { loginApi, logoutApi, getCurrentUserApi, refreshTokenApi, switchMasjidApi } from '@/lib/api/auth';
 import { resetMasjidLogo } from '@/lib/masjid-logo';
 import { rememberSignIn, shouldEndSessionOnStart } from '@/lib/session-preference';
 import { onSessionExpired, setAccessToken } from '@/lib/api/client';
@@ -44,6 +44,11 @@ interface AuthContextType extends AuthState {
     updateUser: (changes: Partial<AdminUserResponse>) => void;
     /** Signs in again from the session-expired dialog, staying on the same page. */
     resumeSession: (email: string, password: string) => Promise<void>;
+    /**
+     * Moves the session to another masjid the admin manages (MG-230) and opens
+     * its home page fresh, so nothing from the last masjid stays on screen.
+     */
+    switchMasjid: (masjidId: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -172,12 +177,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setState((s) => ({ ...s, user: response.data.user, masjid: response.data.masjid ?? s.masjid, sessionExpired: false }));
     }, [state.masjid?.id]);
 
+    const switchMasjid = useCallback(async (masjidId: string) => {
+        const response = await switchMasjidApi(masjidId);
+        setAccessToken(response.data.accessToken);
+        resetMasjidLogo();
+        // A full load: every page's data, the logo and the time zone come from the new masjid.
+        window.location.assign('/dashboard');
+    }, []);
+
     const updateUser = useCallback((changes: Partial<AdminUserResponse>) => {
         setState((s) => (s.user ? { ...s, user: { ...s.user, ...changes } } : s));
     }, []);
 
     return (
-        <AuthContext.Provider value={{ ...state, login, logout, updateUser, resumeSession }}>
+        <AuthContext.Provider value={{ ...state, login, logout, updateUser, resumeSession, switchMasjid }}>
             {children}
         </AuthContext.Provider>
     );

@@ -26,7 +26,11 @@ interface InviteAdminModalProps {
   onInvite: (fullName: string, email: string, role: MasjidRole) => Promise<InviteErrors | void>;
 }
 
-/** Invite an admin (Figma 11.05): name, email and role; they choose their own password from the email. */
+/**
+ * Invite an admin (Figma 11.05): name, email and role; they choose their own
+ * password from the email. Someone who already has a login is added and keeps
+ * it (MG-230).
+ */
 export default function InviteAdminModal({ isOpen, masjidName, onClose, onInvite }: InviteAdminModalProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -81,7 +85,7 @@ export default function InviteAdminModal({ isOpen, masjidName, onClose, onInvite
           value={email}
           onChange={(e) => { setEmail(e.target.value); setErrors((er) => ({ ...er, email: undefined, form: undefined })); }}
           error={errors.email}
-          helper="We’ll email them a link to choose their own password."
+          helper="We’ll email them a link to choose their own password. If they already manage another masjid on Masjid Guide, we’ll just add them: they keep their login."
         />
         <SelectField label="Their role" value={role} onChange={(v) => setRole(v === 'owner' ? 'owner' : 'admin')} options={ROLES} />
         {errors.form && <p role="alert" className="font-inter text-[13px] leading-[18px] text-[var(--color-text-danger)]">{errors.form}</p>}

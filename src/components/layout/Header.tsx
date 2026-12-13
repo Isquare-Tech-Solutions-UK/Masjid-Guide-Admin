@@ -8,6 +8,7 @@ import NotificationsPanel from '@/components/notifications/NotificationsPanel';
 import HelpPanel from '@/components/help/HelpPanel';
 import MasjidLogo from '@/components/my-masjid/MasjidLogo';
 import { useMasjidLogo } from '@/lib/masjid-logo';
+import MasjidSwitcher from './MasjidSwitcher';
 
 /** The six places of Admin 2.0, in the order of the design's top nav. */
 export type NavKey = 'home' | 'prayer' | 'events' | 'announcements' | 'donations' | 'masjid';
@@ -268,13 +269,14 @@ export default function Header({ activeNav = 'home' }: HeaderProps) {
             </button>
 
             {showUserMenu && (
-              <div role="menu" className="absolute right-0 top-full mt-2 w-[220px] bg-white rounded-[12px] border border-[var(--color-border-default)] shadow-[0_4px_21px_rgba(0,0,0,0.1)] py-2 z-50">
+              <div role="menu" className="absolute right-0 top-full mt-2 w-[280px] max-w-[calc(100vw-32px)] bg-white rounded-[12px] border border-[var(--color-border-default)] shadow-[0_4px_21px_rgba(0,0,0,0.1)] py-2 z-50">
                 {user && (
                   <div className="px-4 py-2 border-b border-[var(--color-border-default)]">
                     <p className="font-inter font-semibold text-[14px] text-[var(--color-text-primary)] truncate">{user.fullName}</p>
                     <p className="font-inter text-[12px] text-[var(--color-text-tertiary)] truncate">{user.email}</p>
                   </div>
                 )}
+                <MasjidSwitcher />
                 <Link
                   href="/account"
                   role="menuitem"

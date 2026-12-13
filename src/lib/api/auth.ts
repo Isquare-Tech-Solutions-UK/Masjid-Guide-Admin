@@ -1,4 +1,4 @@
-import { post, get, put } from './client';
+import { post, get } from './client';
 import type {
     ApiResponse,
     LoginRequest,
@@ -6,7 +6,6 @@ import type {
     RefreshTokenResponse,
     AdminUserResponse,
     MessageResponse,
-    ChangePasswordRequest,
     ForgotPasswordRequest,
     ResetPasswordRequest,
 } from '@/types/api';
@@ -70,26 +69,37 @@ export function getCurrentUserApi() {
 }
 
 /**
- * Change current user's password
+ * Moves this session to another masjid the admin manages (MG-230): new tokens
+ * for it, like a sign-in. NOT_FOUND if they aren't an admin there.
  */
-export function changePasswordApi(currentPassword: string, newPassword: string) {
-    return put<ApiResponse<MessageResponse>>('/admin/auth/change-password', {
-        currentPassword,
-        newPassword,
-    } satisfies ChangePasswordRequest);
+export function switchMasjidApi(masjidId: string) {
+    return post<ApiResponse<LoginResponse>>('/admin/auth/switch-masjid', { masjidId });
 }
+
+/**
+ * Where a link stands: ready; expired; used (the password was chosen with it,
+ * or a later link); replaced (a newer link was sent). An older server only
+ * sends `expired`.
+ */
+export type ResetLinkStatus = 'ready' | 'expired' | 'used' | 'replaced';
 
 /** Who a reset or invitation link is for, and whether it still works. */
 export interface ResetLinkInfo {
     email: string;
     purpose: 'reset' | 'invite';
     expired: boolean;
+    status?: ResetLinkStatus;
 }
 
 /**
  * Check a reset or invitation link before the admin types a password.
- * An unknown token fails with TOKEN_EXPIRED.
+ * An unknown token, or a cancelled invite, fails with LINK_INVALID.
  */
 export function checkResetLinkApi(token: string) {
     return post<ApiResponse<ResetLinkInfo>>('/admin/auth/reset-password/check', { token });
+}
+
+/** From an expired invitation link: emails a fresh 7-day invite to the same address. */
+export function renewInviteApi(token: string) {
+    return post<ApiResponse<{ email: string }>>('/admin/auth/invite/renew', { token });
 }

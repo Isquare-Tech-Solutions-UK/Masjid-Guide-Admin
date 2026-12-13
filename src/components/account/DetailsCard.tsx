@@ -5,6 +5,7 @@ import Card from '@/components/ui/Card';
 import WebField from '@/components/ui/WebField';
 import WebButton from '@/components/ui/WebButton';
 import { isUkPhone, PHONE_MESSAGE, phoneInput } from '@/lib/uk-formats';
+import PendingEmailBanner from './PendingEmailBanner';
 import type { AccountDetails, AccountMe } from '@/types/account';
 
 export type DetailErrors = Partial<Record<keyof AccountDetails, string>>;
@@ -13,10 +14,14 @@ interface DetailsCardProps {
   me: AccountMe;
   /** Saves; resolves with field errors when the server refused. */
   onSave: (details: AccountDetails) => Promise<DetailErrors | void>;
+  /** A new link for the email change waiting to be confirmed. */
+  onResendEmail: () => Promise<void>;
+  /** Drops the email change waiting to be confirmed. */
+  onCancelEmail: () => Promise<void>;
 }
 
 /** Your details (Figma 11.03): name, optional mobile and the email you sign in with. */
-export default function DetailsCard({ me, onSave }: DetailsCardProps) {
+export default function DetailsCard({ me, onSave, onResendEmail, onCancelEmail }: DetailsCardProps) {
   const [form, setForm] = useState<AccountDetails>({ fullName: me.fullName, mobile: me.mobile ?? '', email: me.pendingEmail ?? me.email });
   const [errors, setErrors] = useState<DetailErrors>({});
   const [saving, setSaving] = useState(false);
@@ -43,7 +48,7 @@ export default function DetailsCard({ me, onSave }: DetailsCardProps) {
   };
 
   const emailHelper = me.pendingEmail
-    ? `Waiting for you to confirm ${me.pendingEmail}. Until then, sign in with ${me.email}.`
+    ? 'Not confirmed yet. Type your current email to cancel the change.'
     : 'You sign in with this. We’ll ask you to confirm a new address.';
 
   return (
@@ -65,6 +70,15 @@ export default function DetailsCard({ me, onSave }: DetailsCardProps) {
           />
         </div>
         <WebField label="Email" type="email" value={form.email} onChange={set('email')} error={errors.email} helper={emailHelper} autoComplete="email" />
+        {me.pendingEmail && (
+          <PendingEmailBanner
+            pendingEmail={me.pendingEmail}
+            currentEmail={me.email}
+            expiresAt={me.pendingEmailExpiresAt}
+            onResend={onResendEmail}
+            onCancel={onCancelEmail}
+          />
+        )}
         <div className="flex justify-end">
           <WebButton type="submit" isLoading={saving}>Save details</WebButton>
         </div>

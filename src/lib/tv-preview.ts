@@ -110,3 +110,16 @@ export function countdownText(minutes: number): string {
   const m = minutes % 60;
   return m ? `${h} h ${m} min` : `${h} h`;
 }
+
+/** Mirror MG Screens' nightly window, including late summer starts after midnight. */
+export function nightFajr(rows: PreviewRow[], clock: string): string | null {
+  const fajr = rows.find(r => r.key === 'fajr');
+  const isha = rows.find(r => r.key === 'isha');
+  const dawn = minutesOf(fajr?.begins);
+  const evening = minutesOf(isha?.jamaah || isha?.begins);
+  const now = minutesOf(clock);
+  if (!fajr || dawn === null || evening === null || now === null) return null;
+  const elapsed = (now - evening + 1440) % 1440;
+  const wake = (dawn - evening + 1440) % 1440 - 60;
+  return elapsed >= 150 && elapsed < wake ? (fajr.jamaah || fajr.begins) : null;
+}

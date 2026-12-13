@@ -2,7 +2,7 @@ import { parseServerTime } from '@/lib/masjid-time';
 import type { CSSProperties, ReactNode } from 'react';
 import type { TvTheme } from '@/lib/tv-themes';
 import { jumuahTvLine, type PreviewContent } from '@/lib/preview-content';
-import { countdownText } from '@/lib/tv-preview';
+import { countdownText, nightFajr } from '@/lib/tv-preview';
 import type { TvDisplay } from '@/types/channels';
 import PreviewQr from '@/components/website/PreviewQr';
 
@@ -60,7 +60,20 @@ export default function TvPreview({ theme: t, content: c, display, emergency, co
     );
   }
 
-  const d = display ?? { showAnnouncements: true, showEvents: true, showCampaign: true, jumuahMode: false };
+  // Keep the colour picker in daylight so themes remain visible.
+  const fajr = !compact && display?.nightMode && c.hasPrayerDay && nightFajr(c.rows, c.clock);
+  if (fajr) {
+    return (
+      <div className={frame}>
+        <div className={`aspect-video ${inner} flex flex-col items-center justify-center bg-black text-[#999]`}
+          style={{ fontFamily: URBANIST, gap: q(12) }}>
+          <span className="font-bold tabular-nums" style={{ fontSize: q(120) }}>{c.clock}</span>
+          <span style={{ fontFamily: INTER, fontSize: q(32) }}>Fajr Jama’ah {fajr}</span>
+        </div>
+      </div>
+    );
+  }
+  const d = display ?? { showAnnouncements: true, showEvents: true, showCampaign: true, nightMode: true };
   // The info panel rotates the newest announcement, the first event and the first appeal, as the screens switch them on.
   const items = [
     d.showAnnouncements && c.news[0] ? 'news' : null,

@@ -6,13 +6,13 @@ const OPTIONS: { key: keyof TvDisplay; label: string; hint: string }[] = [
   { key: 'showAnnouncements', label: 'Announcements marked “Show on TV”', hint: 'Take turns in the side panel, one at a time' },
   { key: 'showEvents', label: 'Upcoming events', hint: 'Next 3 events, in the same side panel' },
   { key: 'showCampaign', label: 'Donation campaign with QR code', hint: 'People scan it with their phone to give' },
-  { key: 'jumuahMode', label: 'Jumu’ah mode', hint: 'On Fridays: khutbah times and “Please switch off your phone”' },
+  { key: 'nightMode', label: 'Night mode', hint: 'Show a dim clock and Fajr time from 2½ hours after Isha Jama’ah until 1 hour before the Fajr Adhan.' },
 ];
 
 /** What the screens show (Figma 09.16): four switches beside the always-on prayer times. */
 export default function DisplayCard({ display, onChange }: { display: TvDisplay; onChange: (key: keyof TvDisplay, value: boolean) => void }) {
   return (
-    <SettingsCard title="What the screens show" subtitle="Today’s prayer times and the countdown to Jama’ah are always shown.">
+    <SettingsCard title="What the screens show" subtitle="These settings apply to all connected screens.">
       <ul className="flex flex-col gap-[16px]">
         {OPTIONS.map((o) => (
           <li key={o.key} className="flex items-center gap-[16px]">

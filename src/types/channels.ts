@@ -82,7 +82,7 @@ export interface TvDisplay {
   showAnnouncements: boolean;
   showEvents: boolean;
   showCampaign: boolean;
-  jumuahMode: boolean;
+  nightMode: boolean;
 }
 
 export interface TvEmergency {

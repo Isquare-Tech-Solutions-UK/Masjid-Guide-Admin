@@ -14,7 +14,7 @@ import { afterPasswordPath } from '@/lib/onboarding';
 import { loginApi, logoutApi, getCurrentUserApi, refreshTokenApi, switchMasjidApi } from '@/lib/api/auth';
 import { resetMasjidLogo } from '@/lib/masjid-logo';
 import { rememberSignIn, shouldEndSessionOnStart } from '@/lib/session-preference';
-import { onSessionExpired, setAccessToken } from '@/lib/api/client';
+import { onSessionExpired, resumeAccessToken, setAccessToken } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/client';
 import type { AdminUserResponse, MasjidRef } from '@/types/api';
 import { setMasjidZone } from '@/lib/masjid-time';
@@ -166,13 +166,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, [router]);
 
     useEffect(() => {
+        if (!state.isAuthenticated) return;
         onSessionExpired(() => setState((s) => (s.isAuthenticated ? { ...s, sessionExpired: true } : s)));
         return () => onSessionExpired(null);
-    }, []);
+    }, [state.isAuthenticated]);
 
     const resumeSession = useCallback(async (email: string, password: string) => {
         const response = await loginApi(email, password, state.masjid?.id);
-        setAccessToken(response.data.accessToken);
+        resumeAccessToken(response.data.accessToken);
         rememberSignIn();
         setState((s) => ({ ...s, user: response.data.user, masjid: response.data.masjid ?? s.masjid, sessionExpired: false }));
     }, [state.masjid?.id]);

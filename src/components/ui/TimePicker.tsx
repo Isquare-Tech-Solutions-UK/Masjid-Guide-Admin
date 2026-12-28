@@ -317,8 +317,8 @@ export default function TimePicker({
                                         onClick={() => handleSelect('h', hour)}
                                         className={`w-full flex items-center justify-center px-[2px] py-[4px] cursor-pointer transition-colors
                                             ${h === hour
-                                                ? 'bg-[#077734] text-white rounded-[4px]'
-                                                : 'text-[#36394a] rounded-[2px] hover:bg-[rgba(7,119,52,0.05)]'
+                                                ? 'bg-[var(--brand)] text-white rounded-[4px]'
+                                                : 'text-[#36394a] rounded-[2px] hover:bg-[rgba(14,79,85,0.05)]'
                                             }`}
                                     >
                                         <span className="font-inter font-normal text-[12px] leading-none">{hour}</span>
@@ -348,8 +348,8 @@ export default function TimePicker({
                                         onClick={() => handleSelect('m', minute)}
                                         className={`w-full flex items-center justify-center px-[2px] py-[4px] cursor-pointer transition-colors
                                             ${m === minute
-                                                ? 'bg-[#077734] text-white rounded-[4px]'
-                                                : 'text-[#36394a] rounded-[2px] hover:bg-[rgba(7,119,52,0.05)]'
+                                                ? 'bg-[var(--brand)] text-white rounded-[4px]'
+                                                : 'text-[#36394a] rounded-[2px] hover:bg-[rgba(14,79,85,0.05)]'
                                             }`}
                                     >
                                         <span className="font-inter font-normal text-[12px] leading-none">{minute}</span>
@@ -374,8 +374,8 @@ export default function TimePicker({
                                     onClick={() => handleSelect('p', period)}
                                     className={`w-full flex items-center justify-center px-[2px] py-[4px] cursor-pointer transition-colors
                                         ${p === period
-                                            ? 'bg-[#077734] text-white rounded-[4px]'
-                                            : 'text-[#36394a] hover:bg-[rgba(7,119,52,0.05)]'
+                                            ? 'bg-[var(--brand)] text-white rounded-[4px]'
+                                            : 'text-[#36394a] hover:bg-[rgba(14,79,85,0.05)]'
                                         }`}
                                 >
                                     <span className="font-inter font-normal text-[12px] leading-none">{period}</span>

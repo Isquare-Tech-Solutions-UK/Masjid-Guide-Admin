@@ -24,7 +24,7 @@ export default function DateHeader({
       {/* Previous Day Button */}
       <button
         onClick={onPrevDay}
-        className="p-[6px] border border-[rgba(7,119,52,0.5)] rounded-[8px] hover:bg-[var(--brand-10)] transition-colors flex items-center justify-center"
+        className="p-[6px] border border-[rgba(14,79,85,0.5)] rounded-[8px] hover:bg-[var(--brand-10)] transition-colors flex items-center justify-center"
         aria-label="Previous Day"
       >
         <ChevronLeftIcon size={24} className="text-[var(--grey-800)] stroke-[1.5]" />
@@ -54,7 +54,7 @@ export default function DateHeader({
       {/* Next Day Button */}
       <button
         onClick={onNextDay}
-        className="p-[6px] border border-[rgba(7,119,52,0.5)] rounded-[8px] hover:bg-[var(--brand-10)] transition-colors flex items-center justify-center"
+        className="p-[6px] border border-[rgba(14,79,85,0.5)] rounded-[8px] hover:bg-[var(--brand-10)] transition-colors flex items-center justify-center"
         aria-label="Next Day"
       >
         <ChevronRightIcon size={24} className="text-[var(--grey-800)] stroke-[1.5]" />

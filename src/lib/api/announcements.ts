@@ -18,12 +18,39 @@ export interface CreateAnnouncementData {
     message: string;
     scheduledAt?: string;
     status: 'draft' | 'scheduled' | 'sent';
+    link?: string;
+    important?: boolean;
+    showOnApp?: boolean;
+    showOnWebsite?: boolean;
+    showOnTv?: boolean;
 }
 
 export interface UpdateAnnouncementData {
     title?: string;
     message?: string;
     scheduledAt?: string;
+    /** 'sent' sends a draft or scheduled one now. */
+    status?: 'draft' | 'scheduled' | 'sent';
+    /** Empty clears it. */
+    link?: string;
+    important?: boolean;
+    showOnApp?: boolean;
+    showOnWebsite?: boolean;
+    showOnTv?: boolean;
+}
+
+export type AnnouncementCounts = Record<'all' | 'draft' | 'scheduled' | 'sent', number>;
+
+export async function getAnnouncementCounts(search?: string): Promise<AnnouncementCounts> {
+    const qs = search ? `?search=${encodeURIComponent(search)}` : '';
+    const response = await get<ApiResponse<AnnouncementCounts>>(`/admin/announcements/counts${qs}`);
+    return response.data;
+}
+
+/** Take one off the website and TV (or back on, to undo). The app keeps it; no push. */
+export async function setAnnouncementWebsiteAndTv(id: string, show: { showOnWebsite?: boolean; showOnTv?: boolean }): Promise<Announcement> {
+    const response = await patch<ApiResponse<Announcement>>(`/admin/announcements/${id}/channels`, show);
+    return response.data;
 }
 
 /**

@@ -1,4 +1,4 @@
-import { get, post, put, del } from '@/lib/api/client';
+import { get, post, put, del, postFormData, downloadFile } from '@/lib/api/client';
 import type { ApiResponse } from '@/types/api';
 import type {
     PrayerTimeResponse,
@@ -7,6 +7,8 @@ import type {
     UpdatePrayerTimeRequest,
     BulkPrayerTimeRequest,
     BulkPrayerTimeResult,
+    JumuahTimeEntry,
+    TimetableImportResult,
 } from '@/types/prayer-times';
 
 // ============================================
@@ -74,4 +76,61 @@ export async function updatePrayerTime(id: string, data: UpdatePrayerTimeRequest
  */
 export async function deletePrayerTime(id: string): Promise<void> {
     await del(`${BASE}/${id}`);
+}
+
+// ============================================
+// Usual Jumu'ah times
+// ============================================
+
+/**
+ * The masjid's usual Jumu'ah times, used for Fridays without their own.
+ */
+export async function getStandingJumuah(): Promise<JumuahTimeEntry[]> {
+    const response = await get<ApiResponse<{ slots: JumuahTimeEntry[] | null }>>('/admin/settings/jumuah');
+    return response.data.slots ?? [];
+}
+
+/**
+ * Replace the usual Jumu'ah times; an empty list clears them.
+ */
+export async function setStandingJumuah(slots: JumuahTimeEntry[]): Promise<JumuahTimeEntry[]> {
+    const response = await put<ApiResponse<{ slots: JumuahTimeEntry[] | null }>>('/admin/settings/jumuah', { slots });
+    return response.data.slots ?? [];
+}
+
+// ============================================
+// Timetable CSV import
+// ============================================
+
+/**
+ * Download the CSV template: the column names and one example day.
+ */
+export function downloadTimetableTemplate(): Promise<void> {
+    return downloadFile(`${BASE}/import/template`, 'prayer-timetable-template.csv');
+}
+
+function timetableForm(file: File): FormData {
+    const form = new FormData();
+    form.append('file', file);
+    return form;
+}
+
+/**
+ * Check a filled-in timetable without saving: problems by row and what would change.
+ */
+export async function previewTimetable(file: File): Promise<TimetableImportResult> {
+    const response = await postFormData<ApiResponse<TimetableImportResult>>(`${BASE}/import/preview`, timetableForm(file));
+    return response.data;
+}
+
+/**
+ * Save every day in the timetable, overwriting days already saved. If the file
+ * has any problem nothing is saved and this throws an ApiError whose
+ * details.problems lists them, unless skipInvalid is set: then the rows with
+ * problems are left out and the rest are saved.
+ */
+export async function importTimetable(file: File, skipInvalid = false): Promise<TimetableImportResult> {
+    const url = skipInvalid ? `${BASE}/import?skipInvalid=true` : `${BASE}/import`;
+    const response = await postFormData<ApiResponse<TimetableImportResult>>(url, timetableForm(file));
+    return response.data;
 }

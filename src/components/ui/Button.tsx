@@ -27,7 +27,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       'font-inter font-medium rounded-[12px] transition-all duration-200 flex items-center justify-center gap-2';
 
     const variants = {
-      primary: 'bg-[var(--brand)] text-white hover:bg-[#065d29] disabled:opacity-50',
+      primary: 'bg-[var(--brand)] text-white hover:bg-[#0a3c41] disabled:opacity-50',
       secondary: 'bg-[var(--neutral-100)] text-[var(--grey-800)] hover:bg-[var(--neutral-300)]',
       outline:
         'border border-[var(--border-01)] bg-white text-[var(--grey-800)] hover:bg-[var(--neutral-100)]',

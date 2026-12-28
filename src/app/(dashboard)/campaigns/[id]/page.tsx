@@ -1,199 +1,203 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { ChevronLeftIcon, EditIcon, DownloadIcon } from '@/components/ui/Icons';
-import DonationHistoryTable from './components/DonationHistoryTable';
-import EndCampaignModal from './components/EndCampaignModal';
-import PublishCampaignModal from '../components/PublishCampaignModal';
-import EditCampaignModal from '../components/EditCampaignModal';
-import Link from 'next/link';
-import { getCampaignById, updateCampaignStatus } from '@/lib/api/campaigns';
-import { downloadDonorPdf } from '@/lib/downloadDonorPdf';
-import type { Campaign } from '@/types';
-import { use } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import type { Campaign, Donation } from '@/types';
+import PageHeader from '@/components/ui/PageHeader';
+import WebButton from '@/components/ui/WebButton';
+import MaskIcon from '@/components/ui/MaskIcon';
+import Toast from '@/components/ui/Toast';
+import Skeleton from '@/components/ui/Skeleton';
+import SearchField from '@/components/ui/SearchField';
+import Pagination from '@/components/ui/Pagination';
+import CampaignSummary from '@/components/donations/CampaignSummary';
+import PayoutsCard from '@/components/donations/PayoutsCard';
+import DonationsTable from '@/components/donations/DonationsTable';
+import CampaignFormModal from '@/components/donations/CampaignFormModal';
+import EndCampaignModal from '@/components/donations/EndCampaignModal';
+import DeleteCampaignModal from '@/components/donations/DeleteCampaignModal';
+import DownloadReportModal from '@/components/donations/DownloadReportModal';
+import { getCampaignById, getCampaignDonations } from '@/lib/api/campaigns';
+import type { PaginatedResponse } from '@/lib/api/events';
+import { messageOf } from '@/lib/api/errors';
+import { dayLabel, viewOf } from '@/lib/campaign-format';
 
-const STATUS_COLORS: Record<string, { border: string; text: string }> = {
-  active:    { border: 'border-[#4ba1ff]', text: 'text-[#3b82f6]' },
-  paused:    { border: 'border-[#ffc62b]', text: 'text-[#ffad0d]' },
-  completed: { border: 'border-[#6bc497]', text: 'text-[#47b881]' },
-  draft:     { border: 'border-[#ffc62b]', text: 'text-[#ffad0d]' },
-  cancelled: { border: 'border-[#eb6f70]', text: 'text-[#f64c4c]' },
-};
+const PAGE_SIZE = 10;
 
-export default function CampaignDetailsPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+type Dialog = 'edit' | 'end' | 'delete' | 'report' | null;
+
+function useDebounced<T>(value: T, ms: number): T {
+  const [v, setV] = useState(value);
+  useEffect(() => {
+    const t = setTimeout(() => setV(value), ms);
+    return () => clearTimeout(t);
+  }, [value, ms]);
+  return v;
+}
+
+function subtitleOf(c: Campaign): string {
+  const parts = [c.category];
+  const view = viewOf(c);
+  if (view === 'draft') parts.push(`Draft · starts ${dayLabel(c.startDate)}`);
+  else if (c.publishedAt) parts.push(`Live since ${dayLabel(c.publishedAt.slice(0, 10))}`);
+  else parts.push(`From ${dayLabel(c.startDate)}`);
+  if (view === 'ended' && c.endedAt) parts.push(`Ended ${dayLabel(c.endedAt.slice(0, 10))}`);
+  else if (view === 'completed' && c.endedAt) parts.push(`Completed ${dayLabel(c.endedAt.slice(0, 10))}`);
+  else if (c.endDate) parts.push(`Ends ${dayLabel(c.endDate)}`);
+  return parts.filter(Boolean).join(' · ');
+}
+
+/** One campaign: raised against goal, payouts and every donation (Figma 06.02). */
+export default function CampaignDetailsPage() {
+  const { id } = useParams<{ id: string }>();
+  const router = useRouter();
   const [campaign, setCampaign] = useState<Campaign | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [isEndModalOpen, setIsEndModalOpen] = useState(false);
-  const [isPublishModalOpen, setIsPublishModalOpen] = useState(false);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [donations, setDonations] = useState<PaginatedResponse<Donation> | null>(null);
+  const [search, setSearch] = useState('');
+  const query = useDebounced(search.trim(), 300);
+  const [page, setPage] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [dialog, setDialog] = useState<Dialog>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const now = new Date();
 
   useEffect(() => {
+    let on = true;
     getCampaignById(id)
-      .then(setCampaign)
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, [id]);
+      .then((c) => {
+        if (!on) return;
+        setCampaign(c);
+        setError(null);
+      })
+      .catch((e) => on && setError(messageOf(e, 'Could not load this campaign.')));
+    return () => {
+      on = false;
+    };
+  }, [id, reloadKey]);
 
-  const handleEndCampaign = async () => {
-    await updateCampaignStatus(id, 'completed');
-    setCampaign(prev => prev ? { ...prev, status: 'completed' } : prev);
+  useEffect(() => {
+    let on = true;
+    getCampaignDonations(id, { page, size: PAGE_SIZE, search: query || undefined })
+      .then((r) => on && setDonations(r))
+      .catch(() => on && setDonations({ content: [], pagination: { page: 0, size: PAGE_SIZE, totalElements: 0, totalPages: 0, hasNext: false, hasPrevious: false } }));
+    return () => {
+      on = false;
+    };
+  }, [id, page, query, reloadKey]);
+
+  const reload = useCallback(() => setReloadKey((k) => k + 1), []);
+  const clearToast = useCallback(() => setToast(null), []);
+  const finish = (message: string) => {
+    setDialog(null);
+    setToast(message);
+    reload();
   };
 
-  const formatDate = (d?: string) =>
-    d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
-
-  const progress = campaign && campaign.goalAmount > 0
-    ? Math.min(Math.round(((campaign.raisedAmount ?? 0) / campaign.goalAmount) * 100), 100)
-    : 0;
-
-  const statusStyle = campaign ? (STATUS_COLORS[campaign.status] ?? { border: 'border-[#e2e8f0]', text: 'text-[#667085]' }) : null;
-  const isEditable = campaign && (campaign.status === 'draft' || campaign.status === 'active' || campaign.status === 'paused');
-  const isPublishable = campaign && campaign.status === 'draft';
-  const isEndable = campaign && (campaign.status === 'active' || campaign.status === 'paused');
-  const isDownloadable = campaign && (campaign.status === 'completed' || campaign.status === 'cancelled');
-
-  if (loading) {
+  if (error) {
     return (
-      <div className="flex items-center justify-center h-[300px] text-[var(--neutral-500)]">Loading...</div>
+      <div className="flex flex-col items-center gap-[12px] px-[24px] py-[80px] text-center">
+        <p className="font-inter text-[14px] leading-[20px] text-[var(--color-text-secondary)]">{error}</p>
+        <div className="flex gap-[12px]">
+          <WebButton variant="secondary" onClick={() => router.push('/campaigns')}>Back to donations</WebButton>
+          <WebButton onClick={reload}>Try again</WebButton>
+        </div>
+      </div>
     );
   }
 
   if (!campaign) {
     return (
-      <div className="flex flex-col gap-[16px]">
-        <Link href="/campaigns" className="flex items-center gap-[8px] text-[14px] text-[var(--grey-800)]">
-          <ChevronLeftIcon size={16} /> Back
-        </Link>
-        <p className="text-[var(--neutral-500)]">Campaign not found.</p>
+      <div className="flex flex-col gap-[24px]">
+        <Skeleton className="h-[72px] w-[420px] max-w-full" />
+        <Skeleton className="h-[200px] w-full" />
+        <Skeleton className="h-[320px] w-full" />
       </div>
     );
   }
 
+  const view = viewOf(campaign);
+  const open = view === 'active' || view === 'draft';
+
   return (
     <div className="flex flex-col gap-[24px]">
-      {/* Page Header */}
-      <div className="flex items-center justify-between">
-        <h1 className="text-[24px] font-semibold text-[#1F1F1F] font-inter">Campaign Details</h1>
-        <Link
-          href="/campaigns"
-          className="flex items-center gap-[8px] bg-white border border-[var(--border-01)] text-[var(--grey-800)] px-[16px] py-[8px] rounded-[8px] hover:bg-[#fafafa] transition-colors shadow-sm font-medium text-[14px]"
-        >
-          <ChevronLeftIcon size={16} />
-          <span>Back</span>
-        </Link>
+      <PageHeader
+        eyebrow={`Home / Donations / ${campaign.title}`}
+        title={campaign.title}
+        subtitle={subtitleOf(campaign)}
+        actions={
+          open ? (
+            <>
+              {view === 'active'
+                ? <WebButton variant="secondary" onClick={() => setDialog('end')}>End campaign</WebButton>
+                : <WebButton variant="secondary" onClick={() => setDialog('delete')}>Delete draft</WebButton>}
+              <WebButton onClick={() => setDialog('edit')}>
+                <MaskIcon src="/icons/line/edit.svg" size={16} />
+                {view === 'draft' ? 'Finish & publish' : 'Edit campaign'}
+              </WebButton>
+            </>
+          ) : (
+            <WebButton variant="secondary" onClick={() => setDialog('report')}>Download report</WebButton>
+          )
+        }
+      />
+
+      <div className="flex flex-col xl:flex-row gap-[16px] items-stretch">
+        <div className="flex-1 min-w-0"><CampaignSummary campaign={campaign} now={now} /></div>
+        {view !== 'draft' && (
+          <div className="xl:w-[360px] shrink-0">
+            <PayoutsCard raised={Number(campaign.raisedAmount ?? 0)} feeCoveredPercent={campaign.feeCoveredPercent} />
+          </div>
+        )}
       </div>
 
-      {/* Campaign Info Card */}
-      <div className="rounded-[16px] border border-[var(--border-01)] p-[24px] flex flex-col gap-[24px]">
-        {/* Top: info + status + progress */}
-        <div className="flex gap-[32px]">
-          <div className="flex-1 flex flex-col gap-[8px]">
-            <div className="flex items-start justify-between">
-              <h2 className="text-[20px] font-bold text-[var(--grey-800)] font-inter">{campaign.title}</h2>
-              <span className={`inline-flex items-center px-[12px] py-[4px] rounded-[8px] border ${statusStyle?.border} ${statusStyle?.text} text-[14px] font-medium shrink-0 ml-[16px] capitalize`}>
-                {campaign.status}
-              </span>
-            </div>
-            <p className="text-[14px] text-[#667085]">{campaign.category}</p>
-            {campaign.description && (
-              <p className="text-[14px] leading-[1.6] text-[var(--grey-800)] mt-[4px]">{campaign.description}</p>
-            )}
+      <div className="flex flex-col rounded-[20px] border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] overflow-hidden">
+        <div className="flex flex-wrap items-center gap-[12px] px-[20px] py-[16px]">
+          <p className="font-urbanist font-semibold text-[16px] leading-[24px] text-[var(--color-text-primary)]">Donations</p>
+          <div className="flex-1" />
+          <SearchField
+            className="w-full sm:w-[260px]"
+            value={search}
+            onChange={(v) => {
+              setSearch(v);
+              setPage(0);
+            }}
+            placeholder="Search donors"
+          />
+          <WebButton variant="secondary" size="sm" onClick={() => setDialog('report')}>Export</WebButton>
+        </div>
+        {!donations ? (
+          <div className="flex flex-col gap-[12px] px-[20px] pb-[20px]">
+            {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-[52px] w-full" />)}
           </div>
-
-          {/* Progress bar */}
-          <div className="w-[280px] shrink-0 flex flex-col gap-[8px] pt-[4px]">
-            <div className="flex items-center justify-between text-[14px] font-semibold text-[var(--grey-800)]">
-              <span>Progress</span>
-              <span>{progress}%</span>
-            </div>
-            <div className="w-full h-[8px] bg-[var(--neutral-100)] rounded-full overflow-hidden">
-              <div className="h-full bg-[var(--auxiliary-700)] rounded-full" style={{ width: `${progress}%` }} />
-            </div>
-          </div>
-        </div>
-
-        {/* Stats boxes */}
-        <div className="grid grid-cols-4 gap-[24px]">
-          {[
-            { label: 'Goal', value: `£${campaign.goalAmount.toLocaleString()}` },
-            { label: 'Raised', value: `£${(campaign.raisedAmount ?? 0).toLocaleString()}` },
-            { label: 'Start Date', value: formatDate(campaign.startDate) },
-            { label: 'End Date', value: formatDate(campaign.endDate) },
-          ].map((stat) => (
-            <div key={stat.label} className="p-[16px] border border-[var(--border-01)] rounded-[12px]">
-              <p className="text-[14px] text-[#667085] mb-[8px]">{stat.label}</p>
-              <p className="text-[20px] font-bold text-[var(--grey-800)]">{stat.value}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex items-center justify-end gap-[16px]">
-          {isEditable && (
-            <button
-              onClick={() => setIsEditModalOpen(true)}
-              className="flex items-center gap-[8px] px-[20px] py-[10px] text-[14px] font-medium text-[var(--grey-800)] bg-white border border-[var(--border-01)] rounded-[8px] hover:bg-[var(--neutral-100)] transition-colors"
-            >
-              <EditIcon size={18} />
-              <span>Edit Campaign</span>
-            </button>
-          )}
-          {isPublishable && (
-            <button
-              onClick={() => setIsPublishModalOpen(true)}
-              className="h-[44px] px-[24px] bg-[#077734] rounded-[12px] text-[16px] font-semibold text-white hover:bg-[#046c4e] transition-colors"
-              style={{ fontFamily: 'Inter, sans-serif' }}
-            >
-              Publish Campaign
-            </button>
-          )}
-          {isEndable && (
-            <button
-              onClick={() => setIsEndModalOpen(true)}
-              className="px-[20px] py-[10px] text-[14px] font-medium text-white bg-[var(--error)] rounded-[8px] hover:bg-red-600 transition-colors"
-            >
-              End Campaign
-            </button>
-          )}
-          {isDownloadable && (
-            <button
-              onClick={() => downloadDonorPdf(campaign)}
-              className="flex items-center gap-[8px] h-[44px] px-[24px] bg-[#077734] rounded-[12px] text-[16px] font-semibold text-white hover:bg-[#046c4e] transition-colors"
-              style={{ fontFamily: 'Inter, sans-serif' }}
-            >
-              <DownloadIcon size={20} />
-              <span>Download Report</span>
-            </button>
-          )}
-        </div>
+        ) : donations.content.length === 0 ? (
+          <p className="px-[24px] py-[48px] text-center font-inter text-[14px] leading-[20px] text-[var(--color-text-secondary)]">
+            {query ? `No donors match “${query}”. Anonymous donors can’t be searched.` : view === 'draft' ? 'Donations show here once the campaign is live.' : 'No donations yet.'}
+          </p>
+        ) : (
+          <>
+            <DonationsTable donations={donations.content} now={now} />
+            <Pagination
+              page={donations.pagination.page}
+              totalPages={donations.pagination.totalPages}
+              totalElements={donations.pagination.totalElements}
+              size={PAGE_SIZE}
+              noun="donations"
+              onChange={setPage}
+            />
+          </>
+        )}
       </div>
 
-      {/* Donation History */}
-      <DonationHistoryTable campaignId={id} />
-
-      <EndCampaignModal
-        isOpen={isEndModalOpen}
-        onClose={() => setIsEndModalOpen(false)}
-        onConfirm={handleEndCampaign}
-      />
-
-      <PublishCampaignModal
-        isOpen={isPublishModalOpen}
-        campaignTitle={campaign.title}
-        onClose={() => setIsPublishModalOpen(false)}
-        onConfirm={async () => {
-          await updateCampaignStatus(id, 'active');
-          setCampaign(prev => prev ? { ...prev, status: 'active' } : prev);
-        }}
-      />
-
-      <EditCampaignModal
-        isOpen={isEditModalOpen}
-        campaign={campaign}
-        onClose={() => setIsEditModalOpen(false)}
-        onUpdated={(updated) => setCampaign(updated)}
-      />
+      {dialog === 'edit' && <CampaignFormModal campaign={campaign} onClose={() => setDialog(null)} onSaved={(m) => finish(m)} />}
+      {dialog === 'end' && <EndCampaignModal campaign={campaign} onClose={() => setDialog(null)} onDone={(m) => finish(m)} />}
+      {dialog === 'delete' && (
+        <DeleteCampaignModal campaign={campaign} onClose={() => setDialog(null)} onDone={() => router.push('/campaigns')} />
+      )}
+      {dialog === 'report' && (
+        <DownloadReportModal campaigns={[campaign]} campaignId={campaign.id} onClose={() => setDialog(null)} onDone={finish} />
+      )}
+      <Toast message={toast} onDone={clearToast} />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { ApiError } from './client';
+import { MASJID_CHOICE_REQUIRED, type MasjidRef } from '@/types/api';
 
 /**
  * Length of the correlation id fragment shown to users. Long enough to be
@@ -50,4 +51,31 @@ export function messageOf(err: unknown, fallback: string): string {
         }
     }
     return fallback;
+}
+
+/**
+ * The masjids an admin can choose from, when login answered
+ * 409 MASJID_CHOICE_REQUIRED; undefined for any other error.
+ */
+export function masjidChoicesOf(err: unknown): MasjidRef[] | undefined {
+    if (!(err instanceof ApiError) || err.code !== MASJID_CHOICE_REQUIRED) {
+        return undefined;
+    }
+    const masjids = err.details?.masjids;
+    if (!Array.isArray(masjids)) {
+        return undefined;
+    }
+    return masjids.filter(
+        (m): m is MasjidRef =>
+            typeof m === 'object' && m !== null && typeof m.id === 'string' && typeof m.name === 'string'
+    );
+}
+
+/** A field error from a VALIDATION_ERROR answer, if it is a string. */
+export function fieldError(err: unknown, field: string): string | undefined {
+    if (!(err instanceof ApiError)) {
+        return undefined;
+    }
+    const value = err.details?.[field];
+    return typeof value === 'string' ? value : undefined;
 }
